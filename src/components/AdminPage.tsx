@@ -51,6 +51,7 @@ export const AdminPage: React.FC = () => {
   });
   const [checkingSession, setCheckingSession] = useState(Boolean(token));
   const [usingDefaultPassword, setUsingDefaultPassword] = useState(false);
+  const [storageMode, setStorageMode] = useState<string>("local-disk");
 
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -102,9 +103,14 @@ export const AdminPage: React.FC = () => {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error("Expired");
-        const data = (await res.json()) as { authenticated: boolean; usingDefaultPassword?: boolean };
+        const data = (await res.json()) as {
+          authenticated: boolean;
+          usingDefaultPassword?: boolean;
+          storageMode?: string;
+        };
         if (!cancelled) {
           setUsingDefaultPassword(Boolean(data.usingDefaultPassword));
+          if (data.storageMode) setStorageMode(data.storageMode);
           setCheckingSession(false);
           void fetchCatalog();
         }
@@ -139,6 +145,7 @@ export const AdminPage: React.FC = () => {
       const data = (await res.json()) as {
         token?: string;
         usingDefaultPassword?: boolean;
+        storageMode?: string;
         error?: string;
       };
       if (!res.ok || !data.token) {
@@ -152,6 +159,7 @@ export const AdminPage: React.FC = () => {
       }
       setToken(data.token);
       setUsingDefaultPassword(Boolean(data.usingDefaultPassword));
+      if (data.storageMode) setStorageMode(data.storageMode);
       setPassword("");
       void fetchCatalog();
     } catch (err) {
@@ -355,6 +363,18 @@ export const AdminPage: React.FC = () => {
       </header>
 
       <main className="admin-main">
+        {storageMode === "readonly-vercel" && (
+          <div className="admin-warning-banner">
+            <AlertTriangle size={16} />
+            <span>
+              <strong>Read-only on Vercel:</strong> Connect a free{" "}
+              <strong>Vercel Blob Store</strong> in your Vercel Project Dashboard (
+              <code>Storage → Create Database → Blob → Connect to Project</code>) and redeploy to
+              enable persistent sheet uploads &amp; removals.
+            </span>
+          </div>
+        )}
+
         {usingDefaultPassword && (
           <div className="admin-warning-banner">
             <AlertTriangle size={16} />

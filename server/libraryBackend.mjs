@@ -4,6 +4,8 @@ import path from "node:path";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB max per sheet
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+const BLOB_PREFIX = "fnote-sheets/";
+const BLOB_CATALOG_PATH = `${BLOB_PREFIX}_catalog.json`;
 
 function extractXmlTag(xml, tag) {
   const m = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "i"));
@@ -16,7 +18,7 @@ export function sanitizeSheetFileName(rawName) {
     .replace(/[<>:"/\\|?*\x00-\x1f]+/g, "-")
     .replace(/\s+/g, "-")
     .replace(/^\.+/, "");
-  if (!cleaned) return null;
+  if (!cleaned || cleaned.startsWith("_")) return null;
   const lower = cleaned.toLowerCase();
   if (!lower.endsWith(".json") && !lower.endsWith(".musicxml") && !lower.endsWith(".xml")) {
     return null;
@@ -82,7 +84,7 @@ export function listFolderScores(dirPath, fallbackDir) {
   const items = [];
 
   for (const ent of entries) {
-    if (!ent.isFile()) continue;
+    if (!ent.isFile() || ent.name.startsWith("_")) continue;
     const lower = ent.name.toLowerCase();
     if (!lower.endsWith(".json") && !lower.endsWith(".musicxml") && !lower.endsWith(".xml")) {
       continue;
@@ -106,6 +108,13 @@ export function listFolderScores(dirPath, fallbackDir) {
 }
 
 function readBody(req, maxBytes = MAX_UPLOAD_BYTES + 256 * 1024) {
+  // Vercel Serverless Functions may pre-parse req.body before our handler runs
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === "string") return Promise.resolve(req.body);
+    if (Buffer.isBuffer(req.body)) return Promise.resolve(req.body.toString("utf-8"));
+    return Promise.resolve(JSON.stringify(req.body));
+  }
+
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
@@ -147,6 +156,11 @@ function timingSafeEqualString(a, b) {
  * - /api/library/*        (local folder dev endpoints)
  * - /api/shared-library/* (public read-only shared library for Web + Desktop App)
  * - /api/admin/*          (password-protected admin upload/delete endpoints)
+ *
+ * Automatically supports:
+ * - Vercel Blob Storage when BLOB_READ_WRITE_TOKEN is configured (persistent serverless storage!)
+ * - Bundled read-only fallback on Vercel when Blob isn't connected yet
+ * - Local disk shared-library/ when running locally or self-hosted
  */
 export function createLibraryMiddleware(options = {}) {
   const rootDir = path.resolve(options.rootDir || process.cwd());
@@ -158,6 +172,14 @@ export function createLibraryMiddleware(options = {}) {
   );
   const enableLocalLibraryApi = options.enableLocalLibraryApi !== false;
 
+  const isVercelEnv = Boolean(process.env.VERCEL);
+  const hasBlobToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  const storageMode = hasBlobToken
+    ? "vercel-blob"
+    : isVercelEnv
+    ? "readonly-vercel"
+    : "local-disk";
+
   const envPassword = process.env.FNOTE_ADMIN_PASSWORD;
   const adminPassword = envPassword && envPassword.trim().length > 0 ? envPassword.trim() : "fnote-admin";
   const usingDefaultPassword = !(envPassword && envPassword.trim().length > 0);
@@ -165,16 +187,114 @@ export function createLibraryMiddleware(options = {}) {
     process.env.FNOTE_ADMIN_SECRET ||
     crypto.createHash("sha256").update(`fnote-admin-secret:${adminPassword}:${rootDir}`).digest("hex");
 
-  // Ensure shared-library directory exists & seed initial score if empty
-  fs.mkdirSync(sharedLibraryDir, { recursive: true });
-  try {
-    const existing = fs.readdirSync(sharedLibraryDir).filter((f) => !f.startsWith("."));
-    const seedFile = path.join(defaultLocalScoresDir, "ban-hu-sha.fnote.json");
-    if (existing.length === 0 && fs.existsSync(seedFile)) {
-      fs.copyFileSync(seedFile, path.join(sharedLibraryDir, "ban-hu-sha.fnote.json"));
+  // Local disk initialization & seed (skip writes on read-only Vercel filesystem)
+  if (storageMode === "local-disk") {
+    try {
+      fs.mkdirSync(sharedLibraryDir, { recursive: true });
+      const existing = fs.readdirSync(sharedLibraryDir).filter((f) => !f.startsWith("."));
+      const seedFile = path.join(defaultLocalScoresDir, "ban-hu-sha.fnote.json");
+      if (existing.length === 0 && fs.existsSync(seedFile)) {
+        fs.copyFileSync(seedFile, path.join(sharedLibraryDir, "ban-hu-sha.fnote.json"));
+      }
+    } catch {
+      // ignore seed failures
     }
-  } catch {
-    // ignore seed failures
+  }
+
+  let blobModulePromise = null;
+  async function getBlobSdk() {
+    if (!blobModulePromise) {
+      blobModulePromise = import("@vercel/blob");
+    }
+    return blobModulePromise;
+  }
+
+  async function readBlobText(url) {
+    const resp = await fetch(url, { cache: "no-store" });
+    if (!resp.ok) throw new Error(`Blob fetch failed (${resp.status})`);
+    return resp.text();
+  }
+
+  async function readBlobCatalog() {
+    const { list, put } = await getBlobSdk();
+    const listed = await list({ prefix: BLOB_PREFIX, limit: 500 });
+    const catalogBlob = listed.blobs.find((b) => b.pathname === BLOB_CATALOG_PATH);
+
+    if (catalogBlob) {
+      try {
+        const raw = await readBlobText(catalogBlob.url);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      } catch {
+        // rebuild catalog below if malformed
+      }
+    }
+
+    // Build catalog from existing sheet blobs, or seed from bundled shared-library/ if completely empty
+    const sheetBlobs = listed.blobs.filter(
+      (b) => b.pathname.startsWith(BLOB_PREFIX) && b.pathname !== BLOB_CATALOG_PATH
+    );
+
+    const items = [];
+    if (sheetBlobs.length === 0 && fs.existsSync(sharedLibraryDir)) {
+      const bundled = listFolderScores(sharedLibraryDir, sharedLibraryDir);
+      for (const bItem of bundled.items) {
+        try {
+          const text = fs.readFileSync(bItem.filePath, "utf-8");
+          const safeName = sanitizeSheetFileName(bItem.fileName);
+          if (!safeName) continue;
+          await put(`${BLOB_PREFIX}${safeName}`, text, {
+            access: "public",
+            addRandomSuffix: false,
+            allowOverwrite: true,
+            contentType: safeName.toLowerCase().endsWith(".json")
+              ? "application/json; charset=utf-8"
+              : "application/xml; charset=utf-8",
+          });
+          const { filePath: _omit, ...pub } = bItem;
+          items.push(pub);
+        } catch {
+          // ignore seed errors
+        }
+      }
+    } else {
+      for (const blob of sheetBlobs) {
+        const fileName = blob.pathname.slice(BLOB_PREFIX.length);
+        try {
+          const text = await readBlobText(blob.url);
+          const meta = parseSheetMetadata(
+            fileName,
+            text,
+            new Date(blob.uploadedAt).getTime(),
+            blob.size
+          );
+          items.push(meta);
+        } catch {
+          // skip unreadable blob
+        }
+      }
+    }
+
+    items.sort((a, b) => Number(b.modifiedMs) - Number(a.modifiedMs));
+    await put(BLOB_CATALOG_PATH, JSON.stringify(items), {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json; charset=utf-8",
+    });
+    return items;
+  }
+
+  async function saveBlobCatalog(items) {
+    const { put } = await getBlobSdk();
+    const sorted = [...items].sort((a, b) => Number(b.modifiedMs) - Number(a.modifiedMs));
+    await put(BLOB_CATALOG_PATH, JSON.stringify(sorted), {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json; charset=utf-8",
+    });
+    return sorted;
   }
 
   function signToken(expMs) {
@@ -234,17 +354,44 @@ export function createLibraryMiddleware(options = {}) {
       // -------- PUBLIC SHARED LIBRARY API (Web + Desktop App) --------
       if (isSharedApi) {
         if (req.method === "GET" && url.pathname === "/api/shared-library/list") {
-          fs.mkdirSync(sharedLibraryDir, { recursive: true });
+          if (storageMode === "vercel-blob") {
+            const items = await readBlobCatalog();
+            return sendJson(res, 200, { items, total: items.length, storageMode });
+          }
+
           const listed = listFolderScores(sharedLibraryDir, sharedLibraryDir);
           const publicItems = listed.items.map(({ filePath: _omit, ...rest }) => rest);
           return sendJson(res, 200, {
             items: publicItems,
             total: publicItems.length,
+            storageMode,
           });
         }
 
         if (req.method === "GET" && url.pathname === "/api/shared-library/file") {
           const id = url.searchParams.get("id");
+          const safeName = sanitizeSheetFileName(id);
+          if (!safeName) {
+            return sendJson(res, 404, { error: "Sheet not found in shared library" });
+          }
+
+          if (storageMode === "vercel-blob") {
+            const { list } = await getBlobSdk();
+            const targetPath = `${BLOB_PREFIX}${safeName}`;
+            const listed = await list({ prefix: targetPath, limit: 10 });
+            const match = listed.blobs.find((b) => b.pathname === targetPath);
+            if (!match) {
+              return sendJson(res, 404, { error: "Sheet not found in shared library" });
+            }
+            const content = await readBlobText(match.url);
+            return sendJson(res, 200, {
+              id: safeName,
+              fileName: safeName,
+              format: safeName.toLowerCase().endsWith(".json") ? "fnote" : "musicxml",
+              content,
+            });
+          }
+
           const resolved = resolveSafeSharedFile(id);
           if (!resolved || !fs.existsSync(resolved.fullPath)) {
             return sendJson(res, 404, { error: "Sheet not found in shared library" });
@@ -275,6 +422,7 @@ export function createLibraryMiddleware(options = {}) {
             token: signToken(expiresAt),
             expiresAt,
             usingDefaultPassword,
+            storageMode,
           });
         }
 
@@ -285,6 +433,7 @@ export function createLibraryMiddleware(options = {}) {
           return sendJson(res, 200, {
             authenticated: true,
             usingDefaultPassword,
+            storageMode,
           });
         }
 
@@ -292,6 +441,13 @@ export function createLibraryMiddleware(options = {}) {
           if (!verifyAuthHeader(req)) {
             return sendJson(res, 401, { error: "Admin authentication required" });
           }
+          if (storageMode === "readonly-vercel") {
+            return sendJson(res, 503, {
+              error:
+                "Vercel serverless disk is read-only. In your Vercel project dashboard, go to Storage → Create Blob Store and connect it (sets BLOB_READ_WRITE_TOKEN), then redeploy to enable persistent uploads!",
+            });
+          }
+
           const raw = await readBody(req);
           const body = JSON.parse(raw || "{}");
           const safeName = sanitizeSheetFileName(body.fileName);
@@ -305,7 +461,6 @@ export function createLibraryMiddleware(options = {}) {
             return sendJson(res, 400, { error: "Uploaded file is empty" });
           }
 
-          // Validate score structure before saving
           const byteLen = Buffer.byteLength(content, "utf-8");
           if (byteLen > MAX_UPLOAD_BYTES) {
             return sendJson(res, 413, { error: "Sheet file exceeds 5 MB limit" });
@@ -317,6 +472,22 @@ export function createLibraryMiddleware(options = {}) {
             return sendJson(res, 400, {
               error: err instanceof Error ? err.message : "Invalid sheet file",
             });
+          }
+
+          if (storageMode === "vercel-blob") {
+            const { put } = await getBlobSdk();
+            await put(`${BLOB_PREFIX}${safeName}`, content, {
+              access: "public",
+              addRandomSuffix: false,
+              allowOverwrite: true,
+              contentType: safeName.toLowerCase().endsWith(".json")
+                ? "application/json; charset=utf-8"
+                : "application/xml; charset=utf-8",
+            });
+            const current = await readBlobCatalog();
+            const updated = [...current.filter((it) => it.id !== safeName), meta];
+            await saveBlobCatalog(updated);
+            return sendJson(res, 200, { item: meta });
           }
 
           fs.mkdirSync(sharedLibraryDir, { recursive: true });
@@ -335,7 +506,33 @@ export function createLibraryMiddleware(options = {}) {
           if (!verifyAuthHeader(req)) {
             return sendJson(res, 401, { error: "Admin authentication required" });
           }
+          if (storageMode === "readonly-vercel") {
+            return sendJson(res, 503, {
+              error:
+                "Vercel serverless disk is read-only. Connect a Vercel Blob Store (Storage → Blob) in your Vercel project to enable persistent edits & removals!",
+            });
+          }
+
           const id = url.searchParams.get("id");
+          const safeName = sanitizeSheetFileName(id);
+          if (!safeName) {
+            return sendJson(res, 404, { error: "Sheet not found" });
+          }
+
+          if (storageMode === "vercel-blob") {
+            const { list, del } = await getBlobSdk();
+            const targetPath = `${BLOB_PREFIX}${safeName}`;
+            const listed = await list({ prefix: targetPath, limit: 10 });
+            const match = listed.blobs.find((b) => b.pathname === targetPath);
+            if (!match) {
+              return sendJson(res, 404, { error: "Sheet not found" });
+            }
+            await del(match.url);
+            const current = await readBlobCatalog();
+            await saveBlobCatalog(current.filter((it) => it.id !== safeName));
+            return sendJson(res, 200, { deleted: safeName });
+          }
+
           const resolved = resolveSafeSharedFile(id);
           if (!resolved || !fs.existsSync(resolved.fullPath)) {
             return sendJson(res, 404, { error: "Sheet not found" });
