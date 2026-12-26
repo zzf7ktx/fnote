@@ -1,0 +1,2884 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Award,
+  BookOpen,
+  Download,
+  Eye,
+  EyeOff,
+  FileCode2,
+  FileImage,
+  FileJson,
+  FileText,
+  FolderOpen,
+  Guitar,
+  Headphones,
+  Keyboard,
+  Layers,
+  Library,
+  LocateFixed,
+  Maximize2,
+  Mic,
+  Minimize2,
+  Music,
+  Pause,
+  PenLine,
+  Play,
+  Plus,
+  Printer,
+  Redo2,
+  Repeat,
+  RotateCcw,
+  SkipForward,
+  Sparkles,
+  Square,
+  Timer,
+  Undo2,
+  Volume2,
+  VolumeX,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import {
+  BackingConfig,
+  InstrumentKey,
+  InstrumentType,
+  Measure,
+  NoteDuration,
+  NoteEvent,
+  ScoreDocument,
+} from "./types/music";
+import { getFingering, getSoundingMidi, INSTRUMENT_KEYS, INSTRUMENTS } from "./music/fingerings";
+import { DEFAULT_BACKING_CONFIG, parseMeasureChords } from "./music/chords";
+import { applyCapoToChord, findBestEasyCapo } from "./music/guitarChords";
+import { PRESET_SONGS } from "./music/presets";
+import {
+  createId,
+  getDurationBeats,
+  getMeasureCapacityBeats,
+  spellMidiNote,
+} from "./music/theory";
+import {
+  countOutOfRangeNotes,
+  findBestAutoFitShift,
+  parseQuickNotation,
+  transposeScore,
+} from "./music/transpose";
+import { ExternalAudioTrackState, synth } from "./audio/synth";
+import { guitarRecorder, RecordedTake } from "./audio/recorder";
+import {
+  LiveCoachStatus,
+  practiceCoach,
+  PracticeReviewReport,
+} from "./audio/practiceCoach";
+import {
+  exportScoreJSON,
+  exportScoreMusicXML,
+  exportScorePDF,
+  exportScorePNG,
+  openScoreFileSmart,
+} from "./export/exporters";
+import { SelectionState, SheetCanvas } from "./components/SheetCanvas";
+import { PitchPalette } from "./components/PitchPalette";
+import { InspectorPanel } from "./components/InspectorPanel";
+import { LibraryPanel, LibrarySourceTab } from "./components/LibraryPanel";
+import { BookCover } from "./components/BookCover";
+import { FingeringDiagram } from "./components/FingeringDiagram";
+import { GuitarChordDiagram } from "./components/GuitarChordDiagram";
+import { PracticeReviewModal } from "./components/PracticeReviewModal";
+import {
+  FingeringChartModal,
+  QuickEntryModal,
+} from "./components/QuickEntryModal";
+import {
+  getDefaultLibraryDir,
+  getDefaultSharedLibraryUrl,
+  getSavedLibraryDir,
+  getSavedSharedLibraryUrl,
+  LibraryItem,
+  listLibraryScoresByPath,
+  listLibraryScoresFromHandle,
+  listSharedLibraryScores,
+  loadLibraryItem,
+  pickLibraryFolder,
+  saveLibraryDir,
+  saveScoreToLibrary,
+  saveSharedLibraryUrl,
+} from "./library/libraryService";
+
+const STORAGE_KEY = "fnote_autosave_v1";
+
+const KEYBOARD_MIDI_MAP: Record<string, number> = {
+  a: 72, // C5
+  w: 73, // C#5
+  s: 74, // D5
+  e: 75, // D#5
+  d: 76, // E5
+  f: 77, // F5
+  t: 78, // F#5
+  g: 79, // G5
+  y: 80, // G#5
+  h: 81, // A5
+  u: 82, // A#5
+  j: 83, // B5
+  k: 84, // C6
+  o: 85, // C#6
+  l: 86, // D6
+};
+
+const ENTRY_DURATIONS: { id: NoteDuration; short: string; label: string; key: string }[] = [
+  { id: "whole", short: "1", label: "Whole", key: "1" },
+  { id: "half", short: "1/2", label: "Half", key: "2" },
+  { id: "quarter", short: "1/4", label: "Quarter", key: "3" },
+  { id: "eighth", short: "1/8", label: "Eighth", key: "4" },
+  { id: "sixteenth", short: "1/16", label: "16th", key: "5" },
+];
+
+function loadInitialScore(): ScoreDocument {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as ScoreDocument;
+      if (parsed && Array.isArray(parsed.measures) && parsed.measures.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // fallback to preset
+  }
+  return PRESET_SONGS[0].create();
+}
+
+export default function App() {
+  const [score, setScore] = useState<ScoreDocument>(loadInitialScore);
+  const [historyPast, setHistoryPast] = useState<ScoreDocument[]>([]);
+  const [historyFuture, setHistoryFuture] = useState<ScoreDocument[]>([]);
+
+  const [selection, setSelection] = useState<SelectionState>(() => ({
+    measureId: score.measures[0]?.id ?? null,
+    noteId: score.measures[0]?.notes[0]?.id ?? null,
+    track: "lead",
+  }));
+
+  const [entryDuration, setEntryDuration] = useState<NoteDuration>("quarter");
+  const [entryDotted, setEntryDotted] = useState(false);
+  const [inspectorTab, setInspectorTab] = useState<"note" | "backing" | "score">("note");
+  const [externalAudio, setExternalAudio] = useState<ExternalAudioTrackState | null>(null);
+
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
+  const [playingBackingNoteId, setPlayingBackingNoteId] = useState<string | null>(null);
+  const [showCover, setShowCover] = useState(true);
+  const [appMode, setAppMode] = useState<"compose" | "play">("play");
+  const [practiceSpeed, setPracticeSpeed] = useState(1.0);
+  const [showSpotlightHud, setShowSpotlightHud] = useState(true);
+  const [guitarPlayMode, setGuitarPlayMode] = useState(false);
+  const [stageDualView, setStageDualView] = useState(false);
+
+  // Let's Play: Record & Review (Practice Coach) state
+  const [coachEnabled, setCoachEnabled] = useState(false);
+  const [isCoachRecording, setIsCoachRecording] = useState(false);
+  const [coachCountdown, setCoachCountdown] = useState<number | null>(null);
+  const [coachCountIn, setCoachCountIn] = useState(true);
+  const [liveCoachStatus, setLiveCoachStatus] = useState<LiveCoachStatus | null>(null);
+  const [coachReport, setCoachReport] = useState<PracticeReviewReport | null>(null);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const coachStartMeasureRef = useRef<number>(0);
+  const coachTimersRef = useRef<number[]>([]);
+
+  const [isRecordingGuitar, setIsRecordingGuitar] = useState(false);
+  const [recordCountdown, setRecordCountdown] = useState<number | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
+  const [recordCountIn, setRecordCountIn] = useState(true);
+  const [recordHearGuide, setRecordHearGuide] = useState(true);
+  const [lastRecordedTake, setLastRecordedTake] = useState<RecordedTake | null>(null);
+  const countInTimersRef = useRef<number[]>([]);
+
+  const [showLibrary, setShowLibrary] = useState(true);
+  const [librarySource, setLibrarySource] = useState<LibrarySourceTab>("shared");
+  const [libraryDir, setLibraryDir] = useState<string>("");
+  const [libraryHandle, setLibraryHandle] = useState<FileSystemDirectoryHandle | null>(null);
+  const [libraryItems, setLibraryItems] = useState<LibraryItem[]>([]);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  const [sharedServerUrl, setSharedServerUrl] = useState<string>(() => getSavedSharedLibraryUrl());
+  const [sharedItems, setSharedItems] = useState<LibraryItem[]>([]);
+  const [sharedLoading, setSharedLoading] = useState(false);
+  const [sharedError, setSharedError] = useState<string | null>(null);
+  const [activeLibraryPath, setActiveLibraryPath] = useState<string | null>(null);
+
+  const [metronomeOn, setMetronomeOn] = useState(false);
+  const [loopOn, setLoopOn] = useState(false);
+  const [followPlayback, setFollowPlayback] = useState(true);
+
+  const [zoom, setZoom] = useState(1.0);
+  const [showQuickModal, setShowQuickModal] = useState(false);
+  const [showChartModal, setShowChartModal] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const sheetSvgRef = useRef<SVGSVGElement>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 2800);
+  }, []);
+
+  // Auto-save to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(score));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [score]);
+
+  // Cleanup audio & recorder on unmount
+  useEffect(() => {
+    return () => {
+      synth.stop();
+      guitarRecorder.cancel();
+      practiceCoach.cancel();
+      for (const id of countInTimersRef.current) window.clearTimeout(id);
+      for (const id of coachTimersRef.current) window.clearTimeout(id);
+    };
+  }, []);
+
+  const refreshLibrary = useCallback(
+    async (override?: { kind: "path"; dir: string } | { kind: "handle"; handle: FileSystemDirectoryHandle }) => {
+      setLibraryLoading(true);
+      try {
+        if (override?.kind === "handle" || (!override && libraryHandle)) {
+          const handle = override?.kind === "handle" ? override.handle : libraryHandle!;
+          const res = await listLibraryScoresFromHandle(handle);
+          setLibraryDir(res.dir);
+          setLibraryItems(res.items);
+        } else {
+          const targetDir =
+            override?.kind === "path"
+              ? override.dir
+              : libraryDir || getSavedLibraryDir() || (await getDefaultLibraryDir());
+          const res = await listLibraryScoresByPath(targetDir);
+          setLibraryDir(res.dir);
+          setLibraryItems(res.items);
+        }
+      } catch (err) {
+        showToast(`Library error: ${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        setLibraryLoading(false);
+      }
+    },
+    [libraryDir, libraryHandle, showToast]
+  );
+
+  const refreshSharedLibrary = useCallback(
+    async (overrideUrl?: string) => {
+      const targetUrl = overrideUrl !== undefined ? overrideUrl : sharedServerUrl;
+      setSharedLoading(true);
+      setSharedError(null);
+      try {
+        const res = await listSharedLibraryScores(targetUrl);
+        setSharedItems(res.items);
+        return res.items;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setSharedError(msg);
+        return [];
+      } finally {
+        setSharedLoading(false);
+      }
+    },
+    [sharedServerUrl]
+  );
+
+  // Load default local library folder & shared library on startup (+ handle ?sheet=<id> deep links)
+  useEffect(() => {
+    void (async () => {
+      const saved = getSavedLibraryDir();
+      const initialDir = saved || (await getDefaultLibraryDir());
+      void refreshLibrary({ kind: "path", dir: initialDir });
+
+      const shared = await refreshSharedLibrary();
+      const params = new URLSearchParams(window.location.search);
+      const sheetId = params.get("sheet");
+      if (sheetId) {
+        const match = shared.find((it) => it.remoteId === sheetId || it.fileName === sheetId);
+        if (match) {
+          setShowCover(false);
+          setAppMode("play");
+          void (async () => {
+            try {
+              const loaded = await loadLibraryItem(match, score);
+              setScore(loaded);
+              setActiveLibraryPath(match.filePath);
+              setSelection({
+                measureId: loaded.measures[0]?.id ?? null,
+                noteId: loaded.measures[0]?.notes[0]?.id ?? null,
+                track: "lead",
+              });
+              showToast(`Loaded "${loaded.title}" from Shared Library`);
+            } catch {
+              // ignore deep link error
+            }
+          })();
+        }
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSetSharedServerUrl = useCallback(
+    async (nextUrl: string) => {
+      const clean = nextUrl.trim().replace(/\/+$/, "");
+      setSharedServerUrl(clean);
+      saveSharedLibraryUrl(clean);
+      const loaded = await refreshSharedLibrary(clean);
+      showToast(
+        loaded.length > 0
+          ? `Connected to Shared Library (${loaded.length} sheets)`
+          : "Updated Shared Library server URL"
+      );
+    },
+    [refreshSharedLibrary, showToast]
+  );
+
+  const handleResetSharedServerUrl = useCallback(async () => {
+    const defUrl = getDefaultSharedLibraryUrl();
+    setSharedServerUrl(defUrl);
+    saveSharedLibraryUrl(null);
+    await refreshSharedLibrary(defUrl);
+    showToast("Reset Shared Library server to default");
+  }, [refreshSharedLibrary, showToast]);
+
+  const handleChooseLibraryFolder = useCallback(async () => {
+    const picked = await pickLibraryFolder();
+    if (!picked) {
+      showToast("Folder picker cancelled (or use 'Path' to enter any folder path)");
+      return;
+    }
+    if (picked.kind === "handle") {
+      setLibraryHandle(picked.handle);
+      await refreshLibrary({ kind: "handle", handle: picked.handle });
+      showToast(`Opened folder "${picked.handle.name}"`);
+    } else {
+      setLibraryHandle(null);
+      saveLibraryDir(picked.dir);
+      await refreshLibrary({ kind: "path", dir: picked.dir });
+      showToast(`Library folder set to ${picked.dir}`);
+    }
+  }, [refreshLibrary, showToast]);
+
+  const handleSetLibraryPath = useCallback(
+    async (dir: string) => {
+      setLibraryHandle(null);
+      saveLibraryDir(dir);
+      await refreshLibrary({ kind: "path", dir });
+      showToast(`Library folder set to ${dir}`);
+    },
+    [refreshLibrary, showToast]
+  );
+
+  const handleResetDefaultLibraryFolder = useCallback(async () => {
+    setLibraryHandle(null);
+    saveLibraryDir(null);
+    const defDir = await getDefaultLibraryDir();
+    await refreshLibrary({ kind: "path", dir: defDir });
+    showToast("Reset to default scores folder");
+  }, [refreshLibrary, showToast]);
+
+  const commitScore = useCallback((updater: (prev: ScoreDocument) => ScoreDocument) => {
+    setScore((prev) => {
+      const next = updater(prev);
+      if (next === prev) return prev;
+      setHistoryPast((past) => [...past.slice(-39), prev]);
+      setHistoryFuture([]);
+      return next;
+    });
+  }, []);
+
+  const handleOpenLibraryItem = useCallback(
+    async (item: LibraryItem) => {
+      try {
+        const loaded = await loadLibraryItem(item, score);
+        synth.stop();
+        setIsPlaying(false);
+        setIsPaused(false);
+        setPlayingNoteId(null);
+        setPlayingBackingNoteId(null);
+        commitScore(() => loaded);
+        setActiveLibraryPath(item.filePath);
+        setSelection({
+          measureId: loaded.measures[0]?.id ?? null,
+          noteId: loaded.measures[0]?.notes[0]?.id ?? null,
+          track: "lead",
+        });
+        showToast(`Loaded "${loaded.title}"`);
+      } catch (err) {
+        showToast(`Could not load sheet: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    },
+    [commitScore, score, showToast]
+  );
+
+  const handleSaveCurrentToLibrary = useCallback(async () => {
+    try {
+      const target = libraryHandle
+        ? ({ kind: "handle", handle: libraryHandle } as const)
+        : ({ kind: "path", dir: libraryDir || (await getDefaultLibraryDir()) } as const);
+      const savedName = await saveScoreToLibrary(score, target);
+      await refreshLibrary(target);
+      showToast(`Saved "${savedName}" to Library`);
+    } catch (err) {
+      showToast(`Save failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }, [libraryDir, libraryHandle, refreshLibrary, score, showToast]);
+
+  const handleUndo = useCallback(() => {
+    setHistoryPast((past) => {
+      if (past.length === 0) return past;
+      const previous = past[past.length - 1];
+      setScore((curr) => {
+        setHistoryFuture((fut) => [curr, ...fut.slice(0, 39)]);
+        return previous;
+      });
+      return past.slice(0, -1);
+    });
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    setHistoryFuture((fut) => {
+      if (fut.length === 0) return fut;
+      const next = fut[0];
+      setScore((curr) => {
+        setHistoryPast((past) => [...past.slice(-39), curr]);
+        return next;
+      });
+      return fut.slice(1);
+    });
+  }, []);
+
+  const selectedMeasure = useMemo(
+    () => score.measures.find((m) => m.id === selection.measureId) ?? score.measures[0] ?? null,
+    [score.measures, selection.measureId]
+  );
+
+  const selectedNote = useMemo(() => {
+    if (!selectedMeasure || !selection.noteId) return null;
+    const list =
+      selection.track === "backing"
+        ? selectedMeasure.backingNotes ?? []
+        : selectedMeasure.notes;
+    return list.find((n) => n.id === selection.noteId) ?? null;
+  }, [selectedMeasure, selection.noteId, selection.track]);
+
+  const handlePreviewMidi = useCallback(
+    (midi: number, voiceSource: "lead" | "cue" | "track2" = "lead") => {
+      const mode = score.notationMode ?? "transposing";
+      if (voiceSource === "cue") {
+        const cueInst = score.backing?.instrument ?? DEFAULT_BACKING_CONFIG.instrument;
+        const sounding = getSoundingMidi(midi, score.instrument, score.instrumentKey, mode);
+        synth.playBackingNote(sounding, cueInst, 0.65, 0, 0.22);
+      } else if (voiceSource === "track2") {
+        const track2Voice =
+          score.backingTrackVoice ??
+          score.backing?.instrument ??
+          DEFAULT_BACKING_CONFIG.instrument;
+        if (
+          track2Voice === "ocarina-12" ||
+          track2Voice === "tin-whistle" ||
+          track2Voice === "sao-truc-6"
+        ) {
+          synth.playNote(midi, track2Voice, score.instrumentKey, 0.42, 0, 0.25, mode);
+        } else {
+          const sounding = getSoundingMidi(midi, score.instrument, score.instrumentKey, mode);
+          synth.playBackingNote(sounding, track2Voice, 0.65, 0, 0.22);
+        }
+      } else {
+        synth.playNote(midi, score.instrument, score.instrumentKey, 0.42, 0, 0.28, mode);
+      }
+    },
+    [
+      score.backing?.instrument,
+      score.backingTrackVoice,
+      score.instrument,
+      score.instrumentKey,
+      score.notationMode,
+    ]
+  );
+
+  const handleMoveCuesToTrack2 = useCallback(() => {
+    let movedCount = 0;
+    commitScore((prev) => ({
+      ...prev,
+      showBackingTrack: true,
+      measures: prev.measures.map((m) => {
+        if (!m.isBackingOnly || m.notes.length === 0) return m;
+        movedCount++;
+        return {
+          ...m,
+          isBackingOnly: false,
+          backingNotes: m.notes.map((ev) => ({ ...ev, isCue: false })),
+          notes: [{ id: createId(), midi: null, isRest: true, duration: "whole" }],
+        };
+      }),
+    }));
+    showToast(
+      movedCount > 0
+        ? `Moved ${movedCount} cue bar(s) to Track 2!`
+        : "No Backing-Only Cue bars found to move"
+    );
+  }, [commitScore, showToast]);
+
+  const handleClearTrack2 = useCallback(() => {
+    commitScore((prev) => ({
+      ...prev,
+      measures: prev.measures.map((m) => ({ ...m, backingNotes: [] })),
+    }));
+    if (selection.track === "backing") {
+      setSelection((prev) => ({ ...prev, noteId: null }));
+    }
+    showToast("Cleared all Track 2 notes");
+  }, [commitScore, selection.track, showToast]);
+
+  const handleUpdateBacking = useCallback(
+    (patch: Partial<BackingConfig>) => {
+      if (patch.instrument) {
+        synth.previewBackingVoice(patch.instrument);
+      }
+      commitScore((prev) => ({
+        ...prev,
+        backing: {
+          ...DEFAULT_BACKING_CONFIG,
+          ...(prev.backing ?? {}),
+          ...patch,
+        },
+      }));
+    },
+    [commitScore]
+  );
+
+  const handleLoadAudioFile = useCallback(
+    (file: File) => {
+      const url = URL.createObjectURL(file);
+      const probe = new Audio(url);
+      probe.onloadedmetadata = () => {
+        setExternalAudio((prev) => {
+          if (prev?.url) URL.revokeObjectURL(prev.url);
+          return {
+            name: file.name,
+            url,
+            durationSec: Number.isFinite(probe.duration) ? probe.duration : 0,
+            volume: 0.75,
+            offsetSec: 0,
+            muted: false,
+          };
+        });
+        showToast(`Loaded backing audio "${file.name}"`);
+      };
+      probe.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast("Could not decode audio file");
+      };
+    },
+    [showToast]
+  );
+
+  const handleUpdateExternalAudio = useCallback(
+    (patch: Partial<ExternalAudioTrackState>) => {
+      setExternalAudio((prev) => (prev ? { ...prev, ...patch } : prev));
+    },
+    []
+  );
+
+  const handleRemoveExternalAudio = useCallback(() => {
+    setExternalAudio((prev) => {
+      if (prev?.url) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+    setLastRecordedTake(null);
+    showToast("Removed external audio track");
+  }, [showToast]);
+
+  const handleDownloadRecording = useCallback(() => {
+    if (!lastRecordedTake) return;
+    const a = document.createElement("a");
+    a.href = lastRecordedTake.url;
+    a.download = lastRecordedTake.fileName;
+    a.click();
+    showToast(`Downloaded ${lastRecordedTake.fileName}`);
+  }, [lastRecordedTake, showToast]);
+
+  const handleToggleRecordGuitar = useCallback(async () => {
+    // Cancel countdown if currently counting in
+    if (recordCountdown !== null) {
+      for (const id of countInTimersRef.current) window.clearTimeout(id);
+      countInTimersRef.current = [];
+      setRecordCountdown(null);
+      guitarRecorder.cancel();
+      showToast("Recording cancelled");
+      return;
+    }
+
+    // Stop active recording & attach as score's backing track!
+    if (isRecordingGuitar) {
+      synth.stop();
+      setIsPlaying(false);
+      setIsPaused(false);
+      setPlayingNoteId(null);
+      setPlayingBackingNoteId(null);
+      setIsRecordingGuitar(false);
+      setMicLevel(0);
+
+      const take = await guitarRecorder.stopRecording(score.title);
+      if (take) {
+        setLastRecordedTake(take);
+        setExternalAudio((prev) => {
+          if (prev?.url && prev.url !== take.url) URL.revokeObjectURL(prev.url);
+          return {
+            name: `Live Guitar (${take.fileName})`,
+            url: take.url,
+            durationSec: take.durationSec,
+            volume: 0.88,
+            offsetSec: 0,
+            muted: false,
+          };
+        });
+        // Mute synthesized backing chords so your real recorded guitar shines!
+        handleUpdateBacking({ muteBacking: true });
+        showToast(
+          `Guitar take recorded (${take.durationSec.toFixed(1)}s) & attached as backing track!`
+        );
+      } else {
+        showToast("No audio captured from microphone");
+      }
+      return;
+    }
+
+    // Start new guitar recording session
+    try {
+      synth.stop();
+      setIsPlaying(false);
+      setIsPaused(false);
+      await guitarRecorder.requestMicrophone();
+    } catch (err) {
+      showToast(
+        `Microphone unavailable: ${err instanceof Error ? err.message : String(err)}`
+      );
+      return;
+    }
+
+    const beginRoll = () => {
+      setRecordCountdown(null);
+      setIsRecordingGuitar(true);
+      guitarRecorder.startRecording((lvl) => setMicLevel(lvl));
+
+      // Play sheet visually (Follow Mode) with metronome + optional ocarina guide, muting synth chords
+      const effectiveBpm =
+        appMode === "play" && practiceSpeed !== 1
+          ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
+          : score.tempo;
+      const guideScore: ScoreDocument = {
+        ...score,
+        tempo: effectiveBpm,
+        backing: {
+          ...DEFAULT_BACKING_CONFIG,
+          ...(score.backing ?? {}),
+          muteBacking: true,
+          muteLead: !recordHearGuide,
+          leadVolume: recordHearGuide ? 0.55 : 0,
+        },
+      };
+      setIsPlaying(true);
+      synth.playScore(guideScore, {
+        startMeasureIndex: 0,
+        metronome: true,
+        loop: false,
+        externalAudio: null,
+        onNoteChange: (noteId, track) => {
+          if (track === "backing") setPlayingBackingNoteId(noteId);
+          else setPlayingNoteId(noteId);
+        },
+        onComplete: () => {
+          setIsPlaying(false);
+          setPlayingNoteId(null);
+          setPlayingBackingNoteId(null);
+        },
+      });
+    };
+
+    if (!recordCountIn) {
+      beginRoll();
+      return;
+    }
+
+    // 4-beat count-in using active tempo
+    const bpm =
+      appMode === "play" && practiceSpeed !== 1
+        ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
+        : score.tempo;
+    const beatMs = Math.round((60 / bpm) * 1000);
+    const totalCount = score.timeSignature.beats || 4;
+    countInTimersRef.current = [];
+
+    for (let i = 0; i < totalCount; i++) {
+      const tid = window.setTimeout(() => {
+        setRecordCountdown(totalCount - i);
+        synth.playClick(i === 0);
+      }, i * beatMs);
+      countInTimersRef.current.push(tid);
+    }
+    const startTid = window.setTimeout(() => {
+      countInTimersRef.current = [];
+      beginRoll();
+    }, totalCount * beatMs);
+    countInTimersRef.current.push(startTid);
+  }, [
+    appMode,
+    handleUpdateBacking,
+    isRecordingGuitar,
+    practiceSpeed,
+    recordCountIn,
+    recordCountdown,
+    recordHearGuide,
+    score,
+    showToast,
+  ]);
+
+  /**
+   * Insert a note or rest into a target measure (auto-spilling into next/new measure if full).
+   */
+  const insertEvent = useCallback(
+    (
+      payload: { midi: number | null; isRest: boolean },
+      explicitMeasureId?: string,
+      explicitTrack?: "lead" | "backing"
+    ) => {
+      const targetTrack = explicitTrack ?? selection.track;
+      const newNote: NoteEvent = {
+        id: createId(),
+        midi: payload.midi,
+        isRest: payload.isRest,
+        duration: entryDuration,
+        dotted: entryDotted || undefined,
+      };
+      const newBeats = getDurationBeats(newNote.duration, newNote.dotted);
+
+      let placedMeasureId = explicitMeasureId ?? selection.measureId ?? score.measures[0]?.id;
+
+      commitScore((prev) => {
+        const capacity = getMeasureCapacityBeats(prev.timeSignature);
+        const measures = prev.measures.map((m) => ({
+          ...m,
+          notes: [...m.notes],
+          backingNotes: [...(m.backingNotes ?? [])],
+        }));
+        let targetIdx = measures.findIndex((m) => m.id === placedMeasureId);
+        if (targetIdx < 0) targetIdx = measures.length - 1;
+
+        const getList = (m: Measure) =>
+          targetTrack === "backing" ? m.backingNotes! : m.notes;
+
+        const targetList = getList(measures[targetIdx]);
+        const usedBeats = targetList.reduce(
+          (sum, n) => sum + getDurationBeats(n.duration, n.dotted),
+          0
+        );
+
+        if (!explicitMeasureId && targetList.length > 0 && usedBeats + newBeats > capacity + 0.01) {
+          if (targetIdx + 1 < measures.length) {
+            targetIdx = targetIdx + 1;
+          } else {
+            measures.push({ id: createId(), notes: [], backingNotes: [] });
+            targetIdx = measures.length - 1;
+          }
+        }
+
+        const dest = measures[targetIdx];
+        const destList = getList(dest);
+        if (
+          !explicitMeasureId &&
+          selection.noteId &&
+          dest.id === selection.measureId &&
+          selection.track === targetTrack
+        ) {
+          const selIdx = destList.findIndex((n) => n.id === selection.noteId);
+          if (selIdx >= 0) {
+            destList.splice(selIdx + 1, 0, newNote);
+          } else {
+            destList.push(newNote);
+          }
+        } else {
+          destList.push(newNote);
+        }
+
+        placedMeasureId = dest.id;
+        return { ...prev, measures };
+      });
+
+      setSelection({ measureId: placedMeasureId, noteId: newNote.id, track: targetTrack });
+    },
+    [
+      commitScore,
+      entryDuration,
+      entryDotted,
+      score.measures,
+      selection.measureId,
+      selection.noteId,
+      selection.track,
+    ]
+  );
+
+  const handleStaffClickInsert = useCallback(
+    (measureId: string, midi: number, track: "lead" | "backing") => {
+      handlePreviewMidi(midi, track === "backing" ? "track2" : "lead");
+      insertEvent({ midi, isRest: false }, measureId, track);
+    },
+    [handlePreviewMidi, insertEvent]
+  );
+
+  const handleUpdateScore = useCallback(
+    (patch: Partial<ScoreDocument>) => {
+      commitScore((prev) => ({ ...prev, ...patch }));
+    },
+    [commitScore]
+  );
+
+  const handleInstrumentChange = useCallback(
+    (nextInst: InstrumentType) => {
+      const def = INSTRUMENTS[nextInst];
+      const nextKey: InstrumentKey = def.availableKeys.includes(score.instrumentKey)
+        ? score.instrumentKey
+        : def.defaultKey;
+      synth.previewLeadVoice(nextInst, nextKey, score.notationMode ?? "transposing");
+      commitScore((prev) => ({ ...prev, instrument: nextInst, instrumentKey: nextKey }));
+    },
+    [commitScore, score.instrumentKey, score.notationMode]
+  );
+
+  const handleUpdateNote = useCallback(
+    (measureId: string, noteId: string, patch: Partial<NoteEvent>) => {
+      commitScore((prev) => ({
+        ...prev,
+        measures: prev.measures.map((m) => {
+          if (m.id !== measureId) return m;
+          if (selection.track === "backing") {
+            return {
+              ...m,
+              backingNotes: (m.backingNotes ?? []).map((n) =>
+                n.id === noteId ? { ...n, ...patch } : n
+              ),
+            };
+          }
+          return {
+            ...m,
+            notes: m.notes.map((n) => (n.id === noteId ? { ...n, ...patch } : n)),
+          };
+        }),
+      }));
+    },
+    [commitScore, selection.track]
+  );
+
+  const handleDeleteNote = useCallback(
+    (measureId: string, noteId: string) => {
+      let nextSelectedNoteId: string | null = null;
+      commitScore((prev) => ({
+        ...prev,
+        measures: prev.measures.map((m) => {
+          if (m.id !== measureId) return m;
+          if (selection.track === "backing") {
+            const list = m.backingNotes ?? [];
+            const idx = list.findIndex((n) => n.id === noteId);
+            const filtered = list.filter((n) => n.id !== noteId);
+            if (filtered.length > 0) {
+              nextSelectedNoteId = filtered[Math.max(0, idx - 1)].id;
+            }
+            return { ...m, backingNotes: filtered };
+          }
+          const idx = m.notes.findIndex((n) => n.id === noteId);
+          const filtered = m.notes.filter((n) => n.id !== noteId);
+          if (filtered.length > 0) {
+            nextSelectedNoteId = filtered[Math.max(0, idx - 1)].id;
+          }
+          return { ...m, notes: filtered };
+        }),
+      }));
+      setSelection({ measureId, noteId: nextSelectedNoteId, track: selection.track });
+    },
+    [commitScore, selection.track]
+  );
+
+  const navigateNote = useCallback(
+    (dir: 1 | -1) => {
+      const flat: { measureId: string; noteId: string; track: "lead" | "backing" }[] = [];
+      for (const m of score.measures) {
+        const list = selection.track === "backing" ? m.backingNotes ?? [] : m.notes;
+        for (const n of list) flat.push({ measureId: m.id, noteId: n.id, track: selection.track });
+      }
+      if (flat.length === 0) return;
+      const currIdx = flat.findIndex((x) => x.noteId === selection.noteId);
+      const nextIdx =
+        currIdx < 0
+          ? 0
+          : Math.max(0, Math.min(flat.length - 1, currIdx + dir));
+      setSelection(flat[nextIdx]);
+    },
+    [score.measures, selection.noteId, selection.track]
+  );
+
+  const handleUpdateMeasure = useCallback(
+    (measureId: string, patch: Partial<Measure>) => {
+      commitScore((prev) => ({
+        ...prev,
+        measures: prev.measures.map((m) =>
+          m.id === measureId ? { ...m, ...patch } : m
+        ),
+      }));
+    },
+    [commitScore]
+  );
+
+  const handleAddMeasureAfter = useCallback(
+    (afterMeasureId?: string) => {
+      const newMeasure: Measure = { id: createId(), notes: [] };
+      commitScore((prev) => {
+        const list = [...prev.measures];
+        if (!afterMeasureId) {
+          list.push(newMeasure);
+        } else {
+          const idx = list.findIndex((m) => m.id === afterMeasureId);
+          list.splice(idx < 0 ? list.length : idx + 1, 0, newMeasure);
+        }
+        return { ...prev, measures: list };
+      });
+      setSelection({ measureId: newMeasure.id, noteId: null, track: selection.track });
+    },
+    [commitScore, selection.track]
+  );
+
+  const handleDuplicateMeasure = useCallback(
+    (measureId: string) => {
+      const dupId = createId();
+      commitScore((prev) => {
+        const idx = prev.measures.findIndex((m) => m.id === measureId);
+        if (idx < 0) return prev;
+        const src = prev.measures[idx];
+        const copy: Measure = {
+          id: dupId,
+          chord: src.chord,
+          isBackingOnly: src.isBackingOnly,
+          notes: src.notes.map((n) => ({ ...n, id: createId() })),
+          backingNotes: src.backingNotes?.map((n) => ({ ...n, id: createId() })),
+        };
+        const list = [...prev.measures];
+        list.splice(idx + 1, 0, copy);
+        return { ...prev, measures: list };
+      });
+      setSelection({ measureId: dupId, noteId: null, track: selection.track });
+    },
+    [commitScore, selection.track]
+  );
+
+  const handleClearMeasure = useCallback(
+    (measureId: string) => {
+      commitScore((prev) => ({
+        ...prev,
+        measures: prev.measures.map((m) =>
+          m.id === measureId
+            ? selection.track === "backing"
+              ? { ...m, backingNotes: [] }
+              : { ...m, notes: [] }
+            : m
+        ),
+      }));
+      setSelection({ measureId, noteId: null, track: selection.track });
+    },
+    [commitScore, selection.track]
+  );
+
+  const handleDeleteMeasure = useCallback(
+    (measureId: string) => {
+      if (score.measures.length <= 1) return;
+      commitScore((prev) => ({
+        ...prev,
+        measures: prev.measures.filter((m) => m.id !== measureId),
+      }));
+      const remaining = score.measures.filter((m) => m.id !== measureId);
+      setSelection({ measureId: remaining[0]?.id ?? null, noteId: null, track: "lead" });
+    },
+    [commitScore, score.measures]
+  );
+
+  const handleTranspose = useCallback(
+    (semitones: number, updateKey: boolean) => {
+      commitScore((prev) => transposeScore(prev, semitones, updateKey));
+      showToast(`Transposed ${semitones > 0 ? `+${semitones}` : semitones} semitones`);
+    },
+    [commitScore, showToast]
+  );
+
+  const handleAutoFit = useCallback(() => {
+    const res = findBestAutoFitShift(score);
+    if (res.shift === 0) {
+      showToast("Score is already in optimal range!");
+      return;
+    }
+    commitScore((prev) => transposeScore(prev, res.shift, res.shift % 12 !== 0));
+    showToast(
+      `Auto-fitted (${res.shift > 0 ? `+${res.shift}` : res.shift} st): ${res.inRangeCount}/${res.totalNotes} notes in range`
+    );
+  }, [commitScore, score, showToast]);
+
+  const startPlaybackFrom = useCallback(
+    (startMeasureIndex: number) => {
+      const effectiveScore =
+        appMode === "play" && practiceSpeed !== 1
+          ? {
+              ...score,
+              tempo: Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed))),
+            }
+          : score;
+
+      setIsPlaying(true);
+      setIsPaused(false);
+      synth.playScore(effectiveScore, {
+        startMeasureIndex,
+        metronome: metronomeOn,
+        loop: loopOn,
+        externalAudio,
+        onNoteChange: (noteId, track) => {
+          if (track === "backing") setPlayingBackingNoteId(noteId);
+          else setPlayingNoteId(noteId);
+        },
+        onComplete: () => {
+          setIsPlaying(false);
+          setIsPaused(false);
+          setPlayingNoteId(null);
+          setPlayingBackingNoteId(null);
+        },
+      });
+    },
+    [appMode, externalAudio, loopOn, metronomeOn, practiceSpeed, score]
+  );
+
+  const cancelCoachSession = useCallback(() => {
+    for (const id of coachTimersRef.current) window.clearTimeout(id);
+    coachTimersRef.current = [];
+    setCoachCountdown(null);
+    setIsCoachRecording(false);
+    setLiveCoachStatus(null);
+    practiceCoach.cancel();
+  }, []);
+
+  const finishCoachTake = useCallback(async () => {
+    if (!practiceCoach.isActive()) {
+      cancelCoachSession();
+      return;
+    }
+    synth.stop();
+    setIsPlaying(false);
+    setIsPaused(false);
+    setPlayingNoteId(null);
+    setPlayingBackingNoteId(null);
+    setIsCoachRecording(false);
+    setLiveCoachStatus(null);
+
+    const effectiveBpm =
+      appMode === "play" && practiceSpeed !== 1
+        ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
+        : score.tempo;
+
+    const report = await practiceCoach.stopAndAnalyze({
+      score,
+      effectiveTempoBpm: effectiveBpm,
+      practiceSpeed,
+      startMeasureIndex: coachStartMeasureRef.current,
+      mode: guitarPlayMode ? "guitar" : "lead",
+    });
+
+    setCoachReport((prev) => {
+      if (prev?.take?.url && prev.take.url !== report.take?.url) {
+        URL.revokeObjectURL(prev.take.url);
+      }
+      return report;
+    });
+    setShowReviewModal(true);
+    showToast(`Take reviewed — Score: ${report.overallScore}/100 (Grade ${report.grade})`);
+  }, [appMode, cancelCoachSession, guitarPlayMode, practiceSpeed, score, showToast]);
+
+  const startCoachTakeFrom = useCallback(
+    async (startMeasureIndex: number) => {
+      if (coachCountdown !== null) {
+        cancelCoachSession();
+        showToast("Coaching take cancelled");
+        return;
+      }
+      if (isCoachRecording || practiceCoach.isActive()) {
+        await finishCoachTake();
+        return;
+      }
+
+      try {
+        synth.stop();
+        setIsPlaying(false);
+        setIsPaused(false);
+        await practiceCoach.requestMicrophone();
+      } catch (err) {
+        showToast(
+          `Microphone unavailable: ${err instanceof Error ? err.message : String(err)}`
+        );
+        return;
+      }
+
+      coachStartMeasureRef.current = startMeasureIndex;
+      const effectiveBpm =
+        appMode === "play" && practiceSpeed !== 1
+          ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
+          : score.tempo;
+      const effectiveScore: ScoreDocument = {
+        ...score,
+        tempo: effectiveBpm,
+      };
+
+      const beginCoachRoll = () => {
+        setCoachCountdown(null);
+        setIsCoachRecording(true);
+        setShowReviewModal(false);
+
+        practiceCoach.startSession({
+          score: effectiveScore,
+          effectiveTempoBpm: effectiveBpm,
+          startMeasureIndex,
+          onLiveStatus: (status) => setLiveCoachStatus(status),
+        });
+
+        setIsPlaying(true);
+        setIsPaused(false);
+        synth.playScore(effectiveScore, {
+          startMeasureIndex,
+          metronome: metronomeOn,
+          loop: false,
+          externalAudio,
+          onNoteChange: (noteId, track) => {
+            if (track === "backing") setPlayingBackingNoteId(noteId);
+            else setPlayingNoteId(noteId);
+          },
+          onComplete: () => {
+            if (practiceCoach.isActive()) {
+              void finishCoachTake();
+            } else {
+              setIsPlaying(false);
+              setIsPaused(false);
+              setPlayingNoteId(null);
+              setPlayingBackingNoteId(null);
+            }
+          },
+        });
+      };
+
+      if (!coachCountIn) {
+        beginCoachRoll();
+        return;
+      }
+
+      const beatMs = Math.round((60 / effectiveBpm) * 1000);
+      const totalCount = score.timeSignature.beats || 4;
+      coachTimersRef.current = [];
+      for (let i = 0; i < totalCount; i++) {
+        const tid = window.setTimeout(() => {
+          setCoachCountdown(totalCount - i);
+          synth.playClick(i === 0);
+        }, i * beatMs);
+        coachTimersRef.current.push(tid);
+      }
+      const startTid = window.setTimeout(() => {
+        coachTimersRef.current = [];
+        beginCoachRoll();
+      }, totalCount * beatMs);
+      coachTimersRef.current.push(startTid);
+    },
+    [
+      appMode,
+      cancelCoachSession,
+      coachCountIn,
+      coachCountdown,
+      externalAudio,
+      finishCoachTake,
+      isCoachRecording,
+      metronomeOn,
+      practiceSpeed,
+      score,
+      showToast,
+    ]
+  );
+
+  const handleDownloadCoachTake = useCallback(() => {
+    if (!coachReport?.take) return;
+    const a = document.createElement("a");
+    a.href = coachReport.take.url;
+    a.download = coachReport.take.fileName;
+    a.click();
+    showToast(`Saved ${coachReport.take.fileName}`);
+  }, [coachReport, showToast]);
+
+  const handleAttachCoachGuitarAsBacking = useCallback(
+    (syncOffsetMs: number) => {
+      if (!coachReport?.take) return;
+      const clonedUrl = URL.createObjectURL(coachReport.take.blob);
+      const takeCopy: RecordedTake = {
+        ...coachReport.take,
+        url: clonedUrl,
+      };
+      setLastRecordedTake(takeCopy);
+      setExternalAudio((prev) => {
+        if (prev?.url && prev.url !== clonedUrl) URL.revokeObjectURL(prev.url);
+        return {
+          name: `My Guitar (${coachReport.take!.fileName})`,
+          url: clonedUrl,
+          durationSec: coachReport.take!.durationSec,
+          volume: 0.9,
+          offsetSec: Number((syncOffsetMs / 1000).toFixed(3)),
+          muted: false,
+        };
+      });
+      handleUpdateBacking({ muteBacking: true });
+      showToast("Attached your recorded guitar take as this song's backing track!");
+    },
+    [coachReport, handleUpdateBacking, showToast]
+  );
+
+  const handleDrillMeasureFromReview = useCallback(
+    (measureId: string, barNumber: number) => {
+      setShowReviewModal(false);
+      const idx = Math.max(0, score.measures.findIndex((m) => m.id === measureId));
+      const m = score.measures[idx];
+      setSelection({
+        measureId,
+        noteId: m?.notes[0]?.id ?? null,
+        track: "lead",
+      });
+      showToast(`Jumping to Bar ${barNumber}`);
+      if (coachEnabled && appMode === "play") {
+        void startCoachTakeFrom(idx);
+      } else {
+        startPlaybackFrom(idx);
+      }
+    },
+    [appMode, coachEnabled, score.measures, showToast, startCoachTakeFrom, startPlaybackFrom]
+  );
+
+  const handleTogglePlay = useCallback(
+    (fromSelectedMeasure = false) => {
+      if (appMode === "play" && coachEnabled) {
+        if (coachCountdown !== null) {
+          cancelCoachSession();
+          showToast("Coaching take cancelled");
+          return;
+        }
+        if (isCoachRecording || practiceCoach.isActive()) {
+          void finishCoachTake();
+          return;
+        }
+        const startIdx =
+          fromSelectedMeasure && selectedMeasure
+            ? Math.max(0, score.measures.findIndex((m) => m.id === selectedMeasure.id))
+            : 0;
+        void startCoachTakeFrom(startIdx);
+        return;
+      }
+
+      if (fromSelectedMeasure) {
+        const startIdx = selectedMeasure
+          ? Math.max(0, score.measures.findIndex((m) => m.id === selectedMeasure.id))
+          : 0;
+        startPlaybackFrom(startIdx);
+        return;
+      }
+
+      if (isPlaying) {
+        synth.pause();
+        setIsPlaying(false);
+        setIsPaused(true);
+        return;
+      }
+
+      if (isPaused && synth.isPaused()) {
+        const effectiveScore =
+          appMode === "play" && practiceSpeed !== 1
+            ? {
+                ...score,
+                tempo: Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed))),
+              }
+            : score;
+        if (
+          synth.resume(effectiveScore, {
+            metronome: metronomeOn,
+            loop: loopOn,
+            externalAudio,
+          })
+        ) {
+          setIsPlaying(true);
+          setIsPaused(false);
+          return;
+        }
+      }
+
+      startPlaybackFrom(0);
+    },
+    [
+      appMode,
+      cancelCoachSession,
+      coachCountdown,
+      coachEnabled,
+      externalAudio,
+      finishCoachTake,
+      isCoachRecording,
+      isPaused,
+      isPlaying,
+      loopOn,
+      metronomeOn,
+      practiceSpeed,
+      score,
+      selectedMeasure,
+      showToast,
+      startCoachTakeFrom,
+      startPlaybackFrom,
+    ]
+  );
+
+  const handleRestartPlayback = useCallback(() => {
+    if (isCoachRecording || coachCountdown !== null) {
+      cancelCoachSession();
+      synth.stop();
+      setIsPlaying(false);
+      setIsPaused(false);
+      setPlayingNoteId(null);
+      setPlayingBackingNoteId(null);
+      void startCoachTakeFrom(0);
+      return;
+    }
+    const wasPlaying = isPlaying;
+    synth.stop();
+    setIsPaused(false);
+    setPlayingNoteId(null);
+    setPlayingBackingNoteId(null);
+    if (wasPlaying) {
+      startPlaybackFrom(0);
+    } else {
+      setIsPlaying(false);
+      showToast("Reset playback to Bar 1");
+    }
+  }, [
+    cancelCoachSession,
+    coachCountdown,
+    isCoachRecording,
+    isPlaying,
+    showToast,
+    startCoachTakeFrom,
+    startPlaybackFrom,
+  ]);
+
+  // Global keyboard shortcuts (disabled when typing in inputs)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT");
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        if (!inInput) {
+          e.preventDefault();
+          if (e.shiftKey) handleRedo();
+          else handleUndo();
+        }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        if (!inInput) {
+          e.preventDefault();
+          handleRedo();
+        }
+        return;
+      }
+      if (inInput || showQuickModal || showChartModal) return;
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        handleTogglePlay(false);
+        return;
+      }
+      // Disable editing shortcuts in Let's Play mode
+      if (appMode === "play") return;
+      if (e.key === "1") return setEntryDuration("whole");
+      if (e.key === "2") return setEntryDuration("half");
+      if (e.key === "3") return setEntryDuration("quarter");
+      if (e.key === "4") return setEntryDuration("eighth");
+      if (e.key === "5") return setEntryDuration("sixteenth");
+      if (e.key === ".") return setEntryDotted((d) => !d);
+      if (e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        insertEvent({ midi: null, isRest: true });
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        navigateNote(-1);
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        navigateNote(1);
+        return;
+      }
+      if ((e.key === "ArrowUp" || e.key === "ArrowDown") && selectedNote && selectedMeasure && !selectedNote.isRest && selectedNote.midi !== null) {
+        e.preventDefault();
+        const delta = (e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 12 : 1);
+        const next = Math.max(48, Math.min(108, selectedNote.midi + delta));
+        handleUpdateNote(selectedMeasure.id, selectedNote.id, { midi: next });
+        handlePreviewMidi(next);
+        return;
+      }
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedNote && selectedMeasure) {
+        e.preventDefault();
+        handleDeleteNote(selectedMeasure.id, selectedNote.id);
+        return;
+      }
+
+      // Computer keyboard note entry (A..L)
+      const mappedMidi = KEYBOARD_MIDI_MAP[e.key.toLowerCase()];
+      if (mappedMidi && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        handlePreviewMidi(mappedMidi);
+        insertEvent({ midi: mappedMidi, isRest: false });
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    appMode,
+    handleDeleteNote,
+    handlePreviewMidi,
+    handleRedo,
+    handleTogglePlay,
+    handleUndo,
+    handleUpdateNote,
+    insertEvent,
+    navigateNote,
+    selectedMeasure,
+    selectedNote,
+    showChartModal,
+    showQuickModal,
+  ]);
+
+  const handleOpenFile = async () => {
+    try {
+      const loaded = await openScoreFileSmart(score);
+      if (loaded) {
+        synth.stop();
+        setIsPlaying(false);
+        setIsPaused(false);
+        commitScore(() => loaded);
+        setSelection({
+          measureId: loaded.measures[0]?.id ?? null,
+          noteId: loaded.measures[0]?.notes[0]?.id ?? null,
+          track: "lead",
+        });
+        showToast(`Opened "${loaded.title}"`);
+      }
+    } catch (err) {
+      showToast(`Open failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  const handleExport = async (kind: "pdf" | "png" | "musicxml" | "json") => {
+    setShowExportMenu(false);
+    try {
+      let ok = false;
+      if (kind === "pdf" && sheetSvgRef.current) {
+        ok = await exportScorePDF(sheetSvgRef.current, score);
+      } else if (kind === "png" && sheetSvgRef.current) {
+        ok = await exportScorePNG(sheetSvgRef.current, score);
+      } else if (kind === "musicxml") {
+        ok = await exportScoreMusicXML(score);
+      } else if (kind === "json") {
+        ok = await exportScoreJSON(score);
+      }
+      if (ok) showToast(`Exported ${kind.toUpperCase()} successfully`);
+    } catch (err) {
+      showToast(`Export error: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  const handleQuickApply = (text: string, mode: "append" | "replace") => {
+    const parsed = parseQuickNotation(text, score.timeSignature);
+    if (parsed.length === 0) {
+      showToast("No valid notes found in text");
+      return;
+    }
+    commitScore((prev) => ({
+      ...prev,
+      measures: mode === "replace" ? parsed : [...prev.measures, ...parsed],
+    }));
+    setSelection({ measureId: parsed[0].id, noteId: parsed[0].notes[0]?.id ?? null, track: "lead" });
+    showToast(`Added ${parsed.length} measure(s) from text`);
+  };
+
+  const instDef = INSTRUMENTS[score.instrument];
+  const outOfRangeCount = countOutOfRangeNotes(score);
+
+  // Resolve current & next playable lead note for Live Fingering Spotlight & Dual Stage View
+  const liveLeadNotes = useMemo(() => {
+    const flat: { note: NoteEvent; barNum: number; isCue: boolean }[] = [];
+    score.measures.forEach((m, mi) => {
+      for (const n of m.notes) {
+        flat.push({
+          note: n,
+          barNum: mi + 1,
+          isCue: Boolean(m.isBackingOnly || n.isCue),
+        });
+      }
+    });
+
+    const activeId = playingNoteId || (appMode === "play" ? selection.noteId : null);
+    let idx = activeId ? flat.findIndex((x) => x.note.id === activeId) : -1;
+    if (idx < 0) {
+      idx = flat.findIndex((x) => !x.isCue && !x.note.isRest && x.note.midi !== null);
+    }
+    const currEntry = idx >= 0 ? flat[idx] : null;
+    const current =
+      currEntry && !currEntry.isCue && !currEntry.note.isRest && currEntry.note.midi !== null
+        ? currEntry
+        : null;
+
+    let next: { note: NoteEvent; barNum: number } | null = null;
+    if (idx >= 0) {
+      for (let k = idx + 1; k < flat.length; k++) {
+        const cand = flat[k];
+        if (!cand.isCue && !cand.note.isRest && cand.note.midi !== null) {
+          next = { note: cand.note, barNum: cand.barNum };
+          break;
+        }
+      }
+    }
+
+    return {
+      current,
+      next,
+      isRestingOrCue: Boolean(currEntry && (currEntry.isCue || currEntry.note.isRest)),
+      barNum: currEntry?.barNum ?? 1,
+    };
+  }, [appMode, playingNoteId, score.measures, selection.noteId]);
+
+  const spotlightNote = liveLeadNotes.current?.note ?? null;
+
+  const isPlayMode = appMode === "play";
+
+  // Resolve current & next guitar chord (Capo-adjusted) for Guitar Mode HUD
+  const liveGuitarChords = useMemo(() => {
+    const capo = score.guitarCapo ?? 0;
+    const activeId = playingNoteId || playingBackingNoteId || selection.noteId;
+    let activeMeasureIdx = 0;
+
+    if (activeId) {
+      const idx = score.measures.findIndex(
+        (m) =>
+          m.notes.some((n) => n.id === activeId) ||
+          (m.backingNotes ?? []).some((n) => n.id === activeId)
+      );
+      if (idx >= 0) activeMeasureIdx = idx;
+    } else if (selection.measureId) {
+      const idx = score.measures.findIndex((m) => m.id === selection.measureId);
+      if (idx >= 0) activeMeasureIdx = idx;
+    }
+
+    const extractFirstChord = (raw?: string): string | null => {
+      if (!raw) return null;
+      const adj = applyCapoToChord(raw, capo);
+      const parsed = parseMeasureChords(adj);
+      return parsed[0]?.symbol ?? (adj.split(/\s+/)[0] || null);
+    };
+
+    // Find current chord (walking backwards to last defined chord)
+    let current: string | null = null;
+    for (let i = activeMeasureIdx; i >= 0; i--) {
+      const c = extractFirstChord(score.measures[i]?.chord);
+      if (c) {
+        current = c;
+        break;
+      }
+    }
+
+    // Find next distinct chord ahead
+    let next: string | null = null;
+    const currRaw = score.measures[activeMeasureIdx]?.chord;
+    if (currRaw) {
+      const adj = applyCapoToChord(currRaw, capo);
+      const parsed = parseMeasureChords(adj);
+      if (parsed.length > 1) next = parsed[1].symbol;
+    }
+    if (!next) {
+      for (let i = activeMeasureIdx + 1; i < score.measures.length; i++) {
+        const c = extractFirstChord(score.measures[i]?.chord);
+        if (c && c !== current) {
+          next = c;
+          break;
+        }
+      }
+    }
+
+    return { current, next, barNum: activeMeasureIdx + 1 };
+  }, [
+    playingBackingNoteId,
+    playingNoteId,
+    score.guitarCapo,
+    score.measures,
+    selection.measureId,
+    selection.noteId,
+  ]);
+
+  if (showCover) {
+    return (
+      <>
+        <BookCover
+          libraryDir={
+            sharedItems.length > 0
+              ? `Shared Library (${sharedItems.length} sheets)`
+              : libraryDir || "scores"
+          }
+          libraryItems={sharedItems.length > 0 ? sharedItems : libraryItems}
+          currentTitle={score.title}
+          onEnterPlay={() => {
+            setAppMode("play");
+            setShowCover(false);
+          }}
+          onEnterCompose={() => {
+            setAppMode("compose");
+            setShowCover(false);
+          }}
+          onOpenLibraryItem={(item, mode) => {
+            setAppMode(mode);
+            setShowCover(false);
+            void handleOpenLibraryItem(item);
+          }}
+          onChooseFolder={() => void handleChooseLibraryFolder()}
+        />
+        {toast && <div className="toast-banner">{toast}</div>}
+      </>
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      {/* Top Studio Header */}
+      <header className="topbar">
+        <div className="topbar-left">
+          <button
+            type="button"
+            className="brand-btn"
+            onClick={() => {
+              cancelCoachSession();
+              synth.stop();
+              setIsPlaying(false);
+              setIsPaused(false);
+              setShowCover(true);
+            }}
+            title="Return to Songbook Cover"
+          >
+            <img src="/favicon.svg" alt="" className="brand-icon" />
+            <div className="brand-text">
+              <span className="brand-name">FNote</span>
+              <span className="brand-sub">Folio Cover</span>
+            </div>
+          </button>
+
+          <div className="divider-v" />
+
+          {/* Mode Switcher: Compose vs Let's Play */}
+          <div className="mode-switch" role="tablist" aria-label="Workspace mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isPlayMode}
+              className={!isPlayMode ? "is-active" : ""}
+              onClick={() => {
+                cancelCoachSession();
+                setAppMode("compose");
+              }}
+              title="Compose & Edit Sheet Music"
+            >
+              <PenLine size={13} /> Compose
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isPlayMode}
+              className={isPlayMode ? "is-active play-tab" : ""}
+              onClick={() => setAppMode("play")}
+              title="Clean Play-Along Music Stand (No Edit Tools)"
+            >
+              <Music size={13} /> Let&apos;s Play
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className={`top-btn ${showLibrary ? "is-active" : ""}`}
+            onClick={() => setShowLibrary((v) => !v)}
+            title="Toggle Song Library Sidebar"
+          >
+            <Library size={15} /> Library
+          </button>
+
+          {!isPlayMode && (
+            <>
+              {/* Preset / Template selector */}
+              <select
+                className="topbar-select"
+                aria-label="Load preset or blank score"
+                value=""
+                onChange={(e) => {
+                  const preset = PRESET_SONGS.find((p) => p.id === e.target.value);
+                  if (!preset) return;
+                  synth.stop();
+                  setIsPlaying(false);
+                  setIsPaused(false);
+                  const created = preset.create();
+                  commitScore(() => created);
+                  setActiveLibraryPath(null);
+                  setSelection({
+                    measureId: created.measures[0]?.id ?? null,
+                    noteId: created.measures[0]?.notes[0]?.id ?? null,
+                    track: "lead",
+                  });
+                  showToast(`Loaded "${created.title}"`);
+                }}
+              >
+                <option value="" disabled>
+                  New...
+                </option>
+                {PRESET_SONGS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    [{p.badge}] {p.name}
+                  </option>
+                ))}
+              </select>
+
+              <button type="button" className="top-btn" onClick={handleOpenFile} title="Open JSON or MusicXML file">
+                <FolderOpen size={15} /> Open
+              </button>
+
+              <div className="btn-pair">
+                <button
+                  type="button"
+                  className="top-btn icon-only"
+                  onClick={handleUndo}
+                  disabled={historyPast.length === 0}
+                  title="Undo (Ctrl+Z)"
+                >
+                  <Undo2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="top-btn icon-only"
+                  onClick={handleRedo}
+                  disabled={historyFuture.length === 0}
+                  title="Redo (Ctrl+Y)"
+                >
+                  <Redo2 size={15} />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Center: Instrument + Key + Transport */}
+        <div className="topbar-center">
+          <div className="instrument-picker">
+            <select
+              className="topbar-select strong"
+              value={score.instrument}
+              onChange={(e) => handleInstrumentChange(e.target.value as InstrumentType)}
+              title="Select Instrument"
+            >
+              {Object.values(INSTRUMENTS).map((inst) => (
+                <option key={inst.id} value={inst.id}>
+                  {inst.name}
+                </option>
+              ))}
+            </select>
+            <select
+              className="topbar-select key-select"
+              value={score.instrumentKey}
+              onChange={(e) =>
+                handleUpdateScore({ instrumentKey: e.target.value as InstrumentKey })
+              }
+              title="Select Instrument Key"
+            >
+              {instDef.availableKeys.map((k) => (
+                <option key={k} value={k}>
+                  {INSTRUMENT_KEYS[k]?.shortLabel ?? k}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className={`top-btn ${score.notationMode === "concert" ? "is-active" : ""}`}
+              onClick={() => {
+                const prevMode = score.notationMode ?? "transposing";
+                const nextMode = prevMode === "concert" ? "transposing" : "concert";
+                handleUpdateScore({ notationMode: nextMode });
+                showToast(
+                  nextMode === "concert"
+                    ? "Concert Pitch mode: fingerings & range match exact sounding pitches"
+                    : "Transposing mode: same fingerings across all keys"
+                );
+              }}
+              title="Switch between Transposing (same fingerings) and Concert Pitch notation"
+            >
+              {score.notationMode === "concert" ? "Concert" : "Transp."}
+            </button>
+          </div>
+
+          <div className="transport-bar">
+            <button
+              type="button"
+              className={`play-btn ${
+                isCoachRecording
+                  ? "is-recording"
+                  : isPlaying
+                  ? "is-playing"
+                  : ""
+              }`}
+              onClick={() => handleTogglePlay(false)}
+              title={
+                isPlayMode && coachEnabled
+                  ? isCoachRecording
+                    ? "Finish & Review Take (Space)"
+                    : coachCountdown !== null
+                    ? "Cancel Count-in (Space)"
+                    : "Record & Review Take (Space)"
+                  : isPlaying
+                  ? "Pause (Space)"
+                  : isPaused
+                  ? "Resume (Space)"
+                  : "Play (Space)"
+              }
+            >
+              {isPlayMode && coachEnabled ? (
+                isCoachRecording || coachCountdown !== null ? (
+                  <>
+                    <Square size={13} />
+                    {coachCountdown !== null ? `Count ${coachCountdown}` : "Review"}
+                  </>
+                ) : (
+                  <>
+                    <Mic size={14} /> Record
+                  </>
+                )
+              ) : (
+                <>
+                  {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+                  {isPlaying ? "Pause" : isPaused ? "Resume" : "Play"}
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="top-btn icon-only"
+              onClick={handleRestartPlayback}
+              title="Restart from Bar 1"
+            >
+              <RotateCcw size={14} />
+            </button>
+            {!isPlaying && selectedMeasure && (
+              <button
+                type="button"
+                className="top-btn icon-only"
+                onClick={() => handleTogglePlay(true)}
+                title="Play from Selected Measure"
+              >
+                <SkipForward size={14} />
+              </button>
+            )}
+            <button
+              type="button"
+              className={`top-btn icon-only ${metronomeOn ? "is-active" : ""}`}
+              onClick={() => setMetronomeOn((v) => !v)}
+              title="Toggle Metronome"
+            >
+              <Timer size={15} />
+            </button>
+            <button
+              type="button"
+              className={`top-btn icon-only ${loopOn ? "is-active" : ""}`}
+              onClick={() => setLoopOn((v) => !v)}
+              title="Toggle Loop Playback"
+            >
+              <Repeat size={15} />
+            </button>
+            <button
+              type="button"
+              className={`top-btn icon-only ${followPlayback ? "is-active" : ""}`}
+              onClick={() => {
+                setFollowPlayback((v) => {
+                  const next = !v;
+                  showToast(next ? "Follow Mode ON: sheet auto-scrolls during playback" : "Follow Mode OFF");
+                  return next;
+                });
+              }}
+              title="Follow Mode (Auto-Scroll During Playback)"
+            >
+              <LocateFixed size={15} />
+            </button>
+            {!isPlayMode && (
+              <>
+                <button
+                  type="button"
+                  className={`top-btn ${score.showBackingTrack && !score.hideBackingOnSheet ? "is-active" : ""}`}
+                  onClick={() => {
+                    const next = !(score.showBackingTrack && !score.hideBackingOnSheet);
+                    handleUpdateScore({
+                      showBackingTrack: next,
+                      ...(next ? { hideBackingOnSheet: false } : {}),
+                    });
+                    if (!next && selection.track === "backing") {
+                      setSelection((prev) => ({ ...prev, track: "lead", noteId: null }));
+                    }
+                    showToast(
+                      next
+                        ? "Dual-Track view enabled: click Track 2 staff to write backing/duet notes"
+                        : "Lead Sheet view: Track 2 hidden (still plays in audio)"
+                    );
+                  }}
+                  title="Toggle Synchronized 2nd Staff (Backing / Duet Track)"
+                >
+                  <Layers size={14} /> 2-Track
+                </button>
+                <button
+                  type="button"
+                  className={`top-btn ${inspectorTab === "backing" ? "is-active" : ""}`}
+                  onClick={() => setInspectorTab("backing")}
+                  title="Backing Track Mixer (Piano / Guitar / Guzheng / MP3)"
+                >
+                  <Headphones size={14} />
+                  {score.backing?.muteLead ? "Practice" : "Backing"}
+                </button>
+              </>
+            )}
+            <div className="tempo-pill" title="Tempo BPM">
+              <span>♩=</span>
+              <input
+                type="number"
+                min={40}
+                max={220}
+                value={score.tempo}
+                onChange={(e) =>
+                  handleUpdateScore({
+                    tempo: Math.max(40, Math.min(220, Number(e.target.value) || 100)),
+                  })
+                }
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Print & Export */}
+        <div className="topbar-right">
+          <button
+            type="button"
+            className="top-btn"
+            onClick={() => setShowChartModal(true)}
+            title="Full Fingering Reference Chart"
+          >
+            <BookOpen size={15} /> Chart
+          </button>
+          <button
+            type="button"
+            className="top-btn"
+            onClick={() => window.print()}
+            title="Print Sheet Music"
+          >
+            <Printer size={15} /> Print
+          </button>
+          <div className="export-dropdown-wrap">
+            <button
+              type="button"
+              className="top-btn accent"
+              onClick={() => setShowExportMenu((v) => !v)}
+            >
+              <Download size={15} /> Export
+            </button>
+            {showExportMenu && (
+              <div className="dropdown-menu" onMouseLeave={() => setShowExportMenu(false)}>
+                <button type="button" onClick={() => handleExport("pdf")}>
+                  <FileText size={15} /> Export PDF Sheet (.pdf)
+                </button>
+                <button type="button" onClick={() => handleExport("png")}>
+                  <FileImage size={15} /> Export High-Res PNG (.png)
+                </button>
+                <button type="button" onClick={() => handleExport("musicxml")}>
+                  <FileCode2 size={15} /> Export MusicXML (.musicxml)
+                </button>
+                <button type="button" onClick={() => handleExport("json")}>
+                  <FileJson size={15} /> Save FNote Project (.json)
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Secondary Ribbon: Compose Tools OR Clean Let's Play Performance Bar */}
+      {isPlayMode ? (
+        <div className="entry-ribbon play-ribbon">
+          <div className="ribbon-group">
+            <span className="ribbon-label">Speed</span>
+            {[0.5, 0.75, 0.9, 1.0, 1.15].map((spd) => (
+              <button
+                key={spd}
+                type="button"
+                className={`ribbon-btn ${practiceSpeed === spd ? "is-active" : ""}`}
+                onClick={() => setPracticeSpeed(spd)}
+              >
+                {Math.round(spd * 100)}%
+              </button>
+            ))}
+            <span className="play-bpm-badge">
+              ♩={Math.round(score.tempo * practiceSpeed)}
+            </span>
+          </div>
+
+          <div className="divider-v" />
+
+          <div className="ribbon-group">
+            <button
+              type="button"
+              className={`ribbon-btn coach-toggle-btn ${coachEnabled ? "is-active" : ""}`}
+              onClick={() => {
+                setCoachEnabled((v) => {
+                  const next = !v;
+                  if (!next) {
+                    cancelCoachSession();
+                  } else {
+                    showToast(
+                      "Record & Review ON: press Play or Start Take to record and get instant pitch & timing feedback"
+                    );
+                  }
+                  return next;
+                });
+              }}
+              title="Enable Record & Review Coach: records your performance and gives pitch, rhythm & bar-by-bar feedback"
+            >
+              <Award size={14} /> Record &amp; Review
+            </button>
+            <button
+              type="button"
+              className={`ribbon-btn ${guitarPlayMode ? "is-active" : ""}`}
+              onClick={() => {
+                setGuitarPlayMode((v) => {
+                  const next = !v;
+                  if (next && score.hideBackingOnSheet) {
+                    handleUpdateScore({ hideBackingOnSheet: false });
+                  }
+                  return next;
+                });
+              }}
+              title="Guitar Self-Backing Mode: live chord fretboard diagrams, Capo helper, and live Guitar Recorder"
+            >
+              <Guitar size={14} /> Guitar Mode
+            </button>
+            <button
+              type="button"
+              className={`ribbon-btn ${
+                isRecordingGuitar || recordCountdown !== null ? "rec-active" : ""
+              }`}
+              onClick={() => void handleToggleRecordGuitar()}
+              title="Record your own real guitar backing track with 4-beat count-in"
+            >
+              {recordCountdown !== null ? (
+                <>
+                  <Square size={13} /> Count-in {recordCountdown}...
+                </>
+              ) : isRecordingGuitar ? (
+                <>
+                  <Square size={13} /> Stop Rec
+                </>
+              ) : (
+                <>
+                  <Mic size={14} /> Record Guitar
+                </>
+              )}
+            </button>
+
+            {guitarPlayMode && (
+              <>
+                <select
+                  className="ribbon-select"
+                  value={score.guitarCapo ?? 0}
+                  onChange={(e) =>
+                    handleUpdateScore({ guitarCapo: Number(e.target.value) })
+                  }
+                  title="Guitar Capo Fret"
+                >
+                  {[0, 1, 2, 3, 4, 5, 6, 7].map((c) => (
+                    <option key={c} value={c}>
+                      {c === 0 ? "Capo 0" : `Capo ${c}`}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="ribbon-btn"
+                  onClick={() => {
+                    const best = findBestEasyCapo(score);
+                    handleUpdateScore({ guitarCapo: best.capo });
+                    showToast(
+                      best.capo === 0
+                        ? "Open position already has the easiest chords!"
+                        : `Set Capo ${best.capo} (${best.easyCount}/${best.totalUnique} easy open chords)`
+                    );
+                  }}
+                  title="Find easiest Capo fret for open guitar chords"
+                >
+                  <Sparkles size={13} /> Easy Capo
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              className={`ribbon-btn ${score.backing?.muteLead ? "is-active" : ""}`}
+              onClick={() =>
+                handleUpdateBacking({ muteLead: !(score.backing?.muteLead ?? false) })
+              }
+              title="Mute lead instrument so you can play your real ocarina/flute over the backing track"
+            >
+              {score.backing?.muteLead ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              {score.backing?.muteLead ? "Lead Muted" : "Mute Lead"}
+            </button>
+            <button
+              type="button"
+              className={`ribbon-btn ${score.backing?.muteBacking ? "is-active" : ""}`}
+              onClick={() =>
+                handleUpdateBacking({ muteBacking: !(score.backing?.muteBacking ?? false) })
+              }
+              title="Mute backing synth so you can strum your real guitar along with the lead melody"
+            >
+              {score.backing?.muteBacking ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              {score.backing?.muteBacking ? "Backing Muted" : "Mute Backing"}
+            </button>
+            <button
+              type="button"
+              className={`ribbon-btn ${stageDualView ? "is-active" : ""}`}
+              onClick={() => {
+                setStageDualView((v) => {
+                  const next = !v;
+                  if (next) setShowLibrary(false);
+                  return next;
+                });
+              }}
+              title="Hide sheet & panels — show large live Wind Fingering + Guitar Chords side-by-side"
+            >
+              {stageDualView ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              {stageDualView ? "Show Sheet" : "Live Dual Stage"}
+            </button>
+            {!stageDualView && (
+              <>
+                <button
+                  type="button"
+                  className={`ribbon-btn ${score.hideBackingOnSheet ? "is-active" : ""}`}
+                  onClick={() =>
+                    handleUpdateScore({ hideBackingOnSheet: !score.hideBackingOnSheet })
+                  }
+                >
+                  {score.hideBackingOnSheet ? <Eye size={14} /> : <EyeOff size={14} />}
+                  {score.hideBackingOnSheet ? "Show Backing" : "Hide Backing"}
+                </button>
+                <button
+                  type="button"
+                  className={`ribbon-btn ${showSpotlightHud ? "is-active" : ""}`}
+                  onClick={() => setShowSpotlightHud((v) => !v)}
+                  title="Show large live fingering / chord preview during playback"
+                >
+                  <Sparkles size={14} /> HUD
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="ribbon-spacer" />
+
+          <div className="ribbon-group">
+            <button
+              type="button"
+              className="ribbon-btn icon-only"
+              onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.1).toFixed(2))))}
+              title="Zoom Out"
+            >
+              <ZoomOut size={14} />
+            </button>
+            <span className="zoom-readout">{Math.round(zoom * 100)}%</span>
+            <button
+              type="button"
+              className="ribbon-btn icon-only"
+              onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2))))}
+              title="Zoom In"
+            >
+              <ZoomIn size={14} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="entry-ribbon">
+        <div className="ribbon-group">
+          <span className="ribbon-label">Duration</span>
+          {ENTRY_DURATIONS.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              className={`ribbon-btn ${entryDuration === d.id ? "is-active" : ""}`}
+              onClick={() => setEntryDuration(d.id)}
+              title={`${d.label} Note (Key ${d.key})`}
+            >
+              {d.short}
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`ribbon-btn ${entryDotted ? "is-active" : ""}`}
+            onClick={() => setEntryDotted((v) => !v)}
+            title="Dotted Note (Key .)"
+          >
+            Dotted ·
+          </button>
+          <button
+            type="button"
+            className="ribbon-btn"
+            onClick={() => insertEvent({ midi: null, isRest: true })}
+            title="Insert Rest (Key R)"
+          >
+            + Rest
+          </button>
+        </div>
+
+        <div className="divider-v" />
+
+        <div className="ribbon-group">
+          <button
+            type="button"
+            className="ribbon-btn"
+            onClick={() => handleAddMeasureAfter(selectedMeasure?.id)}
+          >
+            <Plus size={14} /> Add Measure
+          </button>
+          <button
+            type="button"
+            className="ribbon-btn"
+            onClick={() => setShowQuickModal(true)}
+            title="Type notes like C5 D5 E5 G5"
+          >
+            <Keyboard size={14} /> Quick Text Entry
+          </button>
+          <button
+            type="button"
+            className={`ribbon-btn ${score.hideBackingOnSheet ? "is-active" : ""}`}
+            onClick={() => {
+              const next = !score.hideBackingOnSheet;
+              handleUpdateScore({ hideBackingOnSheet: next });
+              if (next && selection.track === "backing") {
+                setSelection((prev) => ({ ...prev, track: "lead", noteId: null }));
+              }
+              showToast(
+                next
+                  ? "Backing hidden on sheet (Lead-only view & print)"
+                  : "Showing backing cues, chords & tracks on sheet"
+              );
+            }}
+            title="Hide backing-only cue bars, Track 2 staff, and chord symbols from the sheet"
+          >
+            {score.hideBackingOnSheet ? <Eye size={14} /> : <EyeOff size={14} />}
+            {score.hideBackingOnSheet ? "Show Backing" : "Hide Backing"}
+          </button>
+          {score.showBackingTrack && !score.hideBackingOnSheet && (
+            <>
+              <div className="divider-v" />
+              <div className="ribbon-group">
+                <span className="ribbon-label">Track</span>
+                <button
+                  type="button"
+                  className={`ribbon-btn ${selection.track === "lead" ? "is-active" : ""}`}
+                  onClick={() => setSelection((prev) => ({ ...prev, track: "lead", noteId: null }))}
+                >
+                  Lead
+                </button>
+                <button
+                  type="button"
+                  className={`ribbon-btn ${selection.track === "backing" ? "is-active" : ""}`}
+                  onClick={() =>
+                    setSelection((prev) => ({ ...prev, track: "backing", noteId: null }))
+                  }
+                >
+                  Track 2 ({score.backingTrackVoice ?? score.backing?.instrument ?? "piano"})
+                </button>
+              </div>
+            </>
+          )}
+
+          {outOfRangeCount > 0 && (
+            <button
+              type="button"
+              className="ribbon-btn warn"
+              onClick={handleAutoFit}
+              title="Automatically transpose score to fit active instrument"
+            >
+              ⚠ {outOfRangeCount} out of range — Auto-Fit
+            </button>
+          )}
+        </div>
+
+        <div className="ribbon-spacer" />
+
+        <div className="ribbon-group">
+          <button
+            type="button"
+            className="ribbon-btn icon-only"
+            onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.1).toFixed(2))))}
+            title="Zoom Out"
+          >
+            <ZoomOut size={14} />
+          </button>
+          <span className="zoom-readout">{Math.round(zoom * 100)}%</span>
+          <button
+            type="button"
+            className="ribbon-btn icon-only"
+            onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2))))}
+            title="Zoom In"
+          >
+            <ZoomIn size={14} />
+          </button>
+        </div>
+      </div>
+      )}
+
+      {/* Main Split Workspace */}
+      <div className="workspace-main">
+        {showLibrary && (
+          <LibraryPanel
+            activeSource={librarySource}
+            onChangeSource={setLibrarySource}
+            folderLabel={libraryDir || "scores"}
+            isCustomHandle={Boolean(libraryHandle)}
+            localItems={libraryItems}
+            localLoading={libraryLoading}
+            sharedItems={sharedItems}
+            sharedLoading={sharedLoading}
+            sharedError={sharedError}
+            sharedServerUrl={sharedServerUrl}
+            onSetSharedServerUrl={(u) => void handleSetSharedServerUrl(u)}
+            onResetSharedServerUrl={() => void handleResetSharedServerUrl()}
+            activeFilePath={activeLibraryPath}
+            onClose={() => setShowLibrary(false)}
+            onOpenItem={handleOpenLibraryItem}
+            onChooseFolder={handleChooseLibraryFolder}
+            onSetFolderPath={handleSetLibraryPath}
+            onResetDefaultFolder={handleResetDefaultLibraryFolder}
+            onRefresh={() =>
+              void (librarySource === "shared" ? refreshSharedLibrary() : refreshLibrary())
+            }
+            onSaveCurrentToLibrary={handleSaveCurrentToLibrary}
+          />
+        )}
+
+        <div className="canvas-column">
+          {/* Let's Play: Live Record & Review Coach Bar */}
+          {isPlayMode && coachEnabled && (
+            <div className={`coach-bar ${isCoachRecording ? "is-live" : ""}`}>
+              <div className="coach-bar-left">
+                <span className={`coach-badge ${isCoachRecording ? "is-recording" : ""}`}>
+                  {isCoachRecording ? (
+                    <>
+                      <span className="rec-dot" /> LISTENING
+                    </>
+                  ) : coachCountdown !== null ? (
+                    <>COUNT-IN {coachCountdown}</>
+                  ) : (
+                    <>
+                      <Award size={13} /> PRACTICE COACH
+                    </>
+                  )}
+                </span>
+
+                {isCoachRecording && liveCoachStatus ? (
+                  <div className="coach-live-tuner">
+                    <span className="coach-tuner-target">
+                      Target: <strong>{liveCoachStatus.targetLabel ?? "—"}</strong>
+                    </span>
+                    <span
+                      className={`coach-tuner-heard ${
+                        liveCoachStatus.detectedLabel
+                          ? liveCoachStatus.inTune
+                            ? "is-intune"
+                            : "is-off"
+                          : ""
+                      }`}
+                    >
+                      Heard: <strong>{liveCoachStatus.detectedLabel ?? "…"}</strong>
+                      {liveCoachStatus.centsOff !== null && (
+                        <em>
+                          {" "}
+                          ({liveCoachStatus.centsOff > 0 ? "+" : ""}
+                          {liveCoachStatus.centsOff}¢)
+                        </em>
+                      )}
+                    </span>
+                    <div className="coach-tuner-meter" title="Mic input level">
+                      <div
+                        className="mic-meter-fill"
+                        style={{ width: `${Math.round(liveCoachStatus.rms * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <span className="coach-bar-hint">
+                    Press <strong>Start Take</strong> (or <strong>Play / Space</strong>) — play
+                    along and stop anytime for pitch, rhythm &amp; bar-by-bar feedback.
+                  </span>
+                )}
+              </div>
+
+              <div className="coach-bar-right">
+                <label className="coach-countin-check" title="4-beat metronome count-in before recording starts">
+                  <input
+                    type="checkbox"
+                    checked={coachCountIn}
+                    onChange={(e) => setCoachCountIn(e.target.checked)}
+                    disabled={isCoachRecording || coachCountdown !== null}
+                  />
+                  Count-in
+                </label>
+
+                {coachReport && !isCoachRecording && coachCountdown === null && (
+                  <button
+                    type="button"
+                    className="coach-review-pill"
+                    onClick={() => setShowReviewModal(true)}
+                    title="Open your last performance review"
+                  >
+                    <Award size={13} /> Last Review: {coachReport.overallScore}% ({coachReport.grade})
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className={`coach-action-btn ${
+                    isCoachRecording || coachCountdown !== null ? "is-stop" : ""
+                  }`}
+                  onClick={() => void startCoachTakeFrom(0)}
+                >
+                  {coachCountdown !== null ? (
+                    <>
+                      <Square size={12} /> Cancel ({coachCountdown})
+                    </>
+                  ) : isCoachRecording ? (
+                    <>
+                      <Square size={12} /> Finish &amp; Review
+                    </>
+                  ) : (
+                    <>
+                      <Mic size={13} /> Start Take
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {isPlayMode && stageDualView ? (
+            /* Full-Stage Dual Live View: Giant Wind Fingering + Giant Guitar Chords */
+            <div className="dual-live-stage">
+              <div className="dual-stage-header">
+                <div>
+                  <h1 className="dual-stage-title">{score.title || "Untitled Melody"}</h1>
+                  <p className="dual-stage-meta">
+                    {instDef.name} · {INSTRUMENT_KEYS[score.instrumentKey]?.label ?? score.instrumentKey}
+                    {(score.guitarCapo ?? 0) > 0 ? ` · Guitar Capo ${score.guitarCapo}` : ""}
+                    {" · "}♩={Math.round(score.tempo * practiceSpeed)}
+                  </p>
+                </div>
+                <div className="dual-stage-bar-pill">
+                  BAR <strong>{liveGuitarChords.barNum}</strong> / {score.measures.length}
+                </div>
+              </div>
+
+              <div className="dual-stage-progress">
+                <div
+                  className="dual-stage-progress-fill"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((liveGuitarChords.barNum / Math.max(1, score.measures.length)) * 100)
+                    )}%`,
+                  }}
+                />
+              </div>
+
+              <div className="dual-stage-cards">
+                {/* Left Card: Huge Wind Instrument Live Fingering */}
+                <div className="dual-live-card">
+                  <div className="dual-card-eyebrow">
+                    <span>{instDef.name.toUpperCase()}</span>
+                    <strong>
+                      {liveLeadNotes.current && liveLeadNotes.current.note.midi !== null
+                        ? spellMidiNote(
+                            liveLeadNotes.current.note.midi,
+                            score.keyFifths,
+                            liveLeadNotes.current.note.accidentalPref
+                          ).label
+                        : "REST / CUE"}
+                    </strong>
+                  </div>
+
+                  <div className="dual-card-body">
+                    {liveLeadNotes.current && liveLeadNotes.current.note.midi !== null ? (
+                      <div className="dual-wind-main">
+                        <FingeringDiagram
+                          midi={liveLeadNotes.current.note.midi}
+                          instrument={score.instrument}
+                          instrumentKey={score.instrumentKey}
+                          notationMode={score.notationMode}
+                          width={310}
+                          height={204}
+                          highlight
+                        />
+                        {liveLeadNotes.current.note.lyric && (
+                          <div className="dual-lyric-pill">
+                            “{liveLeadNotes.current.note.lyric}”
+                          </div>
+                        )}
+                        {getFingering(
+                          liveLeadNotes.current.note.midi,
+                          score.instrument,
+                          score.instrumentKey,
+                          score.notationMode ?? "transposing"
+                        )?.hint && (
+                          <div className="dual-hint">
+                            {
+                              getFingering(
+                                liveLeadNotes.current.note.midi,
+                                score.instrument,
+                                score.instrumentKey,
+                                score.notationMode ?? "transposing"
+                              )?.hint
+                            }
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="dual-rest-box">
+                        <Music size={34} />
+                        <strong>Backing Cue / Rest</strong>
+                        <span>Get ready for the next lead note</span>
+                      </div>
+                    )}
+
+                    {liveLeadNotes.next && liveLeadNotes.next.note.midi !== null && (
+                      <div className="dual-next-strip">
+                        <span className="dual-next-tag">
+                          NEXT{" "}
+                          <strong>
+                            {
+                              spellMidiNote(
+                                liveLeadNotes.next.note.midi,
+                                score.keyFifths,
+                                liveLeadNotes.next.note.accidentalPref
+                              ).label
+                            }
+                          </strong>
+                        </span>
+                        <FingeringDiagram
+                          midi={liveLeadNotes.next.note.midi}
+                          instrument={score.instrument}
+                          instrumentKey={score.instrumentKey}
+                          notationMode={score.notationMode}
+                          width={104}
+                          height={69}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right Card: Huge Guitar Live Chords (Current + Next) */}
+                <div className="dual-live-card">
+                  <div className="dual-card-eyebrow">
+                    <span>
+                      GUITAR CHORDS
+                      {(score.guitarCapo ?? 0) > 0 ? ` · CAPO ${score.guitarCapo}` : ""}
+                    </span>
+                    <strong>{liveGuitarChords.current ?? "—"}</strong>
+                  </div>
+
+                  <div className="dual-card-body">
+                    {liveGuitarChords.current ? (
+                      <div className="dual-guitar-pair">
+                        <div className="dual-guitar-current">
+                          <span className="guitar-hud-tag">NOW</span>
+                          <GuitarChordDiagram
+                            symbol={liveGuitarChords.current}
+                            width={195}
+                            height={235}
+                            highlight
+                          />
+                        </div>
+                        {liveGuitarChords.next && (
+                          <div className="dual-guitar-next">
+                            <span className="guitar-hud-tag muted">NEXT</span>
+                            <GuitarChordDiagram
+                              symbol={liveGuitarChords.next}
+                              width={132}
+                              height={160}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="dual-rest-box">
+                        <Guitar size={34} />
+                        <strong>No Chords Yet</strong>
+                        <span>Add chords in Compose mode to see live fretboards here</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <SheetCanvas
+              score={score}
+              selection={selection}
+              playingNoteId={playingNoteId}
+              playingBackingNoteId={playingBackingNoteId}
+              followPlayback={followPlayback}
+              readOnly={isPlayMode}
+              zoom={zoom}
+              svgRef={sheetSvgRef}
+              onSelectNote={(measureId, noteId, track) => {
+                setSelection({ measureId, noteId, track });
+                if (!isPlayMode) setInspectorTab("note");
+                const m = score.measures.find((x) => x.id === measureId);
+                const list = track === "backing" ? m?.backingNotes ?? [] : m?.notes ?? [];
+                const n = list.find((x) => x.id === noteId);
+                if (n && !n.isRest && n.midi !== null) {
+                  handlePreviewMidi(
+                    n.midi,
+                    track === "backing"
+                      ? "track2"
+                      : m?.isBackingOnly || n.isCue
+                      ? "cue"
+                      : "lead"
+                  );
+                }
+              }}
+              onSelectMeasure={(measureId, track) => {
+                setSelection({ measureId, noteId: null, track });
+              }}
+              onStaffClickInsert={handleStaffClickInsert}
+            />
+          )}
+
+          {!isPlayMode && (
+            <PitchPalette
+              instrument={score.instrument}
+              instrumentKey={score.instrumentKey}
+              notationMode={score.notationMode}
+              keyFifths={score.keyFifths}
+              selectedMidi={selectedNote?.midi ?? null}
+              onPickMidi={(midi) => insertEvent({ midi, isRest: false })}
+              onPreviewMidi={(midi) =>
+                handlePreviewMidi(midi, selection.track === "backing" ? "track2" : "lead")
+              }
+            />
+          )}
+
+          {/* Live Recording Banner with Mic Level Meter */}
+          {(isRecordingGuitar || recordCountdown !== null) && (
+            <div className="recording-banner">
+              <span className="rec-dot" />
+              {recordCountdown !== null ? (
+                <strong>Get Ready — Count-in: {recordCountdown}</strong>
+              ) : (
+                <>
+                  <strong>Recording Guitar...</strong>
+                  <div className="mic-meter-inline">
+                    <div
+                      className="mic-meter-fill"
+                      style={{ width: `${Math.round(micLevel * 100)}%` }}
+                    />
+                  </div>
+                </>
+              )}
+              <button
+                type="button"
+                className="rec-stop-pill"
+                onClick={() => void handleToggleRecordGuitar()}
+              >
+                {recordCountdown !== null ? "Cancel" : "Stop & Save Take"}
+              </button>
+            </div>
+          )}
+
+          {/* Let's Play Live Guitar Chord HUD (Current + Next Chord) */}
+          {isPlayMode && !stageDualView && guitarPlayMode && showSpotlightHud && liveGuitarChords.current && (
+            <div className="guitar-hud">
+              <div className="guitar-hud-col">
+                <span className="guitar-hud-tag">
+                  BAR {liveGuitarChords.barNum}
+                  {(score.guitarCapo ?? 0) > 0 ? ` · CAPO ${score.guitarCapo}` : ""}
+                </span>
+                <GuitarChordDiagram
+                  symbol={liveGuitarChords.current}
+                  width={106}
+                  height={128}
+                  highlight
+                />
+              </div>
+              {liveGuitarChords.next && (
+                <div className="guitar-hud-col next-col">
+                  <span className="guitar-hud-tag muted">NEXT</span>
+                  <GuitarChordDiagram
+                    symbol={liveGuitarChords.next}
+                    width={84}
+                    height={102}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Let's Play Live Fingering Spotlight HUD (Ocarina / Whistle) */}
+          {isPlayMode && !stageDualView && !guitarPlayMode && showSpotlightHud && spotlightNote && spotlightNote.midi !== null && (
+            <div className="spotlight-hud">
+              <div className="spotlight-hud-label">
+                <span>NOW PLAYING</span>
+                <strong>
+                  {spellMidiNote(spotlightNote.midi, score.keyFifths, spotlightNote.accidentalPref).label}
+                </strong>
+              </div>
+              <FingeringDiagram
+                midi={spotlightNote.midi}
+                instrument={score.instrument}
+                instrumentKey={score.instrumentKey}
+                notationMode={score.notationMode}
+                width={156}
+                height={103}
+                highlight
+              />
+              {getFingering(
+                spotlightNote.midi,
+                score.instrument,
+                score.instrumentKey,
+                score.notationMode ?? "transposing"
+              )?.hint && (
+                <div className="spotlight-hud-hint">
+                  {
+                    getFingering(
+                      spotlightNote.midi,
+                      score.instrument,
+                      score.instrumentKey,
+                      score.notationMode ?? "transposing"
+                    )?.hint
+                  }
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {!isPlayMode && (
+          <InspectorPanel
+            score={score}
+            selectedMeasure={selectedMeasure}
+            selectedNote={selectedNote}
+            selectedTrack={selection.track}
+            activeTab={inspectorTab}
+            externalAudio={externalAudio}
+            isRecordingGuitar={isRecordingGuitar}
+            recordCountdown={recordCountdown}
+            micLevel={micLevel}
+            recordCountIn={recordCountIn}
+            recordHearGuide={recordHearGuide}
+            canDownloadRecording={Boolean(lastRecordedTake)}
+            onTabChange={setInspectorTab}
+            onUpdateScore={handleUpdateScore}
+            onUpdateBacking={handleUpdateBacking}
+            onMoveCuesToTrack2={handleMoveCuesToTrack2}
+            onClearTrack2={handleClearTrack2}
+            onToggleRecordGuitar={() => void handleToggleRecordGuitar()}
+            onToggleRecordCountIn={() => setRecordCountIn((v) => !v)}
+            onToggleRecordHearGuide={() => setRecordHearGuide((v) => !v)}
+            onDownloadRecording={handleDownloadRecording}
+            onLoadAudioFile={handleLoadAudioFile}
+            onUpdateExternalAudio={handleUpdateExternalAudio}
+            onRemoveExternalAudio={handleRemoveExternalAudio}
+            onUpdateNote={handleUpdateNote}
+            onDeleteNote={handleDeleteNote}
+            onAdvanceLyricNote={() => navigateNote(1)}
+            onPreviewMidi={(midi, isCue) =>
+              handlePreviewMidi(
+                midi,
+                selection.track === "backing" ? "track2" : isCue ? "cue" : "lead"
+              )
+            }
+            onUpdateMeasure={handleUpdateMeasure}
+            onAddMeasureAfter={handleAddMeasureAfter}
+            onDuplicateMeasure={handleDuplicateMeasure}
+            onClearMeasure={handleClearMeasure}
+            onDeleteMeasure={handleDeleteMeasure}
+            onTranspose={handleTranspose}
+            onAutoFit={handleAutoFit}
+          />
+        )}
+      </div>
+
+      {/* Modals */}
+      {showQuickModal && (
+        <QuickEntryModal
+          onClose={() => setShowQuickModal(false)}
+          onApply={handleQuickApply}
+        />
+      )}
+      {showChartModal && (
+        <FingeringChartModal
+          instrument={score.instrument}
+          instrumentKey={score.instrumentKey}
+          notationMode={score.notationMode}
+          keyFifths={score.keyFifths}
+          onClose={() => setShowChartModal(false)}
+          onPreviewMidi={handlePreviewMidi}
+        />
+      )}
+      {showReviewModal && coachReport && (
+        <PracticeReviewModal
+          report={coachReport}
+          externalAudio={externalAudio}
+          onClose={() => setShowReviewModal(false)}
+          onRecordAgain={() => {
+            setShowReviewModal(false);
+            void startCoachTakeFrom(0);
+          }}
+          onDrillMeasure={handleDrillMeasureFromReview}
+          onDownloadTake={handleDownloadCoachTake}
+          onAttachGuitarAsBacking={handleAttachCoachGuitarAsBacking}
+        />
+      )}
+
+      {/* Toast Notification */}
+      {toast && <div className="toast-banner">{toast}</div>}
+    </div>
+  );
+}
