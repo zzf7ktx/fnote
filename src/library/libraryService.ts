@@ -51,7 +51,7 @@ export function getDefaultSharedLibraryUrl(): string {
       ?.VITE_SHARED_LIBRARY_URL || "";
   if (envUrl.trim()) return envUrl.trim().replace(/\/+$/, "");
   if (isTauriRuntime()) {
-    return "http://localhost:1420";
+    return "https://ffnote.vercel.app";
   }
   // On web, same-origin works automatically
   return "";
@@ -60,7 +60,15 @@ export function getDefaultSharedLibraryUrl(): string {
 export function getSavedSharedLibraryUrl(): string {
   try {
     const saved = localStorage.getItem(SHARED_URL_KEY);
-    if (saved !== null) return saved.trim().replace(/\/+$/, "");
+    if (saved !== null) {
+      const clean = saved.trim().replace(/\/+$/, "");
+      // Migrate previous vercel subdomain to new canonical domain
+      if (clean === "https://fnote-indol.vercel.app") {
+        localStorage.setItem(SHARED_URL_KEY, "https://ffnote.vercel.app");
+        return "https://ffnote.vercel.app";
+      }
+      return clean;
+    }
   } catch {
     // ignore
   }

@@ -27,6 +27,7 @@ import {
   Plus,
   Printer,
   Redo2,
+  RefreshCw,
   Repeat,
   RotateCcw,
   SkipForward,
@@ -88,6 +89,12 @@ import { BookCover } from "./components/BookCover";
 import { FingeringDiagram } from "./components/FingeringDiagram";
 import { GuitarChordDiagram } from "./components/GuitarChordDiagram";
 import { PracticeReviewModal } from "./components/PracticeReviewModal";
+import { UpdateModal } from "./components/UpdateModal";
+import {
+  APP_VERSION,
+  checkForAppUpdate,
+  UpdateCheckResult,
+} from "./services/updater";
 import {
   FingeringChartModal,
   QuickEntryModal,
@@ -97,6 +104,7 @@ import {
   getDefaultSharedLibraryUrl,
   getSavedLibraryDir,
   getSavedSharedLibraryUrl,
+  isTauriRuntime,
   LibraryItem,
   listLibraryScoresByPath,
   listLibraryScoresFromHandle,
@@ -228,6 +236,10 @@ export default function App() {
   const [showQuickModal, setShowQuickModal] = useState(false);
   const [showChartModal, setShowChartModal] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const sheetSvgRef = useRef<SVGSVGElement>(null);
@@ -237,6 +249,33 @@ export default function App() {
     window.setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
     }, 2800);
+  }, []);
+
+  const handleCheckUpdates = useCallback(async (openModal = true) => {
+    if (openModal) setShowUpdateModal(true);
+    setCheckingUpdate(true);
+    setUpdateError(null);
+    try {
+      const res = await checkForAppUpdate();
+      setUpdateResult(res);
+      if (!openModal && res.hasUpdate) {
+        showToast(`FNote v${res.latestVersion} is available!`);
+      }
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : "Could not check for updates");
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }, [showToast]);
+
+  // Quiet background update check on startup in Desktop/Android app
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    const tid = window.setTimeout(() => {
+      void handleCheckUpdates(false);
+    }, 2500);
+    return () => window.clearTimeout(tid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Track viewport width for mobile/tablet drawer ergonomics
@@ -1683,6 +1722,8 @@ export default function App() {
           }
           libraryItems={sharedItems.length > 0 ? sharedItems : libraryItems}
           currentTitle={score.title}
+          hasUpdate={Boolean(updateResult?.hasUpdate)}
+          latestVersion={updateResult?.latestVersion ?? null}
           onEnterPlay={() => {
             setAppMode("play");
             setShowCover(false);
@@ -1697,7 +1738,17 @@ export default function App() {
             void handleOpenLibraryItem(item);
           }}
           onChooseFolder={() => void handleChooseLibraryFolder()}
+          onCheckUpdates={() => void handleCheckUpdates(true)}
         />
+        {showUpdateModal && (
+          <UpdateModal
+            checking={checkingUpdate}
+            error={updateError}
+            result={updateResult}
+            onRecheck={() => void handleCheckUpdates(true)}
+            onClose={() => setShowUpdateModal(false)}
+          />
+        )}
         {toast && <div className="toast-banner">{toast}</div>}
       </>
     );
@@ -2128,6 +2179,18 @@ export default function App() {
                       type="button"
                       onClick={() => {
                         setShowMobileMoreMenu(false);
+                        void handleCheckUpdates(true);
+                      }}
+                    >
+                      <RefreshCw size={15} />{" "}
+                      {updateResult?.hasUpdate
+                        ? `Update Available (v${updateResult.latestVersion})`
+                        : `Check Updates (v${APP_VERSION})`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
                         window.print();
                       }}
                     >
@@ -2139,6 +2202,15 @@ export default function App() {
             </div>
           ) : (
             <>
+              <button
+                type="button"
+                className={`top-btn ${updateResult?.hasUpdate ? "update-pill-btn" : ""}`}
+                onClick={() => void handleCheckUpdates(true)}
+                title={`Check for FNote updates (current v${APP_VERSION})`}
+              >
+                <RefreshCw size={14} className={checkingUpdate ? "spin" : ""} />
+                {updateResult?.hasUpdate ? `v${updateResult.latestVersion}` : `v${APP_VERSION}`}
+              </button>
               <button
                 type="button"
                 className="top-btn"
@@ -2935,40 +3007,65 @@ export default function App() {
             </div>
           )}
 
-          {/* Let's Play Live Fingering Spotlight HUD (Floating on Desktop, Docked Strip on Phone) */}
+          {/* Let's Play Live Fingering Spotlight HUD (NOW + NEXT, Floating on Desktop, Docked Strip on Phone) */}
           {isPlayMode && !stageDualView && !guitarPlayMode && showSpotlightHud && spotlightNote && spotlightNote.midi !== null && (
             <div className={`spotlight-hud ${isPhoneViewport ? "is-mobile-docked" : ""}`}>
-              <div className="spotlight-hud-label">
-                <span>NOW PLAYING</span>
-                <strong>
-                  {spellMidiNote(spotlightNote.midi, score.keyFifths, spotlightNote.accidentalPref).label}
-                </strong>
+              <div className="spotlight-hud-col">
+                <div className="spotlight-hud-label">
+                  <span>NOW</span>
+                  <strong>
+                    {spellMidiNote(spotlightNote.midi, score.keyFifths, spotlightNote.accidentalPref).label}
+                  </strong>
+                </div>
+                <FingeringDiagram
+                  midi={spotlightNote.midi}
+                  instrument={score.instrument}
+                  instrumentKey={score.instrumentKey}
+                  notationMode={score.notationMode}
+                  width={isPhoneViewport ? 104 : 142}
+                  height={isPhoneViewport ? 69 : 94}
+                  highlight
+                />
+                {!isPhoneViewport &&
+                  getFingering(
+                    spotlightNote.midi,
+                    score.instrument,
+                    score.instrumentKey,
+                    score.notationMode ?? "transposing"
+                  )?.hint && (
+                  <div className="spotlight-hud-hint">
+                    {
+                      getFingering(
+                        spotlightNote.midi,
+                        score.instrument,
+                        score.instrumentKey,
+                        score.notationMode ?? "transposing"
+                      )?.hint
+                    }
+                  </div>
+                )}
               </div>
-              <FingeringDiagram
-                midi={spotlightNote.midi}
-                instrument={score.instrument}
-                instrumentKey={score.instrumentKey}
-                notationMode={score.notationMode}
-                width={isPhoneViewport ? 114 : 156}
-                height={isPhoneViewport ? 75 : 103}
-                highlight
-              />
-              {!isPhoneViewport &&
-                getFingering(
-                  spotlightNote.midi,
-                  score.instrument,
-                  score.instrumentKey,
-                  score.notationMode ?? "transposing"
-                )?.hint && (
-                <div className="spotlight-hud-hint">
-                  {
-                    getFingering(
-                      spotlightNote.midi,
-                      score.instrument,
-                      score.instrumentKey,
-                      score.notationMode ?? "transposing"
-                    )?.hint
-                  }
+
+              {liveLeadNotes.next && liveLeadNotes.next.note.midi !== null && (
+                <div className="spotlight-hud-col next-col">
+                  <div className="spotlight-hud-label next-label">
+                    <span>NEXT</span>
+                    <strong>
+                      {spellMidiNote(
+                        liveLeadNotes.next.note.midi,
+                        score.keyFifths,
+                        liveLeadNotes.next.note.accidentalPref
+                      ).label}
+                    </strong>
+                  </div>
+                  <FingeringDiagram
+                    midi={liveLeadNotes.next.note.midi}
+                    instrument={score.instrument}
+                    instrumentKey={score.instrumentKey}
+                    notationMode={score.notationMode}
+                    width={isPhoneViewport ? 82 : 104}
+                    height={isPhoneViewport ? 54 : 69}
+                  />
                 </div>
               )}
             </div>
@@ -3152,6 +3249,15 @@ export default function App() {
           onDrillMeasure={handleDrillMeasureFromReview}
           onDownloadTake={handleDownloadCoachTake}
           onAttachGuitarAsBacking={handleAttachCoachGuitarAsBacking}
+        />
+      )}
+      {showUpdateModal && (
+        <UpdateModal
+          checking={checkingUpdate}
+          error={updateError}
+          result={updateResult}
+          onRecheck={() => void handleCheckUpdates(true)}
+          onClose={() => setShowUpdateModal(false)}
         />
       )}
 

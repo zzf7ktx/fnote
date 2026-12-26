@@ -1,17 +1,21 @@
 import React from "react";
-import { BookOpen, Feather, FolderOpen, Music, Sparkles } from "lucide-react";
+import { BookOpen, Feather, FolderOpen, Music, RefreshCw, Sparkles } from "lucide-react";
 import { LibraryItem } from "../library/libraryService";
 import { INSTRUMENT_KEYS, INSTRUMENTS } from "../music/fingerings";
+import { APP_VERSION } from "../services/updater";
 import { InstrumentKey, InstrumentType } from "../types/music";
 
 interface BookCoverProps {
   libraryDir: string;
   libraryItems: LibraryItem[];
   currentTitle: string;
+  hasUpdate?: boolean;
+  latestVersion?: string | null;
   onEnterPlay: () => void;
   onEnterCompose: () => void;
   onOpenLibraryItem: (item: LibraryItem, mode: "play" | "compose") => void;
   onChooseFolder: () => void;
+  onCheckUpdates: () => void;
 }
 
 /**
@@ -144,10 +148,13 @@ export const BookCover: React.FC<BookCoverProps> = ({
   libraryDir,
   libraryItems,
   currentTitle,
+  hasUpdate,
+  latestVersion,
   onEnterPlay,
   onEnterCompose,
   onOpenLibraryItem,
   onChooseFolder,
+  onCheckUpdates,
 }) => {
   const featuredItems = libraryItems.slice(0, 4);
 
@@ -289,7 +296,17 @@ export const BookCover: React.FC<BookCoverProps> = ({
 
               {/* Bottom Colophon */}
               <div className="folio-colophon">
-                <span>12-Hole · 6-Hole · 4-Hole · Multi-Chamber · Sáo Trúc 6 &amp; 10 · Tin Whistle · Live Guitar</span>
+                <span>
+                  v{APP_VERSION} · 12-Hole · 6-Hole · 4-Hole · Sáo Trúc · Tin Whistle · Live Guitar
+                </span>
+                <button
+                  type="button"
+                  className={`folio-update-btn ${hasUpdate ? "has-update" : ""}`}
+                  onClick={onCheckUpdates}
+                >
+                  <RefreshCw size={11} />
+                  {hasUpdate && latestVersion ? `Update v${latestVersion}` : "Check Updates"}
+                </button>
               </div>
             </div>
           </div>
