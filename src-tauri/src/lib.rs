@@ -61,8 +61,14 @@ fn get_default_library_dir(app: tauri::AppHandle) -> Result<String, String> {
     }
     if let Ok(doc_dir) = app.path().document_dir() {
         let user_scores = doc_dir.join("FNote").join("scores");
-        let _ = fs::create_dir_all(&user_scores);
-        return Ok(user_scores.to_string_lossy().to_string());
+        if fs::create_dir_all(&user_scores).is_ok() {
+            return Ok(user_scores.to_string_lossy().to_string());
+        }
+    }
+    if let Ok(data_dir) = app.path().app_data_dir() {
+        let app_scores = data_dir.join("scores");
+        let _ = fs::create_dir_all(&app_scores);
+        return Ok(app_scores.to_string_lossy().to_string());
     }
     let fallback = std::env::current_dir()
         .map_err(|e| e.to_string())?

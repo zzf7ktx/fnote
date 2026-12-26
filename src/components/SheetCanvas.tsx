@@ -36,9 +36,8 @@ interface SheetCanvasProps {
   onDeleteMeasure?: (measureId: string) => void;
 }
 
-const SHEET_W = 960;
-const MARGIN_X = 50;
-const CONTENT_W = SHEET_W - MARGIN_X * 2;
+const DESKTOP_SHEET_W = 960;
+const DESKTOP_MARGIN_X = 50;
 const LINE_GAP = 10;
 const HALF_SPACE = LINE_GAP / 2;
 
@@ -386,24 +385,34 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
 }) => {
   const localSvgRef = useRef<SVGSVGElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const [fitScale, setFitScale] = useState(1);
+  const [stageWidth, setStageWidth] = useState<number>(() =>
+    typeof window !== "undefined" ? window.innerWidth : 1200
+  );
 
-  // Auto-fit sheet width on phones & tablets so 100% zoom fits cleanly with no horizontal overflow
+  // Measure available stage width so phones engrave 2 bars/row (almost 2x larger & readable!)
+  // and tablets engrave 3 bars/row, while desktop stays 4 bars/row.
   useEffect(() => {
     const el = stageRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const update = () => {
       const w = el.clientWidth;
-      if (w <= 0) return;
-      const horizontalPad = w < 640 ? 16 : w < 1024 ? 32 : 64;
-      const next = Math.min(1, Math.max(0.34, (w - horizontalPad) / SHEET_W));
-      setFitScale((prev) => (Math.abs(prev - next) > 0.01 ? next : prev));
+      if (w > 0) {
+        setStageWidth((prev) => (Math.abs(prev - w) > 8 ? w : prev));
+      }
     };
     update();
     const obs = new ResizeObserver(update);
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
+
+  const isPhoneLayout = stageWidth < 600;
+  const isTabletLayout = stageWidth >= 600 && stageWidth < 860;
+  const SHEET_W = isPhoneLayout ? 520 : isTabletLayout ? 730 : DESKTOP_SHEET_W;
+  const MARGIN_X = isPhoneLayout ? 20 : isTabletLayout ? 34 : DESKTOP_MARGIN_X;
+  const CONTENT_W = SHEET_W - MARGIN_X * 2;
+  const horizontalPad = isPhoneLayout ? 12 : isTabletLayout ? 24 : 64;
+  const fitScale = Math.min(1, Math.max(0.45, (stageWidth - horizontalPad) / SHEET_W));
 
   const effectiveZoom = zoom * fitScale;
   const lastScrolledRowRef = useRef<number | null>(null);
@@ -420,7 +429,12 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
     .map((measure, idx) => ({ measure, barNumber: idx + 1 }))
     .filter(({ measure }) => !(hideBacking && measure.isBackingOnly));
 
-  const perRow = Math.max(1, Math.min(6, score.measuresPerRow || 4));
+  const basePerRow = Math.max(1, Math.min(6, score.measuresPerRow || 4));
+  const perRow = isPhoneLayout
+    ? Math.min(basePerRow, 2)
+    : isTabletLayout
+    ? Math.min(basePerRow, 3)
+    : basePerRow;
   const rows: { items: { measure: Measure; barNumber: number }[] }[] = [];
   for (let i = 0; i < visibleItems.length; i += perRow) {
     rows.push({ items: visibleItems.slice(i, i + perRow) });
@@ -433,7 +447,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
   const capoFret = Math.max(0, Math.min(7, score.guitarCapo ?? 0));
   const uniqueGuitarChords =
     !hideBacking && score.showGuitarChords
-      ? getUniqueScoreChords(score, capoFret).slice(0, 12)
+      ? getUniqueScoreChords(score, capoFret).slice(0, isPhoneLayout ? 7 : 12)
       : [];
   const guitarStripH = uniqueGuitarChords.length > 0 ? 86 : 0;
   const hasAnyChords =
@@ -633,10 +647,10 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
           {/* Warm archival vellum background + subtle engraved folio margin rule */}
           <rect x={0} y={0} width={SHEET_W} height={totalHeight} fill="#fffdf7" />
           <rect
-            x={18}
-            y={14}
-            width={SHEET_W - 36}
-            height={totalHeight - 28}
+            x={isPhoneLayout ? 9 : 18}
+            y={isPhoneLayout ? 9 : 14}
+            width={SHEET_W - (isPhoneLayout ? 18 : 36)}
+            height={totalHeight - (isPhoneLayout ? 18 : 28)}
             rx={3}
             fill="none"
             stroke="#e8dfd0"
@@ -647,9 +661,9 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
           <g className="sheet-header">
             <text
               x={SHEET_W / 2}
-              y={46}
+              y={isPhoneLayout ? 40 : 46}
               textAnchor="middle"
-              fontSize={32}
+              fontSize={isPhoneLayout ? 24 : 32}
               fontWeight={700}
               fontFamily="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
               fill="#1c1714"
@@ -659,9 +673,9 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
             {score.subtitle && (
               <text
                 x={SHEET_W / 2}
-                y={67}
+                y={isPhoneLayout ? 59 : 67}
                 textAnchor="middle"
-                fontSize={14.5}
+                fontSize={isPhoneLayout ? 11.5 : 14.5}
                 fontStyle="italic"
                 fontFamily="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
                 fill="#5c4f42"
@@ -674,19 +688,23 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
             <text
               x={MARGIN_X}
               y={baseHeaderH - 22}
-              fontSize={12.5}
+              fontSize={isPhoneLayout ? 10.5 : 12.5}
               fontWeight={600}
               fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
               fill="#2b221b"
             >
-              {instDef.name} · {keyCfg?.label ?? score.instrumentKey}
-              {score.notationMode === "concert" ? " (Concert Pitch)" : ""}
-              {capoFret > 0 && showChords ? ` · Guitar Capo ${capoFret}` : ""}
+              {isPhoneLayout
+                ? `${instDef.shortName} · ${keyCfg?.shortLabel ?? score.instrumentKey}${
+                    score.notationMode === "concert" ? " (Concert)" : ""
+                  }${capoFret > 0 && showChords ? ` · Capo ${capoFret}` : ""}`
+                : `${instDef.name} · ${keyCfg?.label ?? score.instrumentKey}${
+                    score.notationMode === "concert" ? " (Concert Pitch)" : ""
+                  }${capoFret > 0 && showChords ? ` · Guitar Capo ${capoFret}` : ""}`}
             </text>
             <text
               x={MARGIN_X}
               y={baseHeaderH - 6}
-              fontSize={12}
+              fontSize={isPhoneLayout ? 10.5 : 12}
               fontWeight={600}
               fontFamily="Georgia, serif"
               fill="#4a3f35"
@@ -700,7 +718,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                 x={SHEET_W - MARGIN_X}
                 y={baseHeaderH - 22}
                 textAnchor="end"
-                fontSize={13.5}
+                fontSize={isPhoneLayout ? 11 : 13.5}
                 fontStyle="italic"
                 fontFamily="'Cormorant Garamond', Georgia, serif"
                 fill="#2b221b"
@@ -713,7 +731,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                 x={SHEET_W - MARGIN_X}
                 y={baseHeaderH - 6}
                 textAnchor="end"
-                fontSize={11.5}
+                fontSize={isPhoneLayout ? 10 : 11.5}
                 fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
                 fill="#76685a"
               >

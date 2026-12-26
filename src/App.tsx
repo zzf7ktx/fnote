@@ -19,6 +19,7 @@ import {
   Maximize2,
   Mic,
   Minimize2,
+  MoreVertical,
   Music,
   Pause,
   PenLine,
@@ -199,10 +200,15 @@ export default function App() {
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth <= 960 : false
   );
+  const [isPhoneViewport, setIsPhoneViewport] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 768 : false
+  );
   const [showLibrary, setShowLibrary] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth > 960 : true
   );
   const [showMobileInspector, setShowMobileInspector] = useState(false);
+  const [showMobileMoreMenu, setShowMobileMoreMenu] = useState(false);
+  const [showMobilePitchPad, setShowMobilePitchPad] = useState(false);
   const [librarySource, setLibrarySource] = useState<LibrarySourceTab>("shared");
   const [libraryDir, setLibraryDir] = useState<string>("");
   const [libraryHandle, setLibraryHandle] = useState<FileSystemDirectoryHandle | null>(null);
@@ -237,8 +243,11 @@ export default function App() {
   useEffect(() => {
     const onResize = () => {
       const narrow = window.innerWidth <= 960;
+      const phone = window.innerWidth <= 768;
       setIsMobileViewport(narrow);
+      setIsPhoneViewport(phone);
       if (!narrow) setShowMobileInspector(false);
+      if (!phone) setShowMobileMoreMenu(false);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -1749,14 +1758,14 @@ export default function App() {
 
           <button
             type="button"
-            className={`top-btn ${showLibrary ? "is-active" : ""}`}
+            className={`top-btn ${showLibrary ? "is-active" : ""} ${isPhoneViewport ? "icon-only" : ""}`}
             onClick={() => setShowLibrary((v) => !v)}
             title="Toggle Song Library Sidebar"
           >
-            <Library size={15} /> Library
+            <Library size={15} /> {!isPhoneViewport && "Library"}
           </button>
 
-          {!isPlayMode && (
+          {!isPlayMode && !isPhoneViewport && (
             <>
               {/* Preset / Template selector */}
               <select
@@ -1866,7 +1875,8 @@ export default function App() {
             </button>
           </div>
 
-          <div className="transport-bar">
+          {!isPhoneViewport && (
+            <div className="transport-bar">
             <button
               type="button"
               className={`play-btn ${
@@ -2013,51 +2023,165 @@ export default function App() {
               />
             </div>
           </div>
+          )}
         </div>
 
-        {/* Right: Print & Export */}
+        {/* Right: Print & Export (Desktop) OR Compact More Menu (Phone) */}
         <div className="topbar-right">
-          <button
-            type="button"
-            className="top-btn"
-            onClick={() => setShowChartModal(true)}
-            title="Full Fingering Reference Chart"
-          >
-            <BookOpen size={15} /> Chart
-          </button>
-          <button
-            type="button"
-            className="top-btn"
-            onClick={() => window.print()}
-            title="Print Sheet Music"
-          >
-            <Printer size={15} /> Print
-          </button>
-          <div className="export-dropdown-wrap">
-            <button
-              type="button"
-              className="top-btn accent"
-              onClick={() => setShowExportMenu((v) => !v)}
-            >
-              <Download size={15} /> Export
-            </button>
-            {showExportMenu && (
-              <div className="dropdown-menu" onMouseLeave={() => setShowExportMenu(false)}>
-                <button type="button" onClick={() => handleExport("pdf")}>
-                  <FileText size={15} /> Export PDF Sheet (.pdf)
+          {isPhoneViewport ? (
+            <div className="export-dropdown-wrap">
+              <button
+                type="button"
+                className="top-btn icon-only"
+                onClick={() => setShowMobileMoreMenu((v) => !v)}
+                title="More actions (Chart, Open, Export, Print)"
+                aria-label="More actions"
+              >
+                <MoreVertical size={17} />
+              </button>
+              {showMobileMoreMenu && (
+                <>
+                  <div
+                    className="mobile-menu-dismiss"
+                    onClick={() => setShowMobileMoreMenu(false)}
+                  />
+                  <div className="dropdown-menu mobile-more-menu">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        setShowChartModal(true);
+                      }}
+                    >
+                      <BookOpen size={15} /> Fingering Reference Chart
+                    </button>
+                    {!isPlayMode && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowMobileMoreMenu(false);
+                            void handleOpenFile();
+                          }}
+                        >
+                          <FolderOpen size={15} /> Open File (.json / .xml)
+                        </button>
+                        <button
+                          type="button"
+                          disabled={historyPast.length === 0}
+                          onClick={() => {
+                            handleUndo();
+                            setShowMobileMoreMenu(false);
+                          }}
+                        >
+                          <Undo2 size={15} /> Undo
+                        </button>
+                        <button
+                          type="button"
+                          disabled={historyFuture.length === 0}
+                          onClick={() => {
+                            handleRedo();
+                            setShowMobileMoreMenu(false);
+                          }}
+                        >
+                          <Redo2 size={15} /> Redo
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        void handleExport("pdf");
+                      }}
+                    >
+                      <FileText size={15} /> Export PDF Sheet
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        void handleExport("png");
+                      }}
+                    >
+                      <FileImage size={15} /> Export PNG Image
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        void handleExport("musicxml");
+                      }}
+                    >
+                      <FileCode2 size={15} /> Export MusicXML
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        void handleExport("json");
+                      }}
+                    >
+                      <FileJson size={15} /> Save FNote Project
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        window.print();
+                      }}
+                    >
+                      <Printer size={15} /> Print Sheet
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="top-btn"
+                onClick={() => setShowChartModal(true)}
+                title="Full Fingering Reference Chart"
+              >
+                <BookOpen size={15} /> Chart
+              </button>
+              <button
+                type="button"
+                className="top-btn"
+                onClick={() => window.print()}
+                title="Print Sheet Music"
+              >
+                <Printer size={15} /> Print
+              </button>
+              <div className="export-dropdown-wrap">
+                <button
+                  type="button"
+                  className="top-btn accent"
+                  onClick={() => setShowExportMenu((v) => !v)}
+                >
+                  <Download size={15} /> Export
                 </button>
-                <button type="button" onClick={() => handleExport("png")}>
-                  <FileImage size={15} /> Export High-Res PNG (.png)
-                </button>
-                <button type="button" onClick={() => handleExport("musicxml")}>
-                  <FileCode2 size={15} /> Export MusicXML (.musicxml)
-                </button>
-                <button type="button" onClick={() => handleExport("json")}>
-                  <FileJson size={15} /> Save FNote Project (.json)
-                </button>
+                {showExportMenu && (
+                  <div className="dropdown-menu" onMouseLeave={() => setShowExportMenu(false)}>
+                    <button type="button" onClick={() => handleExport("pdf")}>
+                      <FileText size={15} /> Export PDF Sheet (.pdf)
+                    </button>
+                    <button type="button" onClick={() => handleExport("png")}>
+                      <FileImage size={15} /> Export High-Res PNG (.png)
+                    </button>
+                    <button type="button" onClick={() => handleExport("musicxml")}>
+                      <FileCode2 size={15} /> Export MusicXML (.musicxml)
+                    </button>
+                    <button type="button" onClick={() => handleExport("json")}>
+                      <FileJson size={15} /> Save FNote Project (.json)
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
       </header>
 
@@ -2742,7 +2866,7 @@ export default function App() {
             />
           )}
 
-          {!isPlayMode && (
+          {!isPlayMode && (!isPhoneViewport || showMobilePitchPad) && (
             <PitchPalette
               instrument={score.instrument}
               instrumentKey={score.instrumentKey}
@@ -2783,9 +2907,9 @@ export default function App() {
             </div>
           )}
 
-          {/* Let's Play Live Guitar Chord HUD (Current + Next Chord) */}
+          {/* Let's Play Live Guitar Chord HUD (Floating on Desktop, Docked Strip on Phone) */}
           {isPlayMode && !stageDualView && guitarPlayMode && showSpotlightHud && liveGuitarChords.current && (
-            <div className="guitar-hud">
+            <div className={`guitar-hud ${isPhoneViewport ? "is-mobile-docked" : ""}`}>
               <div className="guitar-hud-col">
                 <span className="guitar-hud-tag">
                   BAR {liveGuitarChords.barNum}
@@ -2793,8 +2917,8 @@ export default function App() {
                 </span>
                 <GuitarChordDiagram
                   symbol={liveGuitarChords.current}
-                  width={106}
-                  height={128}
+                  width={isPhoneViewport ? 72 : 106}
+                  height={isPhoneViewport ? 86 : 128}
                   highlight
                 />
               </div>
@@ -2803,17 +2927,17 @@ export default function App() {
                   <span className="guitar-hud-tag muted">NEXT</span>
                   <GuitarChordDiagram
                     symbol={liveGuitarChords.next}
-                    width={84}
-                    height={102}
+                    width={isPhoneViewport ? 60 : 84}
+                    height={isPhoneViewport ? 72 : 102}
                   />
                 </div>
               )}
             </div>
           )}
 
-          {/* Let's Play Live Fingering Spotlight HUD (Ocarina / Whistle) */}
+          {/* Let's Play Live Fingering Spotlight HUD (Floating on Desktop, Docked Strip on Phone) */}
           {isPlayMode && !stageDualView && !guitarPlayMode && showSpotlightHud && spotlightNote && spotlightNote.midi !== null && (
-            <div className="spotlight-hud">
+            <div className={`spotlight-hud ${isPhoneViewport ? "is-mobile-docked" : ""}`}>
               <div className="spotlight-hud-label">
                 <span>NOW PLAYING</span>
                 <strong>
@@ -2825,16 +2949,17 @@ export default function App() {
                 instrument={score.instrument}
                 instrumentKey={score.instrumentKey}
                 notationMode={score.notationMode}
-                width={156}
-                height={103}
+                width={isPhoneViewport ? 114 : 156}
+                height={isPhoneViewport ? 75 : 103}
                 highlight
               />
-              {getFingering(
-                spotlightNote.midi,
-                score.instrument,
-                score.instrumentKey,
-                score.notationMode ?? "transposing"
-              )?.hint && (
+              {!isPhoneViewport &&
+                getFingering(
+                  spotlightNote.midi,
+                  score.instrument,
+                  score.instrumentKey,
+                  score.notationMode ?? "transposing"
+                )?.hint && (
                 <div className="spotlight-hud-hint">
                   {
                     getFingering(
@@ -2910,6 +3035,93 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* Mobile Bottom Thumb Transport Dock (<= 768px) */}
+      {isPhoneViewport && (
+        <nav className="mobile-bottom-dock" aria-label="Playback controls">
+          <button
+            type="button"
+            className={`mobile-play-btn ${
+              isCoachRecording
+                ? "is-recording"
+                : isPlaying
+                ? "is-playing"
+                : ""
+            }`}
+            onClick={() => handleTogglePlay(false)}
+          >
+            {isPlayMode && coachEnabled ? (
+              isCoachRecording || coachCountdown !== null ? (
+                <>
+                  <Square size={15} />
+                  {coachCountdown !== null ? `${coachCountdown}` : "Review"}
+                </>
+              ) : (
+                <>
+                  <Mic size={16} /> Record
+                </>
+              )
+            ) : (
+              <>
+                {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+                {isPlaying ? "Pause" : isPaused ? "Resume" : "Play"}
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="mobile-dock-btn"
+            onClick={handleRestartPlayback}
+            title="Restart from Bar 1"
+          >
+            <RotateCcw size={17} />
+          </button>
+
+          <button
+            type="button"
+            className={`mobile-dock-btn ${metronomeOn ? "is-active" : ""}`}
+            onClick={() => setMetronomeOn((v) => !v)}
+            title="Metronome"
+          >
+            <Timer size={17} />
+          </button>
+
+          <button
+            type="button"
+            className={`mobile-dock-btn ${loopOn ? "is-active" : ""}`}
+            onClick={() => setLoopOn((v) => !v)}
+            title="Loop"
+          >
+            <Repeat size={17} />
+          </button>
+
+          <button
+            type="button"
+            className={`mobile-dock-btn ${followPlayback ? "is-active" : ""}`}
+            onClick={() => setFollowPlayback((v) => !v)}
+            title="Follow Mode"
+          >
+            <LocateFixed size={17} />
+          </button>
+
+          {!isPlayMode ? (
+            <button
+              type="button"
+              className={`mobile-dock-btn wide ${showMobilePitchPad ? "is-active" : ""}`}
+              onClick={() => setShowMobilePitchPad((v) => !v)}
+              title="Toggle Note Entry Keyboard"
+            >
+              <Keyboard size={16} />
+              <span>Notes</span>
+            </button>
+          ) : (
+            <div className="mobile-bpm-chip" title="Tempo BPM">
+              ♩={Math.round(score.tempo * practiceSpeed)}
+            </div>
+          )}
+        </nav>
+      )}
 
       {/* Modals */}
       {showQuickModal && (
