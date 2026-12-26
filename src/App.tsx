@@ -29,12 +29,14 @@ import {
   Repeat,
   RotateCcw,
   SkipForward,
+  SlidersHorizontal,
   Sparkles,
   Square,
   Timer,
   Undo2,
   Volume2,
   VolumeX,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -194,7 +196,13 @@ export default function App() {
   const [lastRecordedTake, setLastRecordedTake] = useState<RecordedTake | null>(null);
   const countInTimersRef = useRef<number[]>([]);
 
-  const [showLibrary, setShowLibrary] = useState(true);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 960 : false
+  );
+  const [showLibrary, setShowLibrary] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth > 960 : true
+  );
+  const [showMobileInspector, setShowMobileInspector] = useState(false);
   const [librarySource, setLibrarySource] = useState<LibrarySourceTab>("shared");
   const [libraryDir, setLibraryDir] = useState<string>("");
   const [libraryHandle, setLibraryHandle] = useState<FileSystemDirectoryHandle | null>(null);
@@ -223,6 +231,17 @@ export default function App() {
     window.setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
     }, 2800);
+  }, []);
+
+  // Track viewport width for mobile/tablet drawer ergonomics
+  useEffect(() => {
+    const onResize = () => {
+      const narrow = window.innerWidth <= 960;
+      setIsMobileViewport(narrow);
+      if (!narrow) setShowMobileInspector(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   // Auto-save to localStorage
@@ -413,6 +432,9 @@ export default function App() {
           noteId: loaded.measures[0]?.notes[0]?.id ?? null,
           track: "lead",
         });
+        if (window.innerWidth <= 960) {
+          setShowLibrary(false);
+        }
         showToast(`Loaded "${loaded.title}"`);
       } catch (err) {
         showToast(`Could not load sheet: ${err instanceof Error ? err.message : String(err)}`);
@@ -1962,7 +1984,13 @@ export default function App() {
                 <button
                   type="button"
                   className={`top-btn ${inspectorTab === "backing" ? "is-active" : ""}`}
-                  onClick={() => setInspectorTab("backing")}
+                  onClick={() => {
+                    setInspectorTab("backing");
+                    if (isMobileViewport) {
+                      setShowLibrary(false);
+                      setShowMobileInspector(true);
+                    }
+                  }}
                   title="Backing Track Mixer (Piano / Guitar / Guzheng / MP3)"
                 >
                   <Headphones size={14} />
@@ -2269,6 +2297,19 @@ export default function App() {
         <div className="divider-v" />
 
         <div className="ribbon-group">
+          {isMobileViewport && (
+            <button
+              type="button"
+              className={`ribbon-btn ${showMobileInspector ? "is-active" : ""}`}
+              onClick={() => {
+                setShowLibrary(false);
+                setShowMobileInspector((v) => !v);
+              }}
+              title="Open Note, Backing & Score Inspector"
+            >
+              <SlidersHorizontal size={14} /> Inspector
+            </button>
+          )}
           <button
             type="button"
             className="ribbon-btn"
@@ -2367,6 +2408,16 @@ export default function App() {
 
       {/* Main Split Workspace */}
       <div className="workspace-main">
+        {isMobileViewport && (showLibrary || (!isPlayMode && showMobileInspector)) && (
+          <div
+            className="mobile-drawer-backdrop"
+            onClick={() => {
+              setShowLibrary(false);
+              setShowMobileInspector(false);
+            }}
+          />
+        )}
+
         {showLibrary && (
           <LibraryPanel
             activeSource={librarySource}
@@ -2799,49 +2850,64 @@ export default function App() {
           )}
         </div>
 
-        {!isPlayMode && (
-          <InspectorPanel
-            score={score}
-            selectedMeasure={selectedMeasure}
-            selectedNote={selectedNote}
-            selectedTrack={selection.track}
-            activeTab={inspectorTab}
-            externalAudio={externalAudio}
-            isRecordingGuitar={isRecordingGuitar}
-            recordCountdown={recordCountdown}
-            micLevel={micLevel}
-            recordCountIn={recordCountIn}
-            recordHearGuide={recordHearGuide}
-            canDownloadRecording={Boolean(lastRecordedTake)}
-            onTabChange={setInspectorTab}
-            onUpdateScore={handleUpdateScore}
-            onUpdateBacking={handleUpdateBacking}
-            onMoveCuesToTrack2={handleMoveCuesToTrack2}
-            onClearTrack2={handleClearTrack2}
-            onToggleRecordGuitar={() => void handleToggleRecordGuitar()}
-            onToggleRecordCountIn={() => setRecordCountIn((v) => !v)}
-            onToggleRecordHearGuide={() => setRecordHearGuide((v) => !v)}
-            onDownloadRecording={handleDownloadRecording}
-            onLoadAudioFile={handleLoadAudioFile}
-            onUpdateExternalAudio={handleUpdateExternalAudio}
-            onRemoveExternalAudio={handleRemoveExternalAudio}
-            onUpdateNote={handleUpdateNote}
-            onDeleteNote={handleDeleteNote}
-            onAdvanceLyricNote={() => navigateNote(1)}
-            onPreviewMidi={(midi, isCue) =>
-              handlePreviewMidi(
-                midi,
-                selection.track === "backing" ? "track2" : isCue ? "cue" : "lead"
-              )
-            }
-            onUpdateMeasure={handleUpdateMeasure}
-            onAddMeasureAfter={handleAddMeasureAfter}
-            onDuplicateMeasure={handleDuplicateMeasure}
-            onClearMeasure={handleClearMeasure}
-            onDeleteMeasure={handleDeleteMeasure}
-            onTranspose={handleTranspose}
-            onAutoFit={handleAutoFit}
-          />
+        {!isPlayMode && (!isMobileViewport || showMobileInspector) && (
+          <div className={`inspector-drawer-wrap ${isMobileViewport ? "is-mobile-drawer" : ""}`}>
+            {isMobileViewport && (
+              <div className="mobile-drawer-bar">
+                <span>Inspector &amp; Mixer</span>
+                <button
+                  type="button"
+                  className="icon-btn-sm"
+                  onClick={() => setShowMobileInspector(false)}
+                  title="Close Inspector"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+            <InspectorPanel
+              score={score}
+              selectedMeasure={selectedMeasure}
+              selectedNote={selectedNote}
+              selectedTrack={selection.track}
+              activeTab={inspectorTab}
+              externalAudio={externalAudio}
+              isRecordingGuitar={isRecordingGuitar}
+              recordCountdown={recordCountdown}
+              micLevel={micLevel}
+              recordCountIn={recordCountIn}
+              recordHearGuide={recordHearGuide}
+              canDownloadRecording={Boolean(lastRecordedTake)}
+              onTabChange={setInspectorTab}
+              onUpdateScore={handleUpdateScore}
+              onUpdateBacking={handleUpdateBacking}
+              onMoveCuesToTrack2={handleMoveCuesToTrack2}
+              onClearTrack2={handleClearTrack2}
+              onToggleRecordGuitar={() => void handleToggleRecordGuitar()}
+              onToggleRecordCountIn={() => setRecordCountIn((v) => !v)}
+              onToggleRecordHearGuide={() => setRecordHearGuide((v) => !v)}
+              onDownloadRecording={handleDownloadRecording}
+              onLoadAudioFile={handleLoadAudioFile}
+              onUpdateExternalAudio={handleUpdateExternalAudio}
+              onRemoveExternalAudio={handleRemoveExternalAudio}
+              onUpdateNote={handleUpdateNote}
+              onDeleteNote={handleDeleteNote}
+              onAdvanceLyricNote={() => navigateNote(1)}
+              onPreviewMidi={(midi, isCue) =>
+                handlePreviewMidi(
+                  midi,
+                  selection.track === "backing" ? "track2" : isCue ? "cue" : "lead"
+                )
+              }
+              onUpdateMeasure={handleUpdateMeasure}
+              onAddMeasureAfter={handleAddMeasureAfter}
+              onDuplicateMeasure={handleDuplicateMeasure}
+              onClearMeasure={handleClearMeasure}
+              onDeleteMeasure={handleDeleteMeasure}
+              onTranspose={handleTranspose}
+              onAutoFit={handleAutoFit}
+            />
+          </div>
         )}
       </div>
 

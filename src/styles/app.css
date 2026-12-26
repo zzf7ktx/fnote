@@ -59,6 +59,7 @@ body,
    ========================================================================== */
 .folio-cover-scene {
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
   display: flex;
   align-items: center;
@@ -557,7 +558,9 @@ body,
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
+  overflow: hidden;
 }
 
 /* ---------- Topbar (Walnut & Burnished Brass) ---------- */
@@ -3104,7 +3107,10 @@ body,
 }
 
 .admin-shell {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 250, 238, 0.72), transparent 62%),
     linear-gradient(180deg, #ece4d5 0%, #ded2be 100%);
@@ -3575,6 +3581,479 @@ body,
 
 .spin {
   animation: spin 0.9s linear infinite;
+}
+
+/* ---------- Mobile & Tablet Responsive Layout ---------- */
+.inspector-drawer-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+.inspector-drawer-wrap > .inspector-panel {
+  flex: 1;
+}
+
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 13, 9, 0.48);
+  backdrop-filter: blur(2px);
+  z-index: 44;
+}
+
+.mobile-drawer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #ede4d4;
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Tablet & Small Laptop (<= 1180px): allow topbar to wrap cleanly */
+@media (max-width: 1180px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 7px 10px;
+  }
+
+  .topbar-center {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(212, 166, 74, 0.16);
+  }
+}
+
+/* Tablet Portrait & Mobile (<= 960px): slide-over drawers + swipeable ribbon */
+@media (max-width: 960px) {
+  .workspace-main {
+    position: relative;
+  }
+
+  .library-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(320px, 86vw);
+    z-index: 50;
+    box-shadow: 12px 0 36px rgba(18, 12, 8, 0.35);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .inspector-drawer-wrap.is-mobile-drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: min(340px, 90vw);
+    z-index: 50;
+    background: var(--bg-panel);
+    box-shadow: -12px 0 36px rgba(18, 12, 8, 0.35);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .inspector-drawer-wrap.is-mobile-drawer > .inspector-panel {
+    width: 100%;
+    border-left: none;
+  }
+
+  /* Single-row touch-swipeable ribbon so it doesn't eat vertical space */
+  .entry-ribbon {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    gap: 7px;
+    padding: 6px 10px;
+    scrollbar-width: none;
+  }
+
+  .entry-ribbon::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ribbon-group {
+    flex-shrink: 0;
+  }
+
+  .ribbon-btn,
+  .ribbon-select,
+  .play-bpm-badge {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ribbon-spacer {
+    display: none;
+  }
+
+  .sheet-stage {
+    padding: 16px 12px 92px;
+  }
+
+  .pitch-palette {
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pitch-palette-hint {
+    display: none;
+  }
+}
+
+/* Mobile Phones (<= 640px) */
+@media (max-width: 640px) {
+  /* Book Cover */
+  .folio-cover-scene {
+    padding: 12px 10px calc(24px + env(safe-area-inset-bottom, 0px));
+    align-items: flex-start;
+  }
+
+  .folio-book-wrapper {
+    min-height: auto;
+  }
+
+  .folio-page-edges {
+    display: none;
+  }
+
+  .folio-hardcover {
+    border-radius: 10px;
+  }
+
+  .folio-spine {
+    width: 16px;
+    padding: 24px 0;
+  }
+
+  .spine-title-vertical {
+    display: none;
+  }
+
+  .brass-corner.tl,
+  .brass-corner.bl {
+    left: 24px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .brass-corner.tr,
+  .brass-corner.br {
+    right: 8px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .folio-face {
+    padding: 12px;
+  }
+
+  .folio-inner-frame {
+    padding: 16px 14px 14px;
+    gap: 14px;
+  }
+
+  .folio-edition-bar {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .folio-content-grid {
+    gap: 18px;
+  }
+
+  .folio-main-title {
+    font-size: 42px;
+  }
+
+  .folio-tagline {
+    font-size: 15.5px;
+    margin: 8px 0 16px;
+  }
+
+  .folio-cta-row {
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .folio-btn-gold,
+  .folio-btn-vellum {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .folio-bookplate {
+    padding: 14px;
+  }
+
+  /* Topbar compact mobile layout */
+  .topbar {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 4px;
+  }
+
+  .topbar-left .divider-v {
+    display: none;
+  }
+
+  .brand-btn {
+    padding: 2px 4px;
+    gap: 6px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .brand-name {
+    font-size: 16px;
+  }
+
+  .brand-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mode-switch button {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .top-btn {
+    padding: 5px 7px;
+    font-size: 11.5px;
+  }
+
+  .instrument-picker {
+    width: 100%;
+    gap: 4px;
+  }
+
+  .instrument-picker .topbar-select.strong {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar-select {
+    font-size: 11.5px;
+    padding: 5px 6px;
+  }
+
+  .topbar-select.key-select {
+    min-width: 68px;
+  }
+
+  .transport-bar {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+
+  .transport-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .play-btn,
+  .transport-bar .top-btn,
+  .tempo-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .sheet-stage {
+    padding: 10px 6px 96px;
+  }
+
+  /* Coach Bar mobile */
+  .coach-bar {
+    padding: 7px 10px;
+    gap: 8px;
+  }
+
+  .coach-bar-hint {
+    display: none;
+  }
+
+  .coach-live-tuner {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+
+  .coach-tuner-meter {
+    display: none;
+  }
+
+  .coach-bar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Floating HUDs scaled cleanly for phone screens */
+  .spotlight-hud,
+  .guitar-hud {
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 7px 10px;
+    border-radius: 12px;
+    transform: scale(0.84);
+    transform-origin: bottom right;
+  }
+
+  .recording-banner {
+    width: calc(100% - 20px);
+    max-width: 420px;
+    justify-content: space-between;
+    padding: 7px 11px;
+    font-size: 11.5px;
+  }
+
+  .mic-meter-inline {
+    width: 44px;
+  }
+
+  /* Live Dual Stage on phones */
+  .dual-live-stage {
+    padding: 12px 10px calc(24px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+  }
+
+  .dual-stage-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dual-stage-title {
+    font-size: 24px;
+  }
+
+  .dual-stage-meta {
+    font-size: 11.5px;
+  }
+
+  .dual-live-card {
+    padding: 14px 14px 16px;
+  }
+
+  .dual-card-eyebrow strong {
+    font-size: 24px;
+  }
+
+  .dual-wind-main svg,
+  .dual-guitar-current svg,
+  .dual-guitar-next svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .dual-guitar-pair {
+    gap: 14px;
+  }
+
+  .dual-guitar-next {
+    padding-left: 14px;
+  }
+
+  /* Modals & Practice Review on phones */
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-card {
+    max-height: 92dvh;
+  }
+
+  .review-modal-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .review-head-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .modal-body {
+    padding: 12px 14px;
+  }
+
+  .review-mix-tweaks {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .review-audio-info {
+    min-width: 100%;
+  }
+
+  .review-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .review-footer-actions {
+    justify-content: flex-end;
+  }
+
+  /* Admin Vault mobile */
+  .admin-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .admin-topbar-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .admin-main {
+    padding: 14px 12px 32px;
+  }
+
+  .admin-dropzone {
+    padding: 16px 14px;
+  }
+
+  .admin-catalog-tools {
+    width: 100%;
+  }
+
+  .admin-catalog-tools .library-search-wrap {
+    flex: 1;
+    width: auto !important;
+  }
+
+  .admin-sheet-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 
 /* ---------- Print Styles ---------- */

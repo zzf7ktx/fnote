@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Measure, NoteEvent, ScoreDocument } from "../types/music";
 import {
   diatonicStepToTreblePos,
@@ -386,6 +386,26 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
 }) => {
   const localSvgRef = useRef<SVGSVGElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const [fitScale, setFitScale] = useState(1);
+
+  // Auto-fit sheet width on phones & tablets so 100% zoom fits cleanly with no horizontal overflow
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () => {
+      const w = el.clientWidth;
+      if (w <= 0) return;
+      const horizontalPad = w < 640 ? 16 : w < 1024 ? 32 : 64;
+      const next = Math.min(1, Math.max(0.34, (w - horizontalPad) / SHEET_W));
+      setFitScale((prev) => (Math.abs(prev - next) > 0.01 ? next : prev));
+    };
+    update();
+    const obs = new ResizeObserver(update);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const effectiveZoom = zoom * fitScale;
   const lastScrolledRowRef = useRef<number | null>(null);
   const activeSvgRef = svgRef ?? localSvgRef;
 
@@ -545,9 +565,9 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
     if (!stage) return;
 
     const rl = rowLayouts[foundRowIdx];
-    const stagePadTop = 26;
-    const rowTopPx = stagePadTop + rl.rowY * zoom;
-    const rowHeightPx = rl.rowTotalH * zoom;
+    const stagePadTop = stage.clientWidth < 640 ? 12 : 26;
+    const rowTopPx = stagePadTop + rl.rowY * effectiveZoom;
+    const rowHeightPx = rl.rowTotalH * effectiveZoom;
     const viewTop = stage.scrollTop;
     const viewH = stage.clientHeight;
 
@@ -561,7 +581,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
         foundRowIdx === 0 ? 0 : Math.max(0, rowTopPx - Math.min(110, viewH * 0.18));
       stage.scrollTo({ top: targetTop, behavior: "smooth" });
     }
-  }, [followPlayback, playingBackingNoteId, playingNoteId, rowLayouts, rows, zoom]);
+  }, [effectiveZoom, followPlayback, playingBackingNoteId, playingNoteId, rowLayouts, rows]);
 
   const handleMeasureStaffClick = (
     e: React.MouseEvent<SVGRectElement>,
@@ -598,7 +618,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
       <div
         className="sheet-paper"
         style={{
-          width: `${SHEET_W * zoom}px`,
+          width: `${Math.round(SHEET_W * effectiveZoom)}px`,
         }}
       >
         <svg
@@ -606,8 +626,8 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
           id="fnote-sheet-svg"
           xmlns="http://www.w3.org/2000/svg"
           viewBox={`0 0 ${SHEET_W} ${totalHeight}`}
-          width={SHEET_W * zoom}
-          height={totalHeight * zoom}
+          width={Math.round(SHEET_W * effectiveZoom)}
+          height={Math.round(totalHeight * effectiveZoom)}
           style={{ display: "block", background: "#fffdf7" }}
         >
           {/* Warm archival vellum background + subtle engraved folio margin rule */}
