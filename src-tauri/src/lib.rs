@@ -2,6 +2,7 @@ use serde::Serialize;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
+use tauri::Manager;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -44,18 +45,28 @@ fn read_text_file(path: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-fn get_default_library_dir() -> Result<String, String> {
-    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
-    let candidates = [
-        cwd.join("scores"),
-        cwd.parent().map(|p| p.join("scores")).unwrap_or_else(|| cwd.join("scores")),
-    ];
-    for c in &candidates {
-        if c.exists() {
-            return Ok(c.to_string_lossy().to_string());
+fn get_default_library_dir(app: tauri::AppHandle) -> Result<String, String> {
+    if let Ok(cwd) = std::env::current_dir() {
+        let candidates = [
+            cwd.join("scores"),
+            cwd.parent()
+                .map(|p| p.join("scores"))
+                .unwrap_or_else(|| cwd.join("scores")),
+        ];
+        for c in &candidates {
+            if c.exists() {
+                return Ok(c.to_string_lossy().to_string());
+            }
         }
     }
-    let fallback = cwd.join("scores");
+    if let Ok(doc_dir) = app.path().document_dir() {
+        let user_scores = doc_dir.join("FNote").join("scores");
+        let _ = fs::create_dir_all(&user_scores);
+        return Ok(user_scores.to_string_lossy().to_string());
+    }
+    let fallback = std::env::current_dir()
+        .map_err(|e| e.to_string())?
+        .join("scores");
     let _ = fs::create_dir_all(&fallback);
     Ok(fallback.to_string_lossy().to_string())
 }
