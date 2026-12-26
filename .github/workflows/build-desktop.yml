@@ -156,7 +156,7 @@ jobs:
           class MainActivity : TauriActivity() {
             override fun onCreate(savedInstanceState: Bundle?) {
               super.onCreate(savedInstanceState)
-              WindowCompat.setDecorFitsSystemWindows(window, true)
+              WindowCompat.setDecorFitsSystemWindows(window, false)
               window.statusBarColor = Color.parseColor("#1c1714")
               window.navigationBarColor = Color.parseColor("#17120f")
               val controller = WindowCompat.getInsetsController(window, window.decorView)
@@ -168,7 +168,7 @@ jobs:
               ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
                 val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-                insets
+                WindowInsetsCompat.CONSUMED
               }
             }
           }

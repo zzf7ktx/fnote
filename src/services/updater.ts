@@ -1,6 +1,6 @@
 import { isTauriRuntime } from "../library/libraryService";
 
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.1";
 export const GITHUB_REPO = "zzf7ktx/fnote";
 export const RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases`;
 export const WEB_APP_URL = "https://ffnote.vercel.app";

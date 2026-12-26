@@ -1,6 +1,6 @@
 [package]
 name = "fnote"
-version = "1.0.0"
+version = "1.0.1"
 description = "FNote — Native Ocarina & Tin Whistle Sheet Music and Fingering Tab Studio"
 authors = ["FNote"]
 edition = "2021"
