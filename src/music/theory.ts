@@ -1,4 +1,12 @@
-import { NoteDuration, TimeSignature } from "../types/music";
+import {
+  ClefType,
+  DynamicMarking,
+  Measure,
+  NoteDuration,
+  NoteEvent,
+  ScoreDocument,
+  TimeSignature,
+} from "../types/music";
 
 export interface KeySignatureInfo {
   fifths: number;
@@ -210,14 +218,46 @@ export function getTrebleStaffPosition(diatonicStep: number): number {
   return diatonicStep - 2; // E4 is diatonicStep 2 -> staff pos 0
 }
 
+/**
+ * Staff position in half-spaces for treble (E4 = 0), bass (G2 = 0),
+ * alto (C4 = 4, middle line), or tenor (C4 = 6, 4th line) clef.
+ */
+export function getStaffPosition(diatonicStep: number, clef: ClefType = "treble"): number {
+  if (clef === "bass") {
+    return diatonicStep + 10; // G2 is diatonicStep -10 -> staff pos 0; C4 = 10
+  }
+  if (clef === "alto") {
+    return diatonicStep + 4; // C4 (step 0) sits on middle line (pos 4)
+  }
+  if (clef === "tenor") {
+    return diatonicStep + 6; // C4 (step 0) sits on 4th line (pos 6)
+  }
+  return diatonicStep - 2; // E4 (step 2) sits on bottom line (pos 0)
+}
+
 export function diatonicStepToTreblePos(letter: string, octave: number): number {
   const idx = DIATONIC_ORDER.indexOf(letter);
   const step = (octave - 4) * 7 + idx;
   return step - 2;
 }
 
-/** Duration in quarter-note beats */
-export function getDurationBeats(duration: NoteDuration, dotted?: boolean): number {
+export function diatonicStepToStaffPos(
+  letter: string,
+  octave: number,
+  clef: ClefType = "treble"
+): number {
+  const idx = DIATONIC_ORDER.indexOf(letter);
+  const step = (octave - 4) * 7 + idx;
+  return getStaffPosition(step, clef);
+}
+
+/** Duration in quarter-note beats (supports dotted, double-dotted, 32nd, and triplet) */
+export function getDurationBeats(
+  duration: NoteDuration,
+  dotted?: boolean,
+  doubleDotted?: boolean,
+  tuplet?: 3
+): number {
   let base = 1;
   switch (duration) {
     case "whole":
@@ -235,12 +275,212 @@ export function getDurationBeats(duration: NoteDuration, dotted?: boolean): numb
     case "sixteenth":
       base = 0.25;
       break;
+    case "thirty-second":
+      base = 0.125;
+      break;
   }
-  return dotted ? base * 1.5 : base;
+  if (doubleDotted) {
+    base *= 1.75;
+  } else if (dotted) {
+    base *= 1.5;
+  }
+  if (tuplet === 3) {
+    base *= 2 / 3;
+  }
+  return base;
+}
+
+export function getEventBeats(
+  ev: Pick<NoteEvent, "duration" | "dotted" | "doubleDotted" | "tuplet">
+): number {
+  return getDurationBeats(ev.duration, ev.dotted, ev.doubleDotted, ev.tuplet);
+}
+
+/** Compute upper or lower diatonic scale neighbor MIDI pitch for trills, mordents, and turns */
+export function getDiatonicNeighbor(
+  midi: number,
+  keyFifths: number,
+  direction: 1 | -1
+): number {
+  const keyInfo = getKeySignatureInfo(keyFifths);
+  const sp = spellMidiNote(midi, keyFifths);
+  const idx = DIATONIC_ORDER.indexOf(sp.letter);
+  let targetIdx = idx + direction;
+  let targetOct = sp.octave;
+  if (targetIdx >= 7) {
+    targetIdx -= 7;
+    targetOct += 1;
+  } else if (targetIdx < 0) {
+    targetIdx += 7;
+    targetOct -= 1;
+  }
+  const targetLetter = DIATONIC_ORDER[targetIdx];
+  const basePcMap: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  let pc = basePcMap[targetLetter] ?? 0;
+  const acc = keyInfo.accidentals.find((a) => a.letter === targetLetter);
+  if (acc?.type === "sharp") pc += 1;
+  if (acc?.type === "flat") pc -= 1;
+  const res = (targetOct + 1) * 12 + pc;
+  return Math.max(36, Math.min(108, res));
+}
+
+export function getDynamicVelocity(dynamic?: DynamicMarking): number {
+  switch (dynamic) {
+    case "pp":
+      return 0.44;
+    case "p":
+      return 0.60;
+    case "mp":
+      return 0.76;
+    case "mf":
+      return 0.92;
+    case "f":
+      return 1.08;
+    case "ff":
+      return 1.24;
+    default:
+      return 1.0;
+  }
+}
+
+/**
+ * Unroll repeats (|: :|), 1st/2nd volta endings, D.C., D.S., Segno, Coda, and Fine
+ * into an ordered sequence of measure indices for playback and practice evaluation.
+ */
+export function expandPlaybackOrder(
+  measures: Measure[],
+  startMeasureIndex: number = 0
+): number[] {
+  const n = measures.length;
+  if (n === 0) return [];
+  const clampedStart = Math.max(0, Math.min(n - 1, startMeasureIndex));
+
+  const segnoIndex = measures.findIndex((m) => m.marker === "segno");
+  const codaIndex = measures.findIndex((m) => m.marker === "coda");
+
+  const order: number[] = [];
+  const repeatPassCount = new Map<number, number>();
+  const jumpDone = new Set<number>();
+  let inJumpReturn = false;
+  let i = clampedStart;
+  const maxSteps = Math.max(256, n * 8);
+
+  while (i >= 0 && i < n && order.length < maxSteps) {
+    const m = measures[i];
+
+    // If we are on a second pass through a repeated section and encounter a 1st ending, skip to 2nd ending
+    if (m.ending === 1) {
+      // Find the matching repeatEnd for this 1st ending block
+      let endOfFirst = i;
+      while (endOfFirst < n && measures[endOfFirst].ending === 1 && !measures[endOfFirst].repeatEnd) {
+        endOfFirst++;
+      }
+      if (endOfFirst < n && measures[endOfFirst].repeatEnd) {
+        const passesSoFar = repeatPassCount.get(endOfFirst) ?? 0;
+        if (passesSoFar >= 1) {
+          i = endOfFirst + 1;
+          continue;
+        }
+      }
+    }
+
+    order.push(i);
+
+    // Handle Fine on D.C./D.S. return
+    if (inJumpReturn && m.jump === "fine") {
+      break;
+    }
+
+    // Handle To Coda on D.S./D.C. return
+    if (inJumpReturn && m.jump === "to-coda" && codaIndex >= 0) {
+      i = codaIndex;
+      continue;
+    }
+
+    // Handle Repeat End (:|)
+    if (m.repeatEnd && !inJumpReturn) {
+      const targetPasses = Math.max(2, m.repeatCount ?? 2);
+      const donePasses = (repeatPassCount.get(i) ?? 0) + 1;
+      repeatPassCount.set(i, donePasses);
+      if (donePasses < targetPasses) {
+        // Jump back to nearest preceding repeatStart (or bar 0)
+        let targetStart = 0;
+        for (let k = i; k >= 0; k--) {
+          if (measures[k].repeatStart) {
+            targetStart = k;
+            break;
+          }
+          if (k < i && measures[k].repeatEnd) {
+            targetStart = k + 1;
+            break;
+          }
+        }
+        i = targetStart;
+        continue;
+      }
+    }
+
+    // Handle D.C. / D.S. jumps (execute once)
+    if (!jumpDone.has(i)) {
+      if (m.jump === "dc" || m.jump === "dc-fine") {
+        jumpDone.add(i);
+        inJumpReturn = true;
+        i = 0;
+        continue;
+      }
+      if ((m.jump === "ds" || m.jump === "ds-coda") && segnoIndex >= 0) {
+        jumpDone.add(i);
+        inJumpReturn = true;
+        i = segnoIndex;
+        continue;
+      }
+    }
+
+    i++;
+  }
+
+  return order;
 }
 
 export function getMeasureCapacityBeats(ts: TimeSignature): number {
   return ts.beats * (4 / ts.beatValue);
+}
+
+/**
+ * Compute the maximum non-overlapping measures per row for the given score and available width.
+ * Accounts for screen breakpoint, note density in the busiest bar, and fingering diagram width.
+ */
+export function getMaxBarsPerRow(score: ScoreDocument, availableWidthPx: number): number {
+  const visible = score.measures.filter(
+    (m) => !(score.hideBackingOnSheet && m.isBackingOnly)
+  );
+  const totalVisible = Math.max(1, visible.length);
+  const maxNotesInBar = visible.reduce(
+    (max, m) => Math.max(max, m.notes.length, m.backingNotes?.length ?? 0),
+    1
+  );
+
+  // Match SheetCanvas's SVG usable width per layout breakpoint
+  const usableW = availableWidthPx < 600 ? 405 : availableWidthPx < 860 ? 585 : 780;
+  const isTallWind =
+    score.instrument === "sao-truc-6" ||
+    score.instrument === "sao-truc-10" ||
+    score.instrument === "tin-whistle";
+
+  const pxPerNote = score.showFingeringTabs
+    ? isTallWind
+      ? 21.5
+      : 20
+    : score.showNoteNames
+    ? 18
+    : 14;
+
+  const minMeasureW = Math.max(118, maxNotesInBar * pxPerNote + 28);
+  const fitMax = Math.max(1, Math.floor(usableW / minMeasureW));
+  const screenMax =
+    availableWidthPx < 600 ? 2 : availableWidthPx < 860 ? 3 : availableWidthPx < 1180 ? 4 : 6;
+
+  return Math.max(1, Math.min(screenMax, fitMax, totalVisible));
 }
 
 export function midiToFrequency(midi: number): number {
@@ -259,6 +499,8 @@ export function formatDurationLabel(duration: NoteDuration): string {
       return "Eighth (1/8)";
     case "sixteenth":
       return "16th (1/16)";
+    case "thirty-second":
+      return "32nd (1/32)";
   }
 }
 

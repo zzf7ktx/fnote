@@ -1,0 +1,734 @@
+{
+  "version": 1,
+  "id": "beo-dat-may-troi-sao-truc-c5",
+  "title": "Bèo Dạt Mây Trôi",
+  "subtitle": "Dân ca Quan họ Bắc Ninh · Sáo Trúc C5 (Đô) + Guzheng Intro & Backing",
+  "composer": "Dân ca Quan họ Bắc Ninh",
+  "arranger": "Sáo Trúc Bùi Gia / FNote Studio",
+  "instrument": "sao-truc-6",
+  "instrumentKey": "SaoC",
+  "notationMode": "transposing",
+  "tempo": 58,
+  "timeSignature": {
+    "beats": 2,
+    "beatValue": 4
+  },
+  "keyFifths": 0,
+  "measures": [
+    {
+      "id": "bdmt-m1",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n1",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n2",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n3",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "Intro",
+      "isBackingOnly": true
+    },
+    {
+      "id": "bdmt-m2",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "bdmt-n4",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n5",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n6",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n7",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "bdmt-m3",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "bdmt-n8",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n9",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n10",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n11",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "bdmt-m4",
+      "chord": "G",
+      "notes": [
+        {
+          "id": "bdmt-n12",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bdmt-r13",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "bdmt-m5",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-r14",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bdmt-n15",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "Bèo"
+        }
+      ],
+      "sectionLabel": "Quan Họ"
+    },
+    {
+      "id": "bdmt-m6",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n16",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "dạt"
+        },
+        {
+          "id": "bdmt-n17",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "mây"
+        },
+        {
+          "id": "bdmt-n18",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n19",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "trôi"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m7",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "bdmt-n20",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "chốn"
+        },
+        {
+          "id": "bdmt-n21",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "xa"
+        },
+        {
+          "id": "bdmt-n22",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m8",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n23",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "xôi",
+          "dotted": true
+        },
+        {
+          "id": "bdmt-n24",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "Anh"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m9",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "bdmt-n25",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "ơi"
+        },
+        {
+          "id": "bdmt-n26",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "em"
+        },
+        {
+          "id": "bdmt-n27",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "vẫn"
+        },
+        {
+          "id": "bdmt-n28",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n29",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "đợi"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m10",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n30",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "bèo"
+        },
+        {
+          "id": "bdmt-n31",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "dạt"
+        },
+        {
+          "id": "bdmt-n32",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "mây"
+        },
+        {
+          "id": "bdmt-n33",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n34",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "trôi"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m11",
+      "chord": "G",
+      "notes": [
+        {
+          "id": "bdmt-n35",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bdmt-r36",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m12",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n37",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "Chim"
+        },
+        {
+          "id": "bdmt-n38",
+          "midi": 96,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "sa"
+        },
+        {
+          "id": "bdmt-n39",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tang"
+        },
+        {
+          "id": "bdmt-n40",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tính"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m13",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n41",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "tình",
+          "dotted": true
+        },
+        {
+          "id": "bdmt-n42",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "cá"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m14",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "bdmt-n43",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "lội"
+        },
+        {
+          "id": "bdmt-n44",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "í"
+        },
+        {
+          "id": "bdmt-n45",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "i"
+        },
+        {
+          "id": "bdmt-n46",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "ì"
+        },
+        {
+          "id": "bdmt-n47",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m15",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n48",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "cá"
+        },
+        {
+          "id": "bdmt-n49",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "lội"
+        },
+        {
+          "id": "bdmt-n50",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n51",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n52",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m16",
+      "chord": "G",
+      "notes": [
+        {
+          "id": "bdmt-n53",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bdmt-r54",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m17",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "bdmt-n55",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "Ngậm",
+          "dotted": true
+        },
+        {
+          "id": "bdmt-n56",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "một"
+        },
+        {
+          "id": "bdmt-n57",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tin"
+        },
+        {
+          "id": "bdmt-n58",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "trông"
+        },
+        {
+          "id": "bdmt-n59",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ],
+      "sectionLabel": "Điệp Khúc"
+    },
+    {
+      "id": "bdmt-m18",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n60",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bdmt-n61",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "hai"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m19",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "bdmt-n62",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "tin"
+        },
+        {
+          "id": "bdmt-n63",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "đợi"
+        },
+        {
+          "id": "bdmt-n64",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m20",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n65",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "ba",
+          "dotted": true
+        },
+        {
+          "id": "bdmt-n66",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "bốn"
+        },
+        {
+          "id": "bdmt-n67",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "tin"
+        },
+        {
+          "id": "bdmt-n68",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n69",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "lyric": "chờ"
+        },
+        {
+          "id": "bdmt-n70",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m21",
+      "chord": "G",
+      "notes": [
+        {
+          "id": "bdmt-n71",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "sao"
+        },
+        {
+          "id": "bdmt-n72",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "chẳng"
+        },
+        {
+          "id": "bdmt-n73",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "thấy"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m22",
+      "chord": "G",
+      "notes": [
+        {
+          "id": "bdmt-n74",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bdmt-n75",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n76",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n77",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n78",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n79",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "bdmt-n80",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m23",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n81",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "anh",
+          "tied": true
+        }
+      ]
+    },
+    {
+      "id": "bdmt-m24",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "bdmt-n82",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bdmt-r83",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": true,
+  "showStaff": true,
+  "showChords": true,
+  "showGuitarChords": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "guzheng",
+    "style": "arpeggio",
+    "volume": 0.65,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

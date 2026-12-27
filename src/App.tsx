@@ -57,7 +57,8 @@ import { applyCapoToChord, findBestEasyCapo } from "./music/guitarChords";
 import { PRESET_SONGS } from "./music/presets";
 import {
   createId,
-  getDurationBeats,
+  getEventBeats,
+  getMaxBarsPerRow,
   getMeasureCapacityBeats,
   spellMidiNote,
 } from "./music/theory";
@@ -142,6 +143,7 @@ const ENTRY_DURATIONS: { id: NoteDuration; short: string; label: string; key: st
   { id: "quarter", short: "1/4", label: "Quarter", key: "3" },
   { id: "eighth", short: "1/8", label: "Eighth", key: "4" },
   { id: "sixteenth", short: "1/16", label: "16th", key: "5" },
+  { id: "thirty-second", short: "1/32", label: "32nd", key: "6" },
 ];
 
 function loadInitialScore(): ScoreDocument {
@@ -205,6 +207,9 @@ export default function App() {
   const [lastRecordedTake, setLastRecordedTake] = useState<RecordedTake | null>(null);
   const countInTimersRef = useRef<number[]>([]);
 
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== "undefined" ? window.innerWidth : 1200
+  );
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth <= 960 : false
   );
@@ -216,7 +221,8 @@ export default function App() {
   );
   const [showMobileInspector, setShowMobileInspector] = useState(false);
   const [showMobileMoreMenu, setShowMobileMoreMenu] = useState(false);
-  const [showMobilePitchPad, setShowMobilePitchPad] = useState(false);
+  const [showMobilePitchPad, setShowMobilePitchPad] = useState(true);
+  const [insertMode, setInsertMode] = useState<"after" | "before">("after");
   const [librarySource, setLibrarySource] = useState<LibrarySourceTab>("shared");
   const [libraryDir, setLibraryDir] = useState<string>("");
   const [libraryHandle, setLibraryHandle] = useState<FileSystemDirectoryHandle | null>(null);
@@ -281,8 +287,10 @@ export default function App() {
   // Track viewport width for mobile/tablet drawer ergonomics
   useEffect(() => {
     const onResize = () => {
-      const narrow = window.innerWidth <= 960;
-      const phone = window.innerWidth <= 768;
+      const w = window.innerWidth;
+      const narrow = w <= 960;
+      const phone = w <= 768;
+      setViewportWidth(w);
       setIsMobileViewport(narrow);
       setIsPhoneViewport(phone);
       if (!narrow) setShowMobileInspector(false);
@@ -357,6 +365,18 @@ export default function App() {
       }
     },
     [sharedServerUrl]
+  );
+
+  const availableBarsPerRow = useMemo(() => {
+    const maxAllowed = getMaxBarsPerRow(score, viewportWidth);
+    const opts: number[] = [];
+    for (let k = 1; k <= maxAllowed; k++) opts.push(k);
+    return opts;
+  }, [score, viewportWidth]);
+
+  const effectiveBarsPerRow = Math.max(
+    1,
+    Math.min(score.measuresPerRow || 4, availableBarsPerRow[availableBarsPerRow.length - 1] ?? 1)
   );
 
   // Load default local library folder & shared library on startup (+ handle ?sheet=<id> deep links)
@@ -822,7 +842,8 @@ export default function App() {
     (
       payload: { midi: number | null; isRest: boolean },
       explicitMeasureId?: string,
-      explicitTrack?: "lead" | "backing"
+      explicitTrack?: "lead" | "backing",
+      explicitInsertIndex?: number
     ) => {
       const targetTrack = explicitTrack ?? selection.track;
       const newNote: NoteEvent = {
@@ -832,12 +853,11 @@ export default function App() {
         duration: entryDuration,
         dotted: entryDotted || undefined,
       };
-      const newBeats = getDurationBeats(newNote.duration, newNote.dotted);
+      const newBeats = getEventBeats(newNote);
 
       let placedMeasureId = explicitMeasureId ?? selection.measureId ?? score.measures[0]?.id;
 
       commitScore((prev) => {
-        const capacity = getMeasureCapacityBeats(prev.timeSignature);
         const measures = prev.measures.map((m) => ({
           ...m,
           notes: [...m.notes],
@@ -849,13 +869,33 @@ export default function App() {
         const getList = (m: Measure) =>
           targetTrack === "backing" ? m.backingNotes! : m.notes;
 
-        const targetList = getList(measures[targetIdx]);
-        const usedBeats = targetList.reduce(
-          (sum, n) => sum + getDurationBeats(n.duration, n.dotted),
-          0
+        const targetMeasure = measures[targetIdx];
+        const capacity = getMeasureCapacityBeats(
+          targetMeasure.timeSignature ?? prev.timeSignature
         );
+        const targetList = getList(targetMeasure);
+        const usedBeats = targetList.reduce((sum, n) => sum + getEventBeats(n), 0);
 
-        if (!explicitMeasureId && targetList.length > 0 && usedBeats + newBeats > capacity + 0.01) {
+        const selIdxInTarget =
+          selection.noteId &&
+          targetMeasure.id === selection.measureId &&
+          selection.track === targetTrack
+            ? targetList.findIndex((n) => n.id === selection.noteId)
+            : -1;
+
+        // Inserting between existing notes (direct staff click, Before mode, or mid-bar selection)
+        // stays inside the exact target bar instead of jumping to the next measure!
+        const isInsertingInPlace =
+          explicitInsertIndex !== undefined ||
+          (selIdxInTarget >= 0 &&
+            (insertMode === "before" || selIdxInTarget < targetList.length - 1));
+
+        if (
+          !explicitMeasureId &&
+          !isInsertingInPlace &&
+          targetList.length > 0 &&
+          usedBeats + newBeats > capacity + 0.01
+        ) {
           if (targetIdx + 1 < measures.length) {
             targetIdx = targetIdx + 1;
           } else {
@@ -866,7 +906,10 @@ export default function App() {
 
         const dest = measures[targetIdx];
         const destList = getList(dest);
-        if (
+        if (explicitInsertIndex !== undefined) {
+          const clampedIdx = Math.max(0, Math.min(destList.length, explicitInsertIndex));
+          destList.splice(clampedIdx, 0, newNote);
+        } else if (
           !explicitMeasureId &&
           selection.noteId &&
           dest.id === selection.measureId &&
@@ -874,7 +917,8 @@ export default function App() {
         ) {
           const selIdx = destList.findIndex((n) => n.id === selection.noteId);
           if (selIdx >= 0) {
-            destList.splice(selIdx + 1, 0, newNote);
+            const spliceAt = insertMode === "before" ? selIdx : selIdx + 1;
+            destList.splice(spliceAt, 0, newNote);
           } else {
             destList.push(newNote);
           }
@@ -892,6 +936,7 @@ export default function App() {
       commitScore,
       entryDuration,
       entryDotted,
+      insertMode,
       score.measures,
       selection.measureId,
       selection.noteId,
@@ -900,9 +945,14 @@ export default function App() {
   );
 
   const handleStaffClickInsert = useCallback(
-    (measureId: string, midi: number, track: "lead" | "backing") => {
+    (
+      measureId: string,
+      midi: number,
+      track: "lead" | "backing",
+      insertIndex?: number
+    ) => {
       handlePreviewMidi(midi, track === "backing" ? "track2" : "lead");
-      insertEvent({ midi, isRest: false }, measureId, track);
+      insertEvent({ midi, isRest: false }, measureId, track, insertIndex);
     },
     [handlePreviewMidi, insertEvent]
   );
@@ -1731,6 +1781,7 @@ export default function App() {
           onEnterCompose={() => {
             setAppMode("compose");
             setShowCover(false);
+            if (isPhoneViewport) setShowMobilePitchPad(true);
           }}
           onOpenLibraryItem={(item, mode) => {
             setAppMode(mode);
@@ -1790,6 +1841,7 @@ export default function App() {
               onClick={() => {
                 cancelCoachSession();
                 setAppMode("compose");
+                if (isPhoneViewport) setShowMobilePitchPad(true);
               }}
               title="Compose & Edit Sheet Music"
             >
@@ -2469,6 +2521,23 @@ export default function App() {
             </button>
             {!stageDualView && (
               <>
+                {availableBarsPerRow.length > 1 && (
+                  <select
+                    className="ribbon-select"
+                    value={effectiveBarsPerRow}
+                    onChange={(e) =>
+                      handleUpdateScore({ measuresPerRow: Number(e.target.value) })
+                    }
+                    aria-label="Measures per row"
+                    title="Measures shown per row (automatically limited to fit your screen)"
+                  >
+                    {availableBarsPerRow.map((n) => (
+                      <option key={n} value={n}>
+                        {n} / row
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <button
                   type="button"
                   className={`ribbon-btn ${score.hideBackingOnSheet ? "is-active" : ""}`}
@@ -2610,6 +2679,23 @@ export default function App() {
               <option value="minimal">Chords / Lyrics</option>
             )}
           </select>
+          {availableBarsPerRow.length > 1 && (
+            <select
+              className="ribbon-select"
+              value={effectiveBarsPerRow}
+              onChange={(e) =>
+                handleUpdateScore({ measuresPerRow: Number(e.target.value) })
+              }
+              aria-label="Measures per row"
+              title="Measures shown per row (automatically limited to fit your screen)"
+            >
+              {availableBarsPerRow.map((n) => (
+                <option key={n} value={n}>
+                  {n} / row
+                </option>
+              ))}
+            </select>
+          )}
           <button
             type="button"
             className={`ribbon-btn ${score.hideBackingOnSheet ? "is-active" : ""}`}
@@ -3027,6 +3113,99 @@ export default function App() {
             />
           )}
 
+          {/* Phone Contextual Selected-Note Quick Bar (Compose mode) */}
+          {!isPlayMode && isPhoneViewport && selectedMeasure && selectedNote && (
+            <div className="mobile-note-toolbar" role="toolbar" aria-label="Selected note quick controls">
+              <button
+                type="button"
+                className="mnt-btn"
+                onClick={() => navigateNote(-1)}
+                title="Previous Note"
+                aria-label="Previous Note"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="mnt-btn"
+                onClick={() => navigateNote(1)}
+                title="Next Note"
+                aria-label="Next Note"
+              >
+                ›
+              </button>
+              {!selectedNote.isRest && selectedNote.midi !== null && (
+                <>
+                  <button
+                    type="button"
+                    className="mnt-btn"
+                    onClick={() => {
+                      const nextMidi = Math.max(36, selectedNote.midi! - 1);
+                      handleUpdateNote(selectedMeasure.id, selectedNote.id, { midi: nextMidi });
+                      handlePreviewMidi(nextMidi, selection.track === "backing" ? "track2" : "lead");
+                    }}
+                    title="Lower 1 semitone"
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    className="mnt-pill"
+                    onClick={() => {
+                      setShowLibrary(false);
+                      setInspectorTab("note");
+                      setShowMobileInspector(true);
+                    }}
+                    title="Open Note Inspector"
+                  >
+                    {spellMidiNote(selectedNote.midi, score.keyFifths, selectedNote.accidentalPref).label}
+                  </button>
+                  <button
+                    type="button"
+                    className="mnt-btn"
+                    onClick={() => {
+                      const nextMidi = Math.min(108, selectedNote.midi! + 1);
+                      handleUpdateNote(selectedMeasure.id, selectedNote.id, { midi: nextMidi });
+                      handlePreviewMidi(nextMidi, selection.track === "backing" ? "track2" : "lead");
+                    }}
+                    title="Raise 1 semitone"
+                  >
+                    +
+                  </button>
+                </>
+              )}
+              {selectedNote.isRest && (
+                <button
+                  type="button"
+                  className="mnt-pill"
+                  onClick={() => {
+                    setShowLibrary(false);
+                    setInspectorTab("note");
+                    setShowMobileInspector(true);
+                  }}
+                >
+                  Rest
+                </button>
+              )}
+              <button
+                type="button"
+                className={`mnt-btn wide ${insertMode === "before" ? "is-active" : ""}`}
+                onClick={() => setInsertMode((m) => (m === "before" ? "after" : "before"))}
+                title="Toggle inserting before or after selected note"
+              >
+                {insertMode === "before" ? "←Ins" : "Ins→"}
+              </button>
+              <button
+                type="button"
+                className="mnt-btn danger"
+                onClick={() => handleDeleteNote(selectedMeasure.id, selectedNote.id)}
+                title="Delete Selected Note"
+              >
+                Del
+              </button>
+            </div>
+          )}
+
           {!isPlayMode && (!isPhoneViewport || showMobilePitchPad) && (
             <PitchPalette
               instrument={score.instrument}
@@ -3034,6 +3213,16 @@ export default function App() {
               notationMode={score.notationMode}
               keyFifths={score.keyFifths}
               selectedMidi={selectedNote?.midi ?? null}
+              insertMode={insertMode}
+              compact={isPhoneViewport}
+              onChangeInsertMode={setInsertMode}
+              onInsertRest={() => insertEvent({ midi: null, isRest: true })}
+              onDeleteSelected={
+                selectedMeasure && selectedNote
+                  ? () => handleDeleteNote(selectedMeasure.id, selectedNote.id)
+                  : undefined
+              }
+              canDelete={Boolean(selectedMeasure && selectedNote)}
               onPickMidi={(midi) => insertEvent({ midi, isRest: false })}
               onPreviewMidi={(midi) =>
                 handlePreviewMidi(midi, selection.track === "backing" ? "track2" : "lead")
@@ -3255,68 +3444,101 @@ export default function App() {
             )}
           </button>
 
-          <button
-            type="button"
-            className="mobile-dock-btn"
-            onClick={handleRestartPlayback}
-            title="Restart from Bar 1"
-          >
-            <RotateCcw size={17} />
-          </button>
-
-          {!isPlaying && selectedMeasure && (
-            <button
-              type="button"
-              className="mobile-dock-btn"
-              onClick={() => handleTogglePlay(true)}
-              title="Play from Selected Measure"
-              aria-label="Play from Selected Measure"
-            >
-              <SkipForward size={17} />
-            </button>
-          )}
-
-          <button
-            type="button"
-            className={`mobile-dock-btn ${metronomeOn ? "is-active" : ""}`}
-            onClick={() => setMetronomeOn((v) => !v)}
-            title="Metronome"
-          >
-            <Timer size={17} />
-          </button>
-
-          <button
-            type="button"
-            className={`mobile-dock-btn ${loopOn ? "is-active" : ""}`}
-            onClick={() => setLoopOn((v) => !v)}
-            title="Loop"
-          >
-            <Repeat size={17} />
-          </button>
-
-          <button
-            type="button"
-            className={`mobile-dock-btn ${followPlayback ? "is-active" : ""}`}
-            onClick={() => setFollowPlayback((v) => !v)}
-            title="Follow Mode"
-          >
-            <LocateFixed size={17} />
-          </button>
-
           {!isPlayMode ? (
-            <button
-              type="button"
-              className={`mobile-dock-btn wide ${showMobilePitchPad ? "is-active" : ""}`}
-              onClick={() => setShowMobilePitchPad((v) => !v)}
-              title="Toggle Note Entry Keyboard"
-            >
-              <Keyboard size={16} />
-              <span>Notes</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="mobile-dock-btn"
+                onClick={handleUndo}
+                disabled={historyPast.length === 0}
+                title="Undo"
+              >
+                <Undo2 size={17} />
+              </button>
+              <button
+                type="button"
+                className="mobile-dock-btn"
+                onClick={() => handleAddMeasureAfter(selectedMeasure?.id)}
+                title="Add Measure"
+              >
+                <Plus size={17} />
+              </button>
+              <button
+                type="button"
+                className={`mobile-dock-btn wide ${showMobileInspector ? "is-active" : ""}`}
+                onClick={() => {
+                  setShowLibrary(false);
+                  setShowMobileInspector((v) => !v);
+                }}
+                title="Toggle Note & Measure Inspector"
+              >
+                <SlidersHorizontal size={15} />
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                className={`mobile-dock-btn wide ${showMobilePitchPad ? "is-active" : ""}`}
+                onClick={() => setShowMobilePitchPad((v) => !v)}
+                title="Toggle Note Entry Keyboard"
+              >
+                <Keyboard size={15} />
+                <span>Notes</span>
+              </button>
+            </>
           ) : (
-            <div className="mobile-bpm-chip" title="Tempo BPM">
-              ♩={Math.round(score.tempo * practiceSpeed)}
-            </div>
+            <>
+              <button
+                type="button"
+                className="mobile-dock-btn"
+                onClick={handleRestartPlayback}
+                title="Restart from Bar 1"
+              >
+                <RotateCcw size={17} />
+              </button>
+
+              {!isPlaying && selectedMeasure && (
+                <button
+                  type="button"
+                  className="mobile-dock-btn"
+                  onClick={() => handleTogglePlay(true)}
+                  title="Play from Selected Measure"
+                  aria-label="Play from Selected Measure"
+                >
+                  <SkipForward size={17} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                className={`mobile-dock-btn ${metronomeOn ? "is-active" : ""}`}
+                onClick={() => setMetronomeOn((v) => !v)}
+                title="Metronome"
+              >
+                <Timer size={17} />
+              </button>
+
+              <button
+                type="button"
+                className={`mobile-dock-btn ${loopOn ? "is-active" : ""}`}
+                onClick={() => setLoopOn((v) => !v)}
+                title="Loop"
+              >
+                <Repeat size={17} />
+              </button>
+
+              <button
+                type="button"
+                className={`mobile-dock-btn ${followPlayback ? "is-active" : ""}`}
+                onClick={() => setFollowPlayback((v) => !v)}
+                title="Follow Mode"
+              >
+                <LocateFixed size={17} />
+              </button>
+
+              <div className="mobile-bpm-chip" title="Tempo BPM">
+                ♩={Math.round(score.tempo * practiceSpeed)}
+              </div>
+            </>
           )}
         </nav>
       )}

@@ -438,6 +438,153 @@ function renderTinWhistle(spec: FingeringSpec, uid: string, highlight: boolean) 
 }
 
 /**
+ * Mini 6-string Acoustic Guitar Fretboard in 88x58 viewBox (for Pitch Pad, HUD, Chart & Inspector).
+ * Horizontal neck: strings 1 (high e, top) to 6 (low E, bottom) with glowing fret indicator.
+ */
+function renderGuitarFretboard(
+  spec: FingeringSpec,
+  highlight: boolean
+) {
+  const tab = spec.guitarTab;
+  if (!tab) return null;
+  const strLabels = ["e", "B", "G", "D", "A", "E"];
+  const startFret = tab.fret > 4 ? tab.fret - 1 : 1;
+  const neckX = 18;
+  const neckY = 10;
+  const neckW = 64;
+  const neckH = 38;
+  const fretW = neckW / 4;
+  const strGap = neckH / 5;
+  const activeY = neckY + (tab.string - 1) * strGap;
+  const accent = highlight ? "#0f766e" : "#b45309";
+
+  return (
+    <g>
+      {/* Rosewood fretboard wood */}
+      <rect
+        x={neckX}
+        y={neckY}
+        width={neckW}
+        height={neckH}
+        rx={3}
+        fill={highlight ? "#3b2c22" : "#2f221a"}
+        stroke={highlight ? "#0f766e" : "#5c4534"}
+        strokeWidth={1.2}
+      />
+      {/* Ivory nut (when starting at fret 1) or position marker */}
+      {startFret === 1 ? (
+        <rect x={neckX - 1.5} y={neckY} width={3} height={neckH} rx={0.8} fill="#f7eedc" />
+      ) : (
+        <text
+          x={neckX + fretW * 0.5}
+          y={neckY - 2.5}
+          textAnchor="middle"
+          fontSize={7.5}
+          fontWeight={700}
+          fontFamily="system-ui, sans-serif"
+          fill="#785e46"
+        >
+          {startFret}fr
+        </text>
+      )}
+      {/* Fret wires */}
+      {[1, 2, 3].map((fi) => (
+        <line
+          key={`fw-${fi}`}
+          x1={neckX + fi * fretW}
+          y1={neckY + 0.5}
+          x2={neckX + fi * fretW}
+          y2={neckY + neckH - 0.5}
+          stroke="#d6c5ae"
+          strokeWidth={1.0}
+          opacity={0.75}
+        />
+      ))}
+      {/* 6 horizontal strings (high e top -> low E bottom) */}
+      {[0, 1, 2, 3, 4, 5].map((si) => {
+        const sy = neckY + si * strGap;
+        const isTarget = si + 1 === tab.string;
+        return (
+          <g key={`str-${si}`}>
+            <text
+              x={neckX - 9}
+              y={sy + 2.5}
+              textAnchor="middle"
+              fontSize={7.2}
+              fontWeight={isTarget ? 800 : 600}
+              fontFamily="system-ui, sans-serif"
+              fill={isTarget ? accent : "#78695a"}
+            >
+              {strLabels[si]}
+            </text>
+            <line
+              x1={neckX}
+              y1={sy}
+              x2={neckX + neckW}
+              y2={sy}
+              stroke={isTarget ? "#fde68a" : "#e5d7c3"}
+              strokeWidth={0.75 + si * 0.22}
+              opacity={isTarget ? 1 : 0.72}
+            />
+          </g>
+        );
+      })}
+
+      {/* Open string circle OR fretted finger dot with fret number */}
+      {tab.fret === 0 ? (
+        <g>
+          <circle
+            cx={neckX - 0.5}
+            cy={activeY}
+            r={5.2}
+            fill="#fffdf8"
+            stroke={accent}
+            strokeWidth={1.8}
+          />
+          <text
+            x={neckX - 0.5}
+            y={activeY + 2.6}
+            textAnchor="middle"
+            fontSize={7.5}
+            fontWeight={800}
+            fontFamily="system-ui, sans-serif"
+            fill={accent}
+          >
+            0
+          </text>
+        </g>
+      ) : (() => {
+        const relFret = tab.fret - startFret;
+        const fx = neckX + (relFret + 0.5) * fretW;
+        return (
+          <g>
+            <circle
+              cx={fx}
+              cy={activeY}
+              r={6.2}
+              fill={accent}
+              stroke="#fffdf8"
+              strokeWidth={1.2}
+            />
+            <text
+              x={fx}
+              y={activeY + 2.6}
+              textAnchor="middle"
+              fontSize={tab.fret >= 10 ? 7.0 : 8.0}
+              fontWeight={800}
+              fontFamily="system-ui, sans-serif"
+              fill="#ffffff"
+            >
+              {tab.fret}
+            </text>
+          </g>
+        );
+      })()}
+    </g>
+  );
+}
+
+/**
  * Horizontal Vietnamese Bamboo Flute (Sáo Trúc 6-hole & 10-hole) in 88x58 viewBox.
  * Shows bamboo culm tube with natural bamboo nodes (đốt trúc), oval embouchure hole (lỗ thổi),
  * 6 main finger holes (plus 4 chromatic auxiliary holes for 10-hole), and + / ++ octave marks.
@@ -555,32 +702,35 @@ function renderSaoTrucAngled(
 
   return (
     <g>
-      {/* Upright octave register badge (+ / ++) tucked cleanly above the 45° flute */}
-      {spec.octaveMark && spec.octaveMark > 0 && (
-        <g transform="translate(52, 1)">
-          <rect
-            x={0}
-            y={0}
-            width={18}
-            height={12}
-            rx={6}
-            fill={spec.octaveMark === 2 ? "#fef3c7" : "#ccfbf1"}
-            stroke={spec.octaveMark === 2 ? "#b45309" : "#0f766e"}
-            strokeWidth={0.95}
-          />
-          <text
-            x={9}
-            y={9.2}
-            textAnchor="middle"
-            fontSize={9.2}
-            fontWeight={800}
-            fontFamily="system-ui, sans-serif"
-            fill={spec.octaveMark === 2 ? "#92400e" : "#115e59"}
-          >
-            {spec.octaveMark === 2 ? "++" : "+"}
-          </text>
-        </g>
-      )}
+      {/* Upright octave register badge (+ / ++) tucked tight beside this flute's own embouchure so adjacent notes never overlap it */}
+      {spec.octaveMark && spec.octaveMark > 0 && (() => {
+        const badgeW = spec.octaveMark === 2 ? 16 : 12;
+        return (
+          <g transform="translate(34, 0)">
+            <rect
+              x={0}
+              y={0}
+              width={badgeW}
+              height={10.5}
+              rx={5.25}
+              fill={spec.octaveMark === 2 ? "#fef3c7" : "#ccfbf1"}
+              stroke={spec.octaveMark === 2 ? "#b45309" : "#0f766e"}
+              strokeWidth={0.95}
+            />
+            <text
+              x={badgeW / 2}
+              y={8.1}
+              textAnchor="middle"
+              fontSize={8.5}
+              fontWeight={800}
+              fontFamily="system-ui, sans-serif"
+              fill={spec.octaveMark === 2 ? "#92400e" : "#115e59"}
+            >
+              {spec.octaveMark === 2 ? "++" : "+"}
+            </text>
+          </g>
+        );
+      })()}
 
       {/* Bold bamboo flute body rotated 45° */}
       <g transform="rotate(45 44 29)">
@@ -704,6 +854,8 @@ export const FingeringDiagram: React.FC<FingeringDiagramProps> = ({
       orientation === "angled"
         ? renderSaoTrucAngled(spec, uid, highlight, true)
         : renderSaoTruc(spec, uid, highlight, true);
+  } else if (instrument === "guitar") {
+    inner = renderGuitarFretboard(spec, highlight);
   } else {
     inner = renderTinWhistle(spec, uid, highlight);
   }

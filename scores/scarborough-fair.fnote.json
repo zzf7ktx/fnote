@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "id": "scarborough-fair-12ac",
+  "title": "Scarborough Fair",
+  "subtitle": "Traditional English Folk Ballad · 12-Hole Alto C Ocarina",
+  "composer": "Traditional",
+  "arranger": "FNote Studio",
+  "instrument": "ocarina-12",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 108,
+  "timeSignature": {
+    "beats": 3,
+    "beatValue": 4
+  },
+  "keyFifths": 1,
+  "measures": [
+    {
+      "id": "sf-m1",
+      "sectionLabel": "Verse",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n1", "midi": 76, "isRest": false, "duration": "half", "lyric": "Are" },
+        { "id": "sf-n2", "midi": 76, "isRest": false, "duration": "quarter", "lyric": "you" }
+      ]
+    },
+    {
+      "id": "sf-m2",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n3", "midi": 83, "isRest": false, "duration": "quarter", "lyric": "go-" },
+        { "id": "sf-n4", "midi": 83, "isRest": false, "duration": "eighth", "tied": true, "lyric": "-ing" },
+        { "id": "sf-n5", "midi": 83, "isRest": false, "duration": "eighth" },
+        { "id": "sf-n6", "midi": 83, "isRest": false, "duration": "quarter", "lyric": "to" }
+      ]
+    },
+    {
+      "id": "sf-m3",
+      "chord": "D",
+      "notes": [
+        { "id": "sf-n7", "midi": 78, "isRest": false, "duration": "quarter", "lyric": "Scar-" },
+        { "id": "sf-n8", "midi": 79, "isRest": false, "duration": "quarter", "lyric": "bo-" },
+        { "id": "sf-n9", "midi": 78, "isRest": false, "duration": "quarter", "lyric": "rough" }
+      ]
+    },
+    {
+      "id": "sf-m4",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n10", "midi": 76, "isRest": false, "duration": "half", "dotted": true, "tied": true, "lyric": "fair?" }
+      ]
+    },
+    {
+      "id": "sf-m5",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n11", "midi": 76, "isRest": false, "duration": "half", "dotted": true }
+      ]
+    },
+    {
+      "id": "sf-m6",
+      "chord": "G",
+      "notes": [
+        { "id": "sf-r1", "midi": null, "isRest": true, "duration": "quarter" },
+        { "id": "sf-n12", "midi": 83, "isRest": false, "duration": "quarter", "lyric": "Par-" },
+        { "id": "sf-n13", "midi": 86, "isRest": false, "duration": "quarter", "lyric": "sley," }
+      ]
+    },
+    {
+      "id": "sf-m7",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n14", "midi": 88, "isRest": false, "duration": "half", "lyric": "sage," },
+        { "id": "sf-n15", "midi": 86, "isRest": false, "duration": "quarter", "lyric": "rose-" }
+      ]
+    },
+    {
+      "id": "sf-m8",
+      "chord": "Am",
+      "notes": [
+        { "id": "sf-n16", "midi": 83, "isRest": false, "duration": "quarter", "lyric": "ma-" },
+        { "id": "sf-n17", "midi": 84, "isRest": false, "duration": "quarter", "lyric": "ry" },
+        { "id": "sf-n18", "midi": 81, "isRest": false, "duration": "quarter", "lyric": "and" }
+      ]
+    },
+    {
+      "id": "sf-m9",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n19", "midi": 83, "isRest": false, "duration": "half", "dotted": true, "tied": true, "lyric": "thyme." }
+      ]
+    },
+    {
+      "id": "sf-m10",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n20", "midi": 83, "isRest": false, "duration": "half", "dotted": true }
+      ]
+    },
+    {
+      "id": "sf-m11",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-r2", "midi": null, "isRest": true, "duration": "quarter" },
+        { "id": "sf-r3", "midi": null, "isRest": true, "duration": "quarter" },
+        { "id": "sf-n21", "midi": 88, "isRest": false, "duration": "quarter", "lyric": "Re-" }
+      ]
+    },
+    {
+      "id": "sf-m12",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n22", "midi": 88, "isRest": false, "duration": "half", "lyric": "mem-" },
+        { "id": "sf-n23", "midi": 88, "isRest": false, "duration": "quarter", "lyric": "ber" }
+      ]
+    },
+    {
+      "id": "sf-m13",
+      "chord": "G",
+      "notes": [
+        { "id": "sf-n24", "midi": 86, "isRest": false, "duration": "half", "lyric": "me" },
+        { "id": "sf-n25", "midi": 83, "isRest": false, "duration": "quarter", "lyric": "to" }
+      ]
+    },
+    {
+      "id": "sf-m14",
+      "chord": "G",
+      "notes": [
+        { "id": "sf-n26", "midi": 83, "isRest": false, "duration": "quarter", "lyric": "one" },
+        { "id": "sf-n27", "midi": 81, "isRest": false, "duration": "quarter", "lyric": "who" },
+        { "id": "sf-n28", "midi": 79, "isRest": false, "duration": "quarter", "lyric": "lives" }
+      ]
+    },
+    {
+      "id": "sf-m15",
+      "chord": "D",
+      "notes": [
+        { "id": "sf-n29", "midi": 78, "isRest": false, "duration": "eighth", "lyric": "there." },
+        { "id": "sf-n30", "midi": 74, "isRest": false, "duration": "eighth", "tied": true },
+        { "id": "sf-n31", "midi": 74, "isRest": false, "duration": "half" }
+      ]
+    },
+    {
+      "id": "sf-m16",
+      "chord": "D",
+      "notes": [
+        { "id": "sf-r4", "midi": null, "isRest": true, "duration": "half", "dotted": true }
+      ]
+    },
+    {
+      "id": "sf-m17",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n32", "midi": 76, "isRest": false, "duration": "half", "lyric": "She" },
+        { "id": "sf-n33", "midi": 83, "isRest": false, "duration": "quarter", "lyric": "once" }
+      ]
+    },
+    {
+      "id": "sf-m18",
+      "chord": "Am",
+      "notes": [
+        { "id": "sf-n34", "midi": 81, "isRest": false, "duration": "half", "lyric": "was" },
+        { "id": "sf-n35", "midi": 79, "isRest": false, "duration": "quarter", "lyric": "a" }
+      ]
+    },
+    {
+      "id": "sf-m19",
+      "chord": "D",
+      "notes": [
+        { "id": "sf-n36", "midi": 78, "isRest": false, "duration": "quarter", "lyric": "true" },
+        { "id": "sf-n37", "midi": 76, "isRest": false, "duration": "quarter", "lyric": "love" },
+        { "id": "sf-n38", "midi": 74, "isRest": false, "duration": "quarter", "lyric": "of" }
+      ]
+    },
+    {
+      "id": "sf-m20",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n39", "midi": 76, "isRest": false, "duration": "half", "dotted": true, "tied": true, "lyric": "mine." }
+      ]
+    },
+    {
+      "id": "sf-m21",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-n40", "midi": 76, "isRest": false, "duration": "half", "dotted": true }
+      ]
+    },
+    {
+      "id": "sf-m22",
+      "chord": "Em",
+      "notes": [
+        { "id": "sf-r5", "midi": null, "isRest": true, "duration": "half", "dotted": true }
+      ]
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": true,
+  "showStaff": true,
+  "showChords": true,
+  "showGuitarChords": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "guitar",
+    "style": "arpeggio",
+    "volume": 0.65,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

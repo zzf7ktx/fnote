@@ -1,0 +1,2022 @@
+{
+  "version": 1,
+  "id": "than-thoai-sao-truc-c5",
+  "title": "Thần Thoại (Endless Love / 美丽的神话)",
+  "subtitle": "Sáo Trúc C5 (Đô) · Full Piano Score in D Minor (♩=62) + Guzheng Backing",
+  "composer": "Choi Joon-young (최준영)",
+  "arranger": "Ann Coong / FNote Studio",
+  "instrument": "sao-truc-6",
+  "instrumentKey": "SaoC",
+  "notationMode": "transposing",
+  "tempo": 62,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": -1,
+  "measures": [
+    {
+      "id": "tt-m1",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n1",
+          "midi": 93,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "tt-n2",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n3",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n4",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n5",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "Intro",
+      "isBackingOnly": true
+    },
+    {
+      "id": "tt-m2",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "tt-n6",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "tt-n7",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n8",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n9",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "tt-m3",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "tt-n10",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n11",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n12",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n13",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n14",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "tt-n15",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "tt-m4",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "tt-n16",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "tt-r17",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "tt-m5",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n18",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n19",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            79
+          ]
+        },
+        {
+          "id": "tt-n20",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "graceNotes": [
+            74
+          ]
+        }
+      ],
+      "sectionLabel": "Verse 1"
+    },
+    {
+      "id": "tt-m6",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n21",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n22",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n23",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "graceNotes": [
+            77
+          ]
+        },
+        {
+          "id": "tt-n24",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n25",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "tt-m7",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n26",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n27",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n28",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n29",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n30",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n31",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m8",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n32",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n33",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ]
+    },
+    {
+      "id": "tt-m9",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n34",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n35",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n36",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n37",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n38",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n39",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m10",
+      "chord": "F Dm",
+      "notes": [
+        {
+          "id": "tt-n40",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "graceNotes": [
+            79
+          ]
+        },
+        {
+          "id": "tt-n41",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n42",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "tt-m11",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n43",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n44",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n45",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "tt-n46",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            77
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tt-m12",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n47",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "tt-r48",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m13",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n49",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n50",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            79
+          ]
+        },
+        {
+          "id": "tt-n51",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "graceNotes": [
+            74
+          ]
+        }
+      ],
+      "sectionLabel": "Verse 2"
+    },
+    {
+      "id": "tt-m14",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n52",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n53",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n54",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "graceNotes": [
+            77
+          ]
+        },
+        {
+          "id": "tt-n55",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n56",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "tt-m15",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n57",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n58",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n59",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n60",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n61",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n62",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m16",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n63",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n64",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ]
+    },
+    {
+      "id": "tt-m17",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n65",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n66",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n67",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n68",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n69",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n70",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m18",
+      "chord": "F Dm",
+      "notes": [
+        {
+          "id": "tt-n71",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "graceNotes": [
+            79
+          ]
+        },
+        {
+          "id": "tt-n72",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n73",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "tt-m19",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n74",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n75",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n76",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "tt-n77",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            77
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tt-m20",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n78",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "tt-n79",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n80",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m21",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n81",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n82",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n83",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n84",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n85",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n86",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "Chorus 1"
+    },
+    {
+      "id": "tt-m22",
+      "chord": "Bb C F F",
+      "notes": [
+        {
+          "id": "tt-n87",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n88",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n89",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n90",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n91",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "tt-n92",
+          "midi": 93,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n93",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n94",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m23",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n95",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n96",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n97",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n98",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n99",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n100",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m24",
+      "chord": "Bb C F F",
+      "notes": [
+        {
+          "id": "tt-n101",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n102",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n103",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n104",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n105",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "tt-n106",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n107",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n108",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m25",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n109",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n110",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n111",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n112",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n113",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n114",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m26",
+      "chord": "Bb C F F",
+      "notes": [
+        {
+          "id": "tt-n115",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n116",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n117",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n118",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n119",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "tt-n120",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n121",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n122",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m27",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n123",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n124",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n125",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n126",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n127",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n128",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m28",
+      "chord": "Bb C F F",
+      "notes": [
+        {
+          "id": "tt-n129",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n130",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n131",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n132",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n133",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "tt-n134",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-r135",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m29",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n136",
+          "midi": 93,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "tt-n137",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n138",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n139",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n140",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "Interlude",
+      "isBackingOnly": true
+    },
+    {
+      "id": "tt-m30",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "tt-n141",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "tt-n142",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n143",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n144",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "tt-m31",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "tt-n145",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n146",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n147",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n148",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n149",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "tt-n150",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "tt-m32",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "tt-n151",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "tt-r152",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "tt-m33",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n153",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n154",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            79
+          ]
+        },
+        {
+          "id": "tt-n155",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "graceNotes": [
+            74
+          ]
+        }
+      ],
+      "sectionLabel": "Verse 3"
+    },
+    {
+      "id": "tt-m34",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n156",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n157",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n158",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "graceNotes": [
+            77
+          ]
+        },
+        {
+          "id": "tt-n159",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n160",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "tt-m35",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n161",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n162",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n163",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n164",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n165",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n166",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m36",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n167",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n168",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ]
+    },
+    {
+      "id": "tt-m37",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n169",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n170",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n171",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "tt-n172",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n173",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n174",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m38",
+      "chord": "F Dm",
+      "notes": [
+        {
+          "id": "tt-n175",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "graceNotes": [
+            79
+          ]
+        },
+        {
+          "id": "tt-n176",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n177",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "tt-m39",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "tt-n178",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n179",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n180",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "tt-n181",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            77
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tt-m40",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n182",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "tt-n183",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n184",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m41",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n185",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n186",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n187",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n188",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n189",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n190",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "Chorus 2"
+    },
+    {
+      "id": "tt-m42",
+      "chord": "Bb C F F",
+      "notes": [
+        {
+          "id": "tt-n191",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n192",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n193",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n194",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n195",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "tt-n196",
+          "midi": 93,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n197",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n198",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m43",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n199",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n200",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n201",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n202",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n203",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n204",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m44",
+      "chord": "Bb C F F",
+      "notes": [
+        {
+          "id": "tt-n205",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n206",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n207",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n208",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n209",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "tt-n210",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n211",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n212",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m45",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n213",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n214",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n215",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n216",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n217",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n218",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m46",
+      "chord": "Bb C F F",
+      "notes": [
+        {
+          "id": "tt-n219",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n220",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n221",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n222",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n223",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "tt-n224",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n225",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n226",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "tt-m47",
+      "chord": "Dm C",
+      "notes": [
+        {
+          "id": "tt-n227",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n228",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n229",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n230",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n231",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n232",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m48",
+      "chord": "Bb C F F",
+      "notes": [
+        {
+          "id": "tt-n233",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n234",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n235",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n236",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n237",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "tt-n238",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-r239",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m49",
+      "chord": "Bb Am",
+      "notes": [
+        {
+          "id": "tt-n240",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n241",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n242",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n243",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n244",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "tt-n245",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "tt-n246",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "Outro"
+    },
+    {
+      "id": "tt-m50",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "tt-n247",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "tt-n248",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n249",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "tt-n250",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "tt-m51",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n251",
+          "midi": 74,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ]
+    },
+    {
+      "id": "tt-m52",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "tt-n252",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n253",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n254",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n255",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "tt-n256",
+          "midi": 93,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "isBackingOnly": true
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showChords": true,
+  "showGuitarChords": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "guzheng",
+    "style": "arpeggio",
+    "volume": 0.72,
+    "leadVolume": 0.92,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

@@ -63,7 +63,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
   onSaveCurrentToLibrary,
 }) => {
   const [query, setQuery] = useState("");
-  const [filterCat, setFilterCat] = useState<"all" | "ocarina" | "flute" | "whistle">("all");
+  const [filterCat, setFilterCat] = useState<"all" | "ocarina" | "flute" | "whistle" | "guitar">("all");
   const [editingPath, setEditingPath] = useState(false);
   const [pathDraft, setPathDraft] = useState(folderLabel);
   const [editingServer, setEditingServer] = useState(false);
@@ -77,9 +77,11 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
     return items.filter((item) => {
       const isFlute = item.instrument === "sao-truc-6" || item.instrument === "sao-truc-10";
       const isWhistle = item.instrument === "tin-whistle";
-      if (filterCat === "ocarina" && (isFlute || isWhistle)) return false;
+      const isGuitar = item.instrument === "guitar";
+      if (filterCat === "ocarina" && (isFlute || isWhistle || isGuitar)) return false;
       if (filterCat === "flute" && !isFlute) return false;
       if (filterCat === "whistle" && !isWhistle) return false;
+      if (filterCat === "guitar" && !isGuitar) return false;
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -285,7 +287,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <div className="btn-grid-4" style={{ marginTop: 6 }}>
+        <div className="btn-grid-5" style={{ marginTop: 6 }}>
           <button
             type="button"
             className={`btn-chip ${filterCat === "all" ? "is-active" : ""}`}
@@ -305,7 +307,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
             className={`btn-chip ${filterCat === "flute" ? "is-active" : ""}`}
             onClick={() => setFilterCat("flute")}
           >
-            Sáo Trúc
+            Sáo
           </button>
           <button
             type="button"
@@ -313,6 +315,13 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
             onClick={() => setFilterCat("whistle")}
           >
             Whistle
+          </button>
+          <button
+            type="button"
+            className={`btn-chip ${filterCat === "guitar" ? "is-active" : ""}`}
+            onClick={() => setFilterCat("guitar")}
+          >
+            Guitar
           </button>
         </div>
       </div>

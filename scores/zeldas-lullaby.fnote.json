@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "id": "zeldas-lullaby-12ac",
+  "title": "Zelda's Lullaby",
+  "subtitle": "The Legend of Zelda: Ocarina of Time · 12-Hole Alto C Ocarina",
+  "composer": "Koji Kondo (Nintendo)",
+  "arranger": "FNote Studio",
+  "instrument": "ocarina-12",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 102,
+  "timeSignature": {
+    "beats": 3,
+    "beatValue": 4
+  },
+  "keyFifths": 0,
+  "measures": [
+    {
+      "id": "zl-m1",
+      "sectionLabel": "Theme",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n1", "midi": 76, "isRest": false, "duration": "half" },
+        { "id": "zl-n2", "midi": 79, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m2",
+      "chord": "G",
+      "notes": [
+        { "id": "zl-n3", "midi": 74, "isRest": false, "duration": "half" },
+        { "id": "zl-n4", "midi": 72, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n5", "midi": 74, "isRest": false, "duration": "eighth" }
+      ]
+    },
+    {
+      "id": "zl-m3",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n6", "midi": 76, "isRest": false, "duration": "half" },
+        { "id": "zl-n7", "midi": 79, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m4",
+      "chord": "G",
+      "notes": [
+        { "id": "zl-n8", "midi": 74, "isRest": false, "duration": "half", "dotted": true }
+      ]
+    },
+    {
+      "id": "zl-m5",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n9", "midi": 76, "isRest": false, "duration": "half" },
+        { "id": "zl-n10", "midi": 79, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m6",
+      "chord": "Dm",
+      "notes": [
+        { "id": "zl-n11", "midi": 86, "isRest": false, "duration": "half" },
+        { "id": "zl-n12", "midi": 84, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m7",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n13", "midi": 79, "isRest": false, "duration": "half" },
+        { "id": "zl-n14", "midi": 77, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n15", "midi": 76, "isRest": false, "duration": "eighth" }
+      ]
+    },
+    {
+      "id": "zl-m8",
+      "chord": "G",
+      "notes": [
+        { "id": "zl-n16", "midi": 74, "isRest": false, "duration": "half", "dotted": true }
+      ]
+    },
+    {
+      "id": "zl-m9",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n17", "midi": 76, "isRest": false, "duration": "half" },
+        { "id": "zl-n18", "midi": 79, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m10",
+      "chord": "G",
+      "notes": [
+        { "id": "zl-n19", "midi": 74, "isRest": false, "duration": "half" },
+        { "id": "zl-n20", "midi": 72, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n21", "midi": 74, "isRest": false, "duration": "eighth" }
+      ]
+    },
+    {
+      "id": "zl-m11",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n22", "midi": 76, "isRest": false, "duration": "half" },
+        { "id": "zl-n23", "midi": 79, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m12",
+      "chord": "G",
+      "notes": [
+        { "id": "zl-n24", "midi": 74, "isRest": false, "duration": "half", "dotted": true }
+      ]
+    },
+    {
+      "id": "zl-m13",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n25", "midi": 76, "isRest": false, "duration": "half" },
+        { "id": "zl-n26", "midi": 79, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m14",
+      "chord": "Dm",
+      "notes": [
+        { "id": "zl-n27", "midi": 86, "isRest": false, "duration": "half" },
+        { "id": "zl-n28", "midi": 84, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m15",
+      "chord": "G",
+      "notes": [
+        { "id": "zl-n29", "midi": 79, "isRest": false, "duration": "half", "dotted": true, "tied": true }
+      ]
+    },
+    {
+      "id": "zl-m16",
+      "chord": "G",
+      "notes": [
+        { "id": "zl-n30", "midi": 79, "isRest": false, "duration": "half", "dotted": true }
+      ]
+    },
+    {
+      "id": "zl-m17",
+      "sectionLabel": "Bridge",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n31", "midi": 79, "isRest": false, "duration": "half" },
+        { "id": "zl-n32", "midi": 77, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n33", "midi": 76, "isRest": false, "duration": "eighth" }
+      ]
+    },
+    {
+      "id": "zl-m18",
+      "chord": "F",
+      "notes": [
+        { "id": "zl-n34", "midi": 77, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n35", "midi": 76, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n36", "midi": 72, "isRest": false, "duration": "half" }
+      ]
+    },
+    {
+      "id": "zl-m19",
+      "chord": "Dm",
+      "notes": [
+        { "id": "zl-n37", "midi": 77, "isRest": false, "duration": "half" },
+        { "id": "zl-n38", "midi": 76, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n39", "midi": 74, "isRest": false, "duration": "eighth" }
+      ]
+    },
+    {
+      "id": "zl-m20",
+      "chord": "Am",
+      "notes": [
+        { "id": "zl-n40", "midi": 76, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n41", "midi": 74, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n42", "midi": 69, "isRest": false, "duration": "half" }
+      ]
+    },
+    {
+      "id": "zl-m21",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n43", "midi": 79, "isRest": false, "duration": "half" },
+        { "id": "zl-n44", "midi": 77, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n45", "midi": 76, "isRest": false, "duration": "eighth" }
+      ]
+    },
+    {
+      "id": "zl-m22",
+      "chord": "F",
+      "notes": [
+        { "id": "zl-n46", "midi": 77, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n47", "midi": 76, "isRest": false, "duration": "eighth" },
+        { "id": "zl-n48", "midi": 72, "isRest": false, "duration": "quarter" },
+        { "id": "zl-n49", "midi": 77, "isRest": false, "duration": "quarter" }
+      ]
+    },
+    {
+      "id": "zl-m23",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n50", "midi": 84, "isRest": false, "duration": "half", "dotted": true, "tied": true }
+      ]
+    },
+    {
+      "id": "zl-m24",
+      "chord": "C",
+      "notes": [
+        { "id": "zl-n51", "midi": 84, "isRest": false, "duration": "half", "dotted": true }
+      ]
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showChords": true,
+  "showGuitarChords": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "piano",
+    "style": "arpeggio",
+    "volume": 0.65,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

@@ -1322,7 +1322,130 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.pitch-palette-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.insert-mode-toggle {
+  display: inline-flex;
+  background: rgba(92, 74, 54, 0.08);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 1px;
+}
+
+.insert-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.insert-mode-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.pitch-action-btn {
+  border: 1px solid var(--border-strong);
+  background: #fffdf8;
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pitch-action-btn.danger {
+  color: #b91c1c;
+  border-color: rgba(185, 28, 28, 0.35);
+}
+
+.pitch-palette.is-compact {
+  padding: 5px 8px 6px;
+}
+
+.pitch-palette.is-compact .pitch-palette-header {
+  margin-bottom: 4px;
+}
+
+.pitch-palette.is-compact .pitch-pad-btn {
+  min-width: 48px;
+  padding: 3px 4px;
+}
+
+.pitch-palette.is-compact .pitch-pad-label {
+  font-size: 10px;
+}
+
+/* Mobile Contextual Selected-Note Quick Bar */
+.mobile-note-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 8px;
+  background: #efe6d6;
+  border-top: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.mnt-btn {
+  height: 30px;
+  min-width: 30px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: #fffdf8;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mnt-btn.wide {
+  font-size: 11px;
+  padding: 0 8px;
+}
+
+.mnt-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.mnt-btn.danger {
+  color: #b91c1c;
+  border-color: rgba(185, 28, 28, 0.35);
+  font-size: 11px;
+}
+
+.mnt-pill {
+  flex: 1;
+  min-width: 54px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  background: rgba(180, 83, 9, 0.1);
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .pitch-palette-title {
@@ -4211,6 +4334,49 @@ body,
 
   .sheet-stage {
     padding: 10px 6px 24px;
+  }
+
+  /* Bottom-sheet Compose Inspector on phones so sheet stays visible above */
+  .inspector-drawer-wrap.is-mobile-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 64dvh;
+    border-radius: 16px 16px 0 0;
+    overflow: hidden;
+    box-shadow: 0 -12px 36px rgba(18, 12, 8, 0.35);
+    padding-top: 0;
+  }
+
+  .inspector-drawer-wrap.is-mobile-drawer .mobile-drawer-bar {
+    position: relative;
+    padding: 12px 14px 8px;
+    font-size: 16px;
+  }
+
+  .inspector-drawer-wrap.is-mobile-drawer .mobile-drawer-bar::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(74, 63, 53, 0.25);
+  }
+
+  .entry-ribbon .ribbon-label {
+    display: none;
+  }
+
+  .entry-ribbon .ribbon-btn,
+  .entry-ribbon .ribbon-select {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11.5px;
   }
 
   .toast-banner {

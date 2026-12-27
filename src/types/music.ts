@@ -6,7 +6,8 @@ export type InstrumentType =
   | "ocarina-triple"
   | "tin-whistle"
   | "sao-truc-6"
-  | "sao-truc-10";
+  | "sao-truc-10"
+  | "guitar";
 
 export type InstrumentKey =
   | "AC" // Alto C (standard)
@@ -24,7 +25,13 @@ export type InstrumentKey =
   | "SaoA" // Sáo Trúc A4 (La trầm)
   | "SaoG" // Sáo Trúc G4 (Sol trầm)
   | "SaoF" // Sáo Trúc F4 (Fa trầm)
-  | "SaoD"; // Sáo Trúc D5 (Rê cao)
+  | "SaoD" // Sáo Trúc D5 (Rê cao)
+  | "Standard" // Guitar Standard Tuning (E A D G B e)
+  | "DropD"    // Guitar Drop D Tuning (D A D G B e)
+  | "HalfDown" // Guitar Eb Standard (-1 semitone)
+  | "Capo2"    // Guitar Capo 2 (+2 semitones)
+  | "Capo3"    // Guitar Capo 3 (+3 semitones)
+  | "Capo5";   // Guitar Capo 5 (+5 semitones)
 
 export type BackingInstrument = "piano" | "guitar" | "guzheng";
 
@@ -38,9 +45,31 @@ export type BackingStyle = "arpeggio" | "strum" | "block" | "off";
 
 export type NotationMode = "transposing" | "concert";
 
-export type NoteDuration = "whole" | "half" | "quarter" | "eighth" | "sixteenth";
+export type NoteDuration =
+  | "whole"
+  | "half"
+  | "quarter"
+  | "eighth"
+  | "sixteenth"
+  | "thirty-second";
 
 export type Accidental = "natural" | "sharp" | "flat";
+
+export type ClefType = "treble" | "bass" | "alto" | "tenor";
+
+export type ArticulationType = "staccato" | "accent" | "tenuto" | "marcato";
+
+export type OrnamentType = "trill" | "mordent" | "turn" | "vibrato" | "tongue" | "slide";
+
+export type DynamicMarking = "pp" | "p" | "mp" | "mf" | "f" | "ff";
+
+export type HairpinMark = "cresc-start" | "cresc-end" | "dim-start" | "dim-end";
+
+export type BarlineType = "normal" | "double" | "final";
+
+export type JumpType = "dc" | "dc-fine" | "ds" | "ds-coda" | "fine" | "to-coda";
+
+export type MarkerType = "segno" | "coda";
 
 export type HoleState = 0 | 1 | 2; // 0 = open, 1 = closed, 2 = half-covered
 
@@ -51,14 +80,41 @@ export interface NoteEvent {
   isRest: boolean;
   duration: NoteDuration;
   dotted?: boolean;
-  /** Optional tie to the next note of same pitch */
+  /** Double-dotted duration (1.75x base beats) */
+  doubleDotted?: boolean;
+  /** Triplet subdivision (2/3 of written duration, rendered with a "3" bracket) */
+  tuplet?: 3;
+  /** Optional tie to the next note of same pitch (supports cross-barline ties) */
   tied?: boolean;
+  /** Fermata hold (𝄐) extending the note expressively */
+  fermata?: boolean;
+  /** Start/end of a legato phrasing slur arc across different pitches */
+  slurStart?: boolean;
+  slurEnd?: boolean;
+  /** Articulation mark: staccato (.), accent (>), tenuto (—), marcato (^) */
+  articulation?: ArticulationType;
+  /** Wind & classical ornament: trill, mordent, turn, vibrato (R), tongue (X), slide */
+  ornament?: OrnamentType;
+  /** Dynamic marking starting at this note (pp..ff) */
+  dynamic?: DynamicMarking;
+  /** Crescendo / decrescendo hairpin boundary */
+  hairpin?: HairpinMark;
+  /** Optional expression or tempo modifier text (e.g. "rit.", "accel.", "a tempo", "dolce") */
+  expression?: string;
+  /** Optional octave display shift (8 = 8va, -8 = 8vb) */
+  octaveShift?: 8 | -8;
+  /** Optional additional vertical chord pitches stacked on the same stem */
+  harmonyMidis?: number[];
+  /** Optional arpeggio roll (𝆃) for vertical chords */
+  arpeggio?: boolean;
   /** Optional lyric syllable aligned beneath this note */
   lyric?: string;
   /** Optional breath mark (comma) after note */
   breathMark?: boolean;
   /** Optional accidental override for display spelling */
   accidentalPref?: "sharp" | "flat";
+  /** Optional decorative grace notes (MIDI pitches) played crisply before this note */
+  graceNotes?: number[];
   /** If true, this note is a backing-track cue (no fingering tab, played by backing instrument) */
   isCue?: boolean;
 }
@@ -73,6 +129,31 @@ export interface Measure {
   chord?: string;
   /** If true, the entire measure is a backing-track cue (Intro/Interlude) */
   isBackingOnly?: boolean;
+  /** Repeat barlines */
+  repeatStart?: boolean;
+  repeatEnd?: boolean;
+  /** Number of times to play repeated section (default 2) */
+  repeatCount?: number;
+  /** Volta bracket (1st or 2nd ending) */
+  ending?: 1 | 2;
+  /** Right barline style */
+  barline?: BarlineType;
+  /** Navigation jump / stop */
+  jump?: JumpType;
+  /** Navigation anchor marker (Segno / Coda) */
+  marker?: MarkerType;
+  /** Optional mid-score time signature change */
+  timeSignature?: TimeSignature;
+  /** Optional mid-score key signature modulation */
+  keyFifths?: number;
+  /** Optional mid-score tempo change (BPM) */
+  tempo?: number;
+  /** Pickup / anacrusis bar (incomplete bar without padding) */
+  isPickup?: boolean;
+  /** Multi-measure rest count (e.g. 4 = 4-bar rest block) */
+  multiRest?: number;
+  /** Optional clef override for this measure */
+  clef?: ClefType;
 }
 
 export interface TimeSignature {
@@ -125,6 +206,12 @@ export interface ScoreDocument {
   showBackingTrack?: boolean;
   /** Instrument voice for Track 2 custom notes (defaults to backing.instrument) */
   backingTrackVoice?: BackingTrackVoice;
+  /** Show bar numbers at the start of each system row (default true) */
+  showMeasureNumbers?: boolean;
+  /** Default clef for Track 1 (treble or bass) */
+  clef?: ClefType;
+  /** Default clef for Track 2 (treble or bass) */
+  track2Clef?: ClefType;
   measuresPerRow: number;
   backing?: BackingConfig;
 }
@@ -137,6 +224,8 @@ export interface FingeringSpec {
   chamber?: 1 | 2 | 3;
   /** Overblow / octave indicator for tin whistle (0 = low, 1 = +, 2 = ++) */
   octaveMark?: 0 | 1 | 2;
+  /** Guitar string (1=high e .. 6=low E) and fret number (0=open) */
+  guitarTab?: { string: 1 | 2 | 3 | 4 | 5 | 6; fret: number };
   /** Optional short playing hint */
   hint?: string;
 }
@@ -145,7 +234,7 @@ export interface InstrumentDefinition {
   id: InstrumentType;
   name: string;
   shortName: string;
-  category: "ocarina" | "whistle" | "flute";
+  category: "ocarina" | "whistle" | "flute" | "guitar";
   description: string;
   availableKeys: InstrumentKey[];
   defaultKey: InstrumentKey;

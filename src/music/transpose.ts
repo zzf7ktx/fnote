@@ -39,16 +39,53 @@ export function transposeScore(
     keyFifths: nextFifths,
     measures: score.measures.map((m) => ({
       ...m,
+      ...(m.keyFifths !== undefined && updateKeySignature
+        ? { keyFifths: shiftKeyFifths(m.keyFifths, semitones) }
+        : {}),
       chord: transposeChordString(m.chord, semitones, preferFlats),
       notes: m.notes.map((n) =>
         n.isRest || n.midi === null
           ? n
-          : { ...n, midi: Math.max(36, Math.min(108, n.midi + semitones)) }
+          : {
+              ...n,
+              midi: Math.max(36, Math.min(108, n.midi + semitones)),
+              ...(n.graceNotes?.length
+                ? {
+                    graceNotes: n.graceNotes.map((g) =>
+                      Math.max(36, Math.min(108, g + semitones))
+                    ),
+                  }
+                : {}),
+              ...(n.harmonyMidis?.length
+                ? {
+                    harmonyMidis: n.harmonyMidis.map((h) =>
+                      Math.max(36, Math.min(108, h + semitones))
+                    ),
+                  }
+                : {}),
+            }
       ),
       backingNotes: m.backingNotes?.map((n) =>
         n.isRest || n.midi === null
           ? n
-          : { ...n, midi: Math.max(36, Math.min(108, n.midi + semitones)) }
+          : {
+              ...n,
+              midi: Math.max(36, Math.min(108, n.midi + semitones)),
+              ...(n.graceNotes?.length
+                ? {
+                    graceNotes: n.graceNotes.map((g) =>
+                      Math.max(36, Math.min(108, g + semitones))
+                    ),
+                  }
+                : {}),
+              ...(n.harmonyMidis?.length
+                ? {
+                    harmonyMidis: n.harmonyMidis.map((h) =>
+                      Math.max(36, Math.min(108, h + semitones))
+                    ),
+                  }
+                : {}),
+            }
       ),
     })),
   };

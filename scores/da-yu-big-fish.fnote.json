@@ -1,0 +1,3008 @@
+{
+  "version": 1,
+  "id": "da-yu-big-fish-12ac",
+  "title": "大鱼 Da Yu (Big Fish)",
+  "subtitle": "Big Fish & Begonia OST · Full Piano Score in D Minor (12-Hole AC)",
+  "composer": "Qian Lei (钱雷)",
+  "arranger": "Eontai / FNote Studio",
+  "instrument": "ocarina-12",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 72,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": -1,
+  "measures": [
+    {
+      "id": "dy-m1",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n1",
+          "midi": 81,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "sectionLabel": "Piano Intro",
+      "isBackingOnly": true
+    },
+    {
+      "id": "dy-m2",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n2",
+          "midi": 79,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "dy-m3",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n3",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n4",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n5",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n6",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n7",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n8",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n9",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n10",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "dy-m4",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "dy-n11",
+          "midi": 81,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "dy-m5",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n12",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n13",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n14",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n15",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n16",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n17",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n18",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n19",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "Intro 1"
+    },
+    {
+      "id": "dy-m6",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n20",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n21",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n22",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n23",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n24",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n25",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m7",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n26",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n27",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n28",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n29",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n30",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n31",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n32",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n33",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m8",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "dy-n34",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dy-r35",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m9",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n36",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n37",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n38",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n39",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n40",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n41",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n42",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n43",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "Intro 2"
+    },
+    {
+      "id": "dy-m10",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n44",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n45",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n46",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n47",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n48",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n49",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m11",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "dy-n50",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n51",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n52",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n53",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n54",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n55",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n56",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m12",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n57",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dy-r58",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m13",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n59",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "hǎi"
+        },
+        {
+          "id": "dy-n60",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "làng"
+        },
+        {
+          "id": "dy-n61",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "wú"
+        },
+        {
+          "id": "dy-n62",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shēng"
+        },
+        {
+          "id": "dy-n63",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jiāng"
+        },
+        {
+          "id": "dy-n64",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yè"
+        },
+        {
+          "id": "dy-n65",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "mù"
+        },
+        {
+          "id": "dy-n66",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shēn"
+        }
+      ],
+      "sectionLabel": "Verse 1"
+    },
+    {
+      "id": "dy-m14",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n67",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "shēn",
+          "dotted": true
+        },
+        {
+          "id": "dy-n68",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yān"
+        },
+        {
+          "id": "dy-n69",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "mò"
+        }
+      ]
+    },
+    {
+      "id": "dy-m15",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n70",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "màn"
+        },
+        {
+          "id": "dy-n71",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "guò"
+        },
+        {
+          "id": "dy-n72",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tiān"
+        },
+        {
+          "id": "dy-n73",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "kōng"
+        },
+        {
+          "id": "dy-n74",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jìn"
+        },
+        {
+          "id": "dy-n75",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tóu"
+        },
+        {
+          "id": "dy-n76",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n77",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jiǎo",
+          "tied": true
+        }
+      ]
+    },
+    {
+      "id": "dy-m16",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "dy-n78",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n79",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "luò",
+          "tied": true
+        },
+        {
+          "id": "dy-n80",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "dy-r81",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m17",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n82",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dà"
+        },
+        {
+          "id": "dy-n83",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yú"
+        },
+        {
+          "id": "dy-n84",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zài"
+        },
+        {
+          "id": "dy-n85",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "mèng"
+        },
+        {
+          "id": "dy-n86",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jìng"
+        },
+        {
+          "id": "dy-n87",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n88",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "fèng"
+        },
+        {
+          "id": "dy-n89",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "xì"
+        }
+      ]
+    },
+    {
+      "id": "dy-m18",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n90",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "lǐ",
+          "dotted": true
+        },
+        {
+          "id": "dy-n91",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yóu"
+        },
+        {
+          "id": "dy-n92",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "guò"
+        }
+      ]
+    },
+    {
+      "id": "dy-m19",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "dy-n93",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "níng"
+        },
+        {
+          "id": "dy-n94",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "wàng"
+        },
+        {
+          "id": "dy-n95",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "nǐ"
+        },
+        {
+          "id": "dy-n96",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chén"
+        },
+        {
+          "id": "dy-n97",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shuì"
+        },
+        {
+          "id": "dy-n98",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n99",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "lún"
+        }
+      ]
+    },
+    {
+      "id": "dy-m20",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n100",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "kuò",
+          "dotted": true
+        },
+        {
+          "id": "dy-n101",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "kàn"
+        },
+        {
+          "id": "dy-n102",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "hǎi"
+        }
+      ]
+    },
+    {
+      "id": "dy-m21",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n103",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "tiān",
+          "dotted": true
+        },
+        {
+          "id": "dy-n104",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yī"
+        },
+        {
+          "id": "dy-n105",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "sè"
+        },
+        {
+          "id": "dy-n106",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tīng"
+        },
+        {
+          "id": "dy-n107",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "fēng"
+        }
+      ],
+      "sectionLabel": "Pre-Chorus"
+    },
+    {
+      "id": "dy-m22",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n108",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "qǐ"
+        },
+        {
+          "id": "dy-n109",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "yǔ"
+        },
+        {
+          "id": "dy-n110",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "luò"
+        },
+        {
+          "id": "dy-n111",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zhí"
+        },
+        {
+          "id": "dy-n112",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zǐ"
+        }
+      ]
+    },
+    {
+      "id": "dy-m23",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "dy-n113",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "shǒu"
+        },
+        {
+          "id": "dy-n114",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chuī"
+        },
+        {
+          "id": "dy-n115",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "sàn"
+        },
+        {
+          "id": "dy-n116",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "cāng"
+        },
+        {
+          "id": "dy-n117",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "máng"
+        },
+        {
+          "id": "dy-n118",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "máng"
+        },
+        {
+          "id": "dy-n119",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m24",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n120",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yān"
+        },
+        {
+          "id": "dy-n121",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "bō",
+          "tied": true
+        },
+        {
+          "id": "dy-n122",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "dy-n123",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dà"
+        },
+        {
+          "id": "dy-n124",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yú"
+        }
+      ]
+    },
+    {
+      "id": "dy-m25",
+      "chord": "Bb F",
+      "notes": [
+        {
+          "id": "dy-n125",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "de",
+          "dotted": true
+        },
+        {
+          "id": "dy-n126",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chì"
+        },
+        {
+          "id": "dy-n127",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "bǎng"
+        },
+        {
+          "id": "dy-n128",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yǐ"
+        },
+        {
+          "id": "dy-n129",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jīng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m26",
+      "chord": "Bb A",
+      "notes": [
+        {
+          "id": "dy-n130",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "tài"
+        },
+        {
+          "id": "dy-n131",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "liáo"
+        },
+        {
+          "id": "dy-n132",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "kuò"
+        }
+      ]
+    },
+    {
+      "id": "dy-m27",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "dy-n133",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "wǒ"
+        },
+        {
+          "id": "dy-n134",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "sōng"
+        },
+        {
+          "id": "dy-n135",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "kāi"
+        },
+        {
+          "id": "dy-n136",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shí"
+        },
+        {
+          "id": "dy-n137",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jiān"
+        },
+        {
+          "id": "dy-n138",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n139",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shéng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m28",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n140",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "suǒ",
+          "dotted": true
+        },
+        {
+          "id": "dy-n141",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "pà"
+        },
+        {
+          "id": "dy-n142",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "nǐ"
+        }
+      ]
+    },
+    {
+      "id": "dy-m29",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "dy-n143",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "fēi",
+          "dotted": true
+        },
+        {
+          "id": "dy-n144",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yuǎn"
+        },
+        {
+          "id": "dy-n145",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "qù"
+        },
+        {
+          "id": "dy-n146",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "pà"
+        },
+        {
+          "id": "dy-n147",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "nǐ"
+        }
+      ],
+      "sectionLabel": "Chorus"
+    },
+    {
+      "id": "dy-m30",
+      "chord": "Am Dm",
+      "notes": [
+        {
+          "id": "dy-n148",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "lí"
+        },
+        {
+          "id": "dy-n149",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "wǒ"
+        },
+        {
+          "id": "dy-n150",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "ér"
+        },
+        {
+          "id": "dy-n151",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "qù"
+        },
+        {
+          "id": "dy-n152",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "gèng"
+        },
+        {
+          "id": "dy-n153",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "pà"
+        }
+      ]
+    },
+    {
+      "id": "dy-m31",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "dy-n154",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "nǐ"
+        },
+        {
+          "id": "dy-n155",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yǒng"
+        },
+        {
+          "id": "dy-n156",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yuǎn"
+        },
+        {
+          "id": "dy-n157",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tíng"
+        },
+        {
+          "id": "dy-n158",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "liú"
+        },
+        {
+          "id": "dy-n159",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zài"
+        },
+        {
+          "id": "dy-n160",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zhè"
+        }
+      ]
+    },
+    {
+      "id": "dy-m32",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "dy-n161",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "lǐ",
+          "dotted": true
+        },
+        {
+          "id": "dy-n162",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "měi"
+        },
+        {
+          "id": "dy-n163",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yī"
+        }
+      ]
+    },
+    {
+      "id": "dy-m33",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "dy-n164",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "dī",
+          "dotted": true
+        },
+        {
+          "id": "dy-n165",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "lèi"
+        },
+        {
+          "id": "dy-n166",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "shuǐ"
+        },
+        {
+          "id": "dy-n167",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dōu"
+        },
+        {
+          "id": "dy-n168",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "xiàng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m34",
+      "chord": "Am A",
+      "notes": [
+        {
+          "id": "dy-n169",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "nǐ"
+        },
+        {
+          "id": "dy-n170",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "liú"
+        },
+        {
+          "id": "dy-n171",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tǎng"
+        },
+        {
+          "id": "dy-n172",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "qù"
+        }
+      ]
+    },
+    {
+      "id": "dy-m35",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "dy-n173",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dào"
+        },
+        {
+          "id": "dy-n174",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "liú"
+        },
+        {
+          "id": "dy-n175",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "huí"
+        },
+        {
+          "id": "dy-n176",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zuì"
+        },
+        {
+          "id": "dy-n177",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chū"
+        },
+        {
+          "id": "dy-n178",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n179",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "xiāng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m36",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n180",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "yù",
+          "dotted": true
+        },
+        {
+          "id": "dy-r181",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m37",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n182",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n183",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n184",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n185",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n186",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n187",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n188",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n189",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "Bridge"
+    },
+    {
+      "id": "dy-m38",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n190",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n191",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n192",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n193",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n194",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n195",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m39",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n196",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n197",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n198",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n199",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n200",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n201",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n202",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n203",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m40",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "dy-n204",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dy-r205",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m41",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n206",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "hǎi"
+        },
+        {
+          "id": "dy-n207",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "làng"
+        },
+        {
+          "id": "dy-n208",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "wú"
+        },
+        {
+          "id": "dy-n209",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shēng"
+        },
+        {
+          "id": "dy-n210",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jiāng"
+        },
+        {
+          "id": "dy-n211",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yè"
+        },
+        {
+          "id": "dy-n212",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "mù"
+        },
+        {
+          "id": "dy-n213",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shēn"
+        }
+      ],
+      "sectionLabel": "Verse 2"
+    },
+    {
+      "id": "dy-m42",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n214",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "shēn",
+          "dotted": true
+        },
+        {
+          "id": "dy-n215",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yān"
+        },
+        {
+          "id": "dy-n216",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "mò"
+        }
+      ]
+    },
+    {
+      "id": "dy-m43",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n217",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "màn"
+        },
+        {
+          "id": "dy-n218",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "guò"
+        },
+        {
+          "id": "dy-n219",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tiān"
+        },
+        {
+          "id": "dy-n220",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "kōng"
+        },
+        {
+          "id": "dy-n221",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jìn"
+        },
+        {
+          "id": "dy-n222",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tóu"
+        },
+        {
+          "id": "dy-n223",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n224",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jiǎo",
+          "tied": true
+        }
+      ]
+    },
+    {
+      "id": "dy-m44",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "dy-n225",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n226",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "luò",
+          "tied": true
+        },
+        {
+          "id": "dy-n227",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "dy-r228",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m45",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n229",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dà"
+        },
+        {
+          "id": "dy-n230",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yú"
+        },
+        {
+          "id": "dy-n231",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zài"
+        },
+        {
+          "id": "dy-n232",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "mèng"
+        },
+        {
+          "id": "dy-n233",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jìng"
+        },
+        {
+          "id": "dy-n234",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n235",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "fèng"
+        },
+        {
+          "id": "dy-n236",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "xì"
+        }
+      ]
+    },
+    {
+      "id": "dy-m46",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n237",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "lǐ",
+          "dotted": true
+        },
+        {
+          "id": "dy-n238",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yóu"
+        },
+        {
+          "id": "dy-n239",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "guò"
+        }
+      ]
+    },
+    {
+      "id": "dy-m47",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "dy-n240",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "níng"
+        },
+        {
+          "id": "dy-n241",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "wàng"
+        },
+        {
+          "id": "dy-n242",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "nǐ"
+        },
+        {
+          "id": "dy-n243",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chén"
+        },
+        {
+          "id": "dy-n244",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shuì"
+        },
+        {
+          "id": "dy-n245",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n246",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "lún"
+        }
+      ]
+    },
+    {
+      "id": "dy-m48",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n247",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "kuò",
+          "dotted": true
+        },
+        {
+          "id": "dy-n248",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "kàn"
+        },
+        {
+          "id": "dy-n249",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "hǎi"
+        }
+      ]
+    },
+    {
+      "id": "dy-m49",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n250",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "tiān",
+          "dotted": true
+        },
+        {
+          "id": "dy-n251",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yī"
+        },
+        {
+          "id": "dy-n252",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "sè"
+        },
+        {
+          "id": "dy-n253",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tīng"
+        },
+        {
+          "id": "dy-n254",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "fēng"
+        }
+      ],
+      "sectionLabel": "Pre-Chorus 2"
+    },
+    {
+      "id": "dy-m50",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n255",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "qǐ"
+        },
+        {
+          "id": "dy-n256",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "yǔ"
+        },
+        {
+          "id": "dy-n257",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "luò"
+        },
+        {
+          "id": "dy-n258",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zhí"
+        },
+        {
+          "id": "dy-n259",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zǐ"
+        }
+      ]
+    },
+    {
+      "id": "dy-m51",
+      "chord": "Am",
+      "notes": [
+        {
+          "id": "dy-n260",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "shǒu"
+        },
+        {
+          "id": "dy-n261",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chuī"
+        },
+        {
+          "id": "dy-n262",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "sàn"
+        },
+        {
+          "id": "dy-n263",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "cāng"
+        },
+        {
+          "id": "dy-n264",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "máng"
+        },
+        {
+          "id": "dy-n265",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "máng"
+        },
+        {
+          "id": "dy-n266",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m52",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n267",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yān"
+        },
+        {
+          "id": "dy-n268",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "bō",
+          "tied": true
+        },
+        {
+          "id": "dy-n269",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "dy-n270",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dà"
+        },
+        {
+          "id": "dy-n271",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yú"
+        }
+      ]
+    },
+    {
+      "id": "dy-m53",
+      "chord": "Bb F",
+      "notes": [
+        {
+          "id": "dy-n272",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "de",
+          "dotted": true
+        },
+        {
+          "id": "dy-n273",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chì"
+        },
+        {
+          "id": "dy-n274",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "bǎng"
+        },
+        {
+          "id": "dy-n275",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yǐ"
+        },
+        {
+          "id": "dy-n276",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jīng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m54",
+      "chord": "Bb A",
+      "notes": [
+        {
+          "id": "dy-n277",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "tài"
+        },
+        {
+          "id": "dy-n278",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "liáo"
+        },
+        {
+          "id": "dy-n279",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "kuò"
+        }
+      ]
+    },
+    {
+      "id": "dy-m55",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "dy-n280",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "wǒ"
+        },
+        {
+          "id": "dy-n281",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "sōng"
+        },
+        {
+          "id": "dy-n282",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "kāi"
+        },
+        {
+          "id": "dy-n283",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shí"
+        },
+        {
+          "id": "dy-n284",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "jiān"
+        },
+        {
+          "id": "dy-n285",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n286",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "shéng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m56",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n287",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "suǒ",
+          "dotted": true
+        },
+        {
+          "id": "dy-n288",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "kàn"
+        },
+        {
+          "id": "dy-n289",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "nǐ"
+        }
+      ]
+    },
+    {
+      "id": "dy-m57",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "dy-n290",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "fēi",
+          "dotted": true
+        },
+        {
+          "id": "dy-n291",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yuǎn"
+        },
+        {
+          "id": "dy-n292",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "qù"
+        },
+        {
+          "id": "dy-n293",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "kàn"
+        },
+        {
+          "id": "dy-n294",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "nǐ"
+        }
+      ],
+      "sectionLabel": "Chorus 2"
+    },
+    {
+      "id": "dy-m58",
+      "chord": "Am Dm",
+      "notes": [
+        {
+          "id": "dy-n295",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "lí"
+        },
+        {
+          "id": "dy-n296",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "wǒ"
+        },
+        {
+          "id": "dy-n297",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "ér"
+        },
+        {
+          "id": "dy-n298",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "qù"
+        },
+        {
+          "id": "dy-n299",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "gèng"
+        },
+        {
+          "id": "dy-n300",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "pà"
+        }
+      ]
+    },
+    {
+      "id": "dy-m59",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "dy-n301",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "nǐ"
+        },
+        {
+          "id": "dy-n302",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yǒng"
+        },
+        {
+          "id": "dy-n303",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yuǎn"
+        },
+        {
+          "id": "dy-n304",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tíng"
+        },
+        {
+          "id": "dy-n305",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "liú"
+        },
+        {
+          "id": "dy-n306",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zài"
+        },
+        {
+          "id": "dy-n307",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zhè"
+        }
+      ]
+    },
+    {
+      "id": "dy-m60",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "dy-n308",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "lǐ",
+          "dotted": true
+        },
+        {
+          "id": "dy-n309",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "měi"
+        },
+        {
+          "id": "dy-n310",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "yī"
+        }
+      ]
+    },
+    {
+      "id": "dy-m61",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "dy-n311",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "dī",
+          "dotted": true
+        },
+        {
+          "id": "dy-n312",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "lèi"
+        },
+        {
+          "id": "dy-n313",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "shuǐ"
+        },
+        {
+          "id": "dy-n314",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dōu"
+        },
+        {
+          "id": "dy-n315",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "xiàng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m62",
+      "chord": "Am A",
+      "notes": [
+        {
+          "id": "dy-n316",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "nǐ"
+        },
+        {
+          "id": "dy-n317",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "liú"
+        },
+        {
+          "id": "dy-n318",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "tǎng"
+        },
+        {
+          "id": "dy-n319",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "qù"
+        }
+      ]
+    },
+    {
+      "id": "dy-m63",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "dy-n320",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dào"
+        },
+        {
+          "id": "dy-n321",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "liú"
+        },
+        {
+          "id": "dy-n322",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "huí"
+        },
+        {
+          "id": "dy-n323",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zuì"
+        },
+        {
+          "id": "dy-n324",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chū"
+        },
+        {
+          "id": "dy-n325",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n326",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "xiāng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m64",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n327",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "lyric": "yù",
+          "dotted": true
+        },
+        {
+          "id": "dy-n328",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "Ah"
+        },
+        {
+          "id": "dy-n329",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m65",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n330",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "ah",
+          "dotted": true
+        },
+        {
+          "id": "dy-n331",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n332",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n333",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "ah"
+        },
+        {
+          "id": "dy-n334",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "Outro"
+    },
+    {
+      "id": "dy-m66",
+      "chord": "C",
+      "notes": [
+        {
+          "id": "dy-n335",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "ah",
+          "dotted": true
+        },
+        {
+          "id": "dy-n336",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n337",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n338",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "ah"
+        },
+        {
+          "id": "dy-n339",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m67",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "dy-n340",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n341",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n342",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n343",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "dy-n344",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m68",
+      "chord": "F",
+      "notes": [
+        {
+          "id": "dy-n345",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n346",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "dy-n347",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "ah"
+        },
+        {
+          "id": "dy-n348",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dy-m69",
+      "chord": "Bb C",
+      "notes": [
+        {
+          "id": "dy-n349",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n350",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n351",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n352",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dy-n353",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m70",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n354",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dy-r355",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dy-m71",
+      "chord": "Gm Am",
+      "notes": [
+        {
+          "id": "dy-n356",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "dào"
+        },
+        {
+          "id": "dy-n357",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "liú"
+        },
+        {
+          "id": "dy-n358",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "lyric": "huí"
+        },
+        {
+          "id": "dy-n359",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "zuì"
+        },
+        {
+          "id": "dy-n360",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "chū"
+        },
+        {
+          "id": "dy-n361",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "de"
+        },
+        {
+          "id": "dy-n362",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "lyric": "xiāng"
+        }
+      ]
+    },
+    {
+      "id": "dy-m72",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n363",
+          "midi": 74,
+          "isRest": false,
+          "duration": "whole",
+          "lyric": "yù"
+        }
+      ]
+    },
+    {
+      "id": "dy-m73",
+      "chord": "Bb",
+      "notes": [
+        {
+          "id": "dy-n364",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n365",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n366",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n367",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n368",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n369",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n370",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dy-n371",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true
+    },
+    {
+      "id": "dy-m74",
+      "chord": "Dm",
+      "notes": [
+        {
+          "id": "dy-n372",
+          "midi": 74,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": true,
+  "showStaff": true,
+  "showChords": true,
+  "showGuitarChords": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "piano",
+    "style": "arpeggio",
+    "volume": 0.76,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

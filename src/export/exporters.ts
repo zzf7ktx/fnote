@@ -235,11 +235,13 @@ function durationToXmlType(d: NoteDuration): string {
       return "eighth";
     case "sixteenth":
       return "16th";
+    case "thirty-second":
+      return "32nd";
   }
 }
 
 export function generateMusicXML(score: ScoreDocument): string {
-  const divisions = 16; // quarter note = 16 divisions -> 16th = 4, dotted 16th = 6
+  const divisions = 24; // quarter note = 24 -> cleanly divides 8ths, 16ths, 32nds & triplets!
   const lines: string[] = [];
   lines.push(`<?xml version="1.0" encoding="UTF-8"?>`);
   lines.push(
@@ -271,6 +273,12 @@ export function generateMusicXML(score: ScoreDocument): string {
 
   score.measures.forEach((measure, idx) => {
     lines.push(`    <measure number="${idx + 1}">`);
+    if (measure.repeatStart || measure.ending) {
+      lines.push(`      <barline location="left">`);
+      if (measure.repeatStart) lines.push(`        <bar-style>heavy-light</bar-style><repeat direction="forward"/>`);
+      if (measure.ending) lines.push(`        <ending number="${measure.ending}" type="start"/>`);
+      lines.push(`      </barline>`);
+    }
     if (idx === 0) {
       lines.push(`      <attributes>`);
       lines.push(`        <divisions>${divisions}</divisions>`);
@@ -278,11 +286,44 @@ export function generateMusicXML(score: ScoreDocument): string {
       lines.push(
         `        <time><beats>${score.timeSignature.beats}</beats><beat-type>${score.timeSignature.beatValue}</beat-type></time>`
       );
-      lines.push(`        <clef><sign>G</sign><line>2</line></clef>`);
+      lines.push(
+        score.clef === "bass"
+          ? `        <clef><sign>F</sign><line>4</line></clef>`
+          : score.clef === "alto"
+          ? `        <clef><sign>C</sign><line>3</line></clef>`
+          : score.clef === "tenor"
+          ? `        <clef><sign>C</sign><line>4</line></clef>`
+          : `        <clef><sign>G</sign><line>2</line></clef>`
+      );
       lines.push(`      </attributes>`);
       lines.push(`      <direction placement="above">`);
       lines.push(`        <direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${score.tempo}</per-minute></metronome></direction-type>`);
       lines.push(`        <sound tempo="${score.tempo}"/>`);
+      lines.push(`      </direction>`);
+    } else if (measure.keyFifths !== undefined || measure.timeSignature || measure.clef) {
+      lines.push(`      <attributes>`);
+      if (measure.keyFifths !== undefined) lines.push(`        <key><fifths>${measure.keyFifths}</fifths></key>`);
+      if (measure.timeSignature) {
+        lines.push(`        <time><beats>${measure.timeSignature.beats}</beats><beat-type>${measure.timeSignature.beatValue}</beat-type></time>`);
+      }
+      if (measure.clef) {
+        lines.push(
+          measure.clef === "bass"
+            ? `        <clef><sign>F</sign><line>4</line></clef>`
+            : measure.clef === "alto"
+            ? `        <clef><sign>C</sign><line>3</line></clef>`
+            : measure.clef === "tenor"
+            ? `        <clef><sign>C</sign><line>4</line></clef>`
+            : `        <clef><sign>G</sign><line>2</line></clef>`
+        );
+      }
+      lines.push(`      </attributes>`);
+    }
+
+    if (measure.tempo) {
+      lines.push(`      <direction placement="above">`);
+      lines.push(`        <direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${measure.tempo}</per-minute></metronome></direction-type>`);
+      lines.push(`        <sound tempo="${measure.tempo}"/>`);
       lines.push(`      </direction>`);
     }
 
@@ -293,7 +334,28 @@ export function generateMusicXML(score: ScoreDocument): string {
     }
 
     for (const ev of measure.notes) {
-      const xmlDur = Math.round(getDurationBeats(ev.duration, ev.dotted) * divisions);
+      if (ev.dynamic) {
+        lines.push(`      <direction placement="below"><direction-type><dynamics><${ev.dynamic}/></dynamics></direction-type></direction>`);
+      }
+      if (!ev.isRest && ev.graceNotes?.length) {
+        for (const gMidi of ev.graceNotes) {
+          const gsp = spellMidiNote(gMidi, score.keyFifths);
+          const gAlter = gsp.accidental === "#" ? 1 : gsp.accidental === "b" ? -1 : 0;
+          lines.push(`      <note>`);
+          lines.push(`        <grace slash="yes"/>`);
+          lines.push(`        <pitch>`);
+          lines.push(`          <step>${gsp.letter}</step>`);
+          if (gAlter !== 0) lines.push(`          <alter>${gAlter}</alter>`);
+          lines.push(`          <octave>${gsp.octave}</octave>`);
+          lines.push(`        </pitch>`);
+          lines.push(`        <type>eighth</type>`);
+          lines.push(`      </note>`);
+        }
+      }
+      const xmlDur = Math.max(
+        1,
+        Math.round(getDurationBeats(ev.duration, ev.dotted, ev.doubleDotted, ev.tuplet) * divisions)
+      );
       lines.push(`      <note>`);
       if (ev.isRest || ev.midi === null) {
         lines.push(`        <rest/>`);
@@ -309,13 +371,65 @@ export function generateMusicXML(score: ScoreDocument): string {
       lines.push(`        <duration>${xmlDur}</duration>`);
       if (ev.tied) lines.push(`        <tie type="start"/>`);
       lines.push(`        <type>${durationToXmlType(ev.duration)}</type>`);
-      if (ev.dotted) lines.push(`        <dot/>`);
+      if (ev.dotted || ev.doubleDotted) lines.push(`        <dot/>`);
+      if (ev.doubleDotted) lines.push(`        <dot/>`);
+      if (ev.tuplet === 3) {
+        lines.push(`        <time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>`);
+      }
+      const hasNotations = Boolean(
+        ev.fermata || ev.slurStart || ev.slurEnd || ev.articulation || ev.ornament || ev.arpeggio
+      );
+      if (hasNotations) {
+        lines.push(`        <notations>`);
+        if (ev.fermata) lines.push(`          <fermata type="upright"/>`);
+        if (ev.slurStart) lines.push(`          <slur type="start" number="1"/>`);
+        if (ev.slurEnd) lines.push(`          <slur type="stop" number="1"/>`);
+        if (ev.arpeggio) lines.push(`          <arpeggiate/>`);
+        if (ev.articulation) {
+          const tag =
+            ev.articulation === "marcato" ? "strong-accent" : ev.articulation;
+          lines.push(`          <articulations><${tag}/></articulations>`);
+        }
+        if (ev.ornament === "trill") lines.push(`          <ornaments><trill-mark/></ornaments>`);
+        else if (ev.ornament === "mordent") lines.push(`          <ornaments><mordent/></ornaments>`);
+        else if (ev.ornament === "turn") lines.push(`          <ornaments><turn/></ornaments>`);
+        lines.push(`        </notations>`);
+      }
       if (ev.lyric) {
         lines.push(
           `        <lyric number="1"><syllabic>single</syllabic><text>${escapeXml(ev.lyric)}</text></lyric>`
         );
       }
       lines.push(`      </note>`);
+
+      // Vertical chord harmony notes (<chord/>)
+      if (!ev.isRest && ev.harmonyMidis?.length) {
+        for (const hm of ev.harmonyMidis) {
+          const hsp = spellMidiNote(hm, score.keyFifths);
+          const hAlter = hsp.accidental === "#" ? 1 : hsp.accidental === "b" ? -1 : 0;
+          lines.push(`      <note>`);
+          lines.push(`        <chord/>`);
+          lines.push(`        <pitch><step>${hsp.letter}</step>${hAlter ? `<alter>${hAlter}</alter>` : ""}<octave>${hsp.octave}</octave></pitch>`);
+          lines.push(`        <duration>${xmlDur}</duration>`);
+          lines.push(`        <type>${durationToXmlType(ev.duration)}</type>`);
+          lines.push(`      </note>`);
+        }
+      }
+    }
+
+    if (measure.repeatEnd || measure.ending || measure.barline === "double" || measure.barline === "final") {
+      lines.push(`      <barline location="right">`);
+      if (measure.repeatEnd) {
+        lines.push(`        <bar-style>light-heavy</bar-style><repeat direction="backward"/>`);
+      } else if (measure.barline === "final") {
+        lines.push(`        <bar-style>light-heavy</bar-style>`);
+      } else if (measure.barline === "double") {
+        lines.push(`        <bar-style>light-light</bar-style>`);
+      }
+      if (measure.ending) {
+        lines.push(`        <ending number="${measure.ending}" type="${measure.repeatEnd ? "stop" : "discontinue"}"/>`);
+      }
+      lines.push(`      </barline>`);
     }
 
     lines.push(`    </measure>`);
@@ -397,6 +511,8 @@ function parseXmlDuration(typeStr: string | null): NoteDuration {
       return "eighth";
     case "16th":
       return "sixteenth";
+    case "32nd":
+      return "thirty-second";
     default:
       return "quarter";
   }
@@ -433,24 +549,78 @@ export function parseMusicXMLToScore(
 
   const measures: Measure[] = xmlMeasures.map((xm) => {
     const rehearsal = xm.querySelector("rehearsal")?.textContent?.trim();
+    const repeatStart = Boolean(xm.querySelector('repeat[direction="forward"]'));
+    const repeatEnd = Boolean(xm.querySelector('repeat[direction="backward"]'));
+    const endingEl = xm.querySelector('ending[type="start"]');
+    const endingNum = endingEl ? parseInt(endingEl.getAttribute("number") || "0", 10) : 0;
+    const ending = endingNum === 1 || endingNum === 2 ? (endingNum as 1 | 2) : undefined;
     const notes: NoteEvent[] = [];
+    let pendingGrace: number[] = [];
     xm.querySelectorAll("note").forEach((xn) => {
-      // Skip chord secondary notes for monophonic wind instruments
-      if (xn.querySelector("chord")) return;
-
+      const isGrace = Boolean(xn.querySelector("grace"));
+      const isChord = Boolean(xn.querySelector("chord"));
       const isRest = Boolean(xn.querySelector("rest"));
       const typeStr = xn.querySelector("type")?.textContent?.trim() ?? null;
-      const dotted = Boolean(xn.querySelector("dot"));
+      const dotCount = xn.querySelectorAll("dot").length;
+      const dotted = dotCount === 1;
+      const doubleDotted = dotCount >= 2;
+      const actualNotes = parseInt(xn.querySelector("time-modification > actual-notes")?.textContent || "0", 10);
+      const tuplet = actualNotes === 3 ? (3 as const) : undefined;
       const tied = Boolean(xn.querySelector('tie[type="start"]'));
+      const fermata = Boolean(xn.querySelector("fermata"));
+      const slurStart = Boolean(xn.querySelector('slur[type="start"]'));
+      const slurEnd = Boolean(xn.querySelector('slur[type="stop"]'));
+      const arpeggio = Boolean(xn.querySelector("arpeggiate"));
+      const articulation = xn.querySelector("articulations > staccato")
+        ? ("staccato" as const)
+        : xn.querySelector("articulations > accent")
+        ? ("accent" as const)
+        : xn.querySelector("articulations > tenuto")
+        ? ("tenuto" as const)
+        : xn.querySelector("articulations > strong-accent")
+        ? ("marcato" as const)
+        : undefined;
+      const ornament = xn.querySelector("ornaments > trill-mark")
+        ? ("trill" as const)
+        : xn.querySelector("ornaments > mordent")
+        ? ("mordent" as const)
+        : xn.querySelector("ornaments > turn")
+        ? ("turn" as const)
+        : undefined;
       const lyric = xn.querySelector("lyric > text")?.textContent?.trim() || undefined;
 
+      if (isChord && !isRest && notes.length > 0) {
+        const step = xn.querySelector("pitch > step")?.textContent?.trim()?.toUpperCase() || "C";
+        const alter = parseInt(xn.querySelector("pitch > alter")?.textContent || "0", 10) || 0;
+        const octave = parseInt(xn.querySelector("pitch > octave")?.textContent || "5", 10) || 5;
+        const hMidi = Math.max(36, Math.min(108, (octave + 1) * 12 + (STEP_TO_PC[step] ?? 0) + alter));
+        const host = notes[notes.length - 1];
+        if (!host.isRest) {
+          host.harmonyMidis = [...(host.harmonyMidis ?? []), hMidi];
+        }
+        return;
+      }
+
+      if (isGrace && !isRest) {
+        const step = xn.querySelector("pitch > step")?.textContent?.trim()?.toUpperCase() || "C";
+        const alter = parseInt(xn.querySelector("pitch > alter")?.textContent || "0", 10) || 0;
+        const octave = parseInt(xn.querySelector("pitch > octave")?.textContent || "5", 10) || 5;
+        const gMidi = (octave + 1) * 12 + (STEP_TO_PC[step] ?? 0) + alter;
+        pendingGrace.push(Math.max(36, Math.min(108, gMidi)));
+        return;
+      }
+
       if (isRest) {
+        pendingGrace = [];
         notes.push({
           id: createId(),
           midi: null,
           isRest: true,
           duration: parseXmlDuration(typeStr),
           dotted,
+          ...(doubleDotted ? { doubleDotted } : {}),
+          ...(tuplet ? { tuplet } : {}),
+          ...(fermata ? { fermata } : {}),
         });
       } else {
         const step = xn.querySelector("pitch > step")?.textContent?.trim()?.toUpperCase() || "C";
@@ -459,20 +629,33 @@ export function parseMusicXMLToScore(
         const midi = (octave + 1) * 12 + (STEP_TO_PC[step] ?? 0) + alter;
         notes.push({
           id: createId(),
-          midi: Math.max(48, Math.min(108, midi)),
+          midi: Math.max(36, Math.min(108, midi)),
           isRest: false,
           duration: parseXmlDuration(typeStr),
           dotted,
+          ...(doubleDotted ? { doubleDotted } : {}),
+          ...(tuplet ? { tuplet } : {}),
           tied,
+          ...(fermata ? { fermata } : {}),
+          ...(slurStart ? { slurStart } : {}),
+          ...(slurEnd ? { slurEnd } : {}),
+          ...(arpeggio ? { arpeggio } : {}),
+          ...(articulation ? { articulation } : {}),
+          ...(ornament ? { ornament } : {}),
           lyric,
           accidentalPref: alter < 0 ? "flat" : alter > 0 ? "sharp" : undefined,
+          ...(pendingGrace.length ? { graceNotes: pendingGrace } : {}),
         });
+        pendingGrace = [];
       }
     });
     return {
       id: createId(),
       notes,
       sectionLabel: rehearsal || undefined,
+      ...(repeatStart ? { repeatStart } : {}),
+      ...(repeatEnd ? { repeatEnd } : {}),
+      ...(ending ? { ending } : {}),
     };
   });
 

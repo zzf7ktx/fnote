@@ -10,6 +10,12 @@ interface PitchPaletteProps {
   notationMode?: NotationMode;
   keyFifths: number;
   selectedMidi: number | null;
+  insertMode?: "after" | "before";
+  compact?: boolean;
+  onChangeInsertMode?: (mode: "after" | "before") => void;
+  onInsertRest?: () => void;
+  onDeleteSelected?: () => void;
+  canDelete?: boolean;
   onPickMidi: (midi: number) => void;
   onPreviewMidi: (midi: number) => void;
 }
@@ -22,6 +28,12 @@ export const PitchPalette: React.FC<PitchPaletteProps> = ({
   notationMode = "transposing",
   keyFifths,
   selectedMidi,
+  insertMode = "after",
+  compact = false,
+  onChangeInsertMode,
+  onInsertRest,
+  onDeleteSelected,
+  canDelete = false,
   onPickMidi,
   onPreviewMidi,
 }) => {
@@ -32,14 +44,56 @@ export const PitchPalette: React.FC<PitchPaletteProps> = ({
   }
 
   return (
-    <div className="pitch-palette">
+    <div className={`pitch-palette ${compact ? "is-compact" : ""}`}>
       <div className="pitch-palette-header">
         <span className="pitch-palette-title">
-          Interactive Fingering &amp; Note Pad
+          {compact ? "Note Pad" : "Interactive Fingering & Note Pad"}
         </span>
-        <span className="pitch-palette-hint">
-          Click any note to insert (hover to preview fingering · PC keys A–K also work)
-        </span>
+        <div className="pitch-palette-actions">
+          {onChangeInsertMode && (
+            <div className="insert-mode-toggle" title="Where to insert relative to selected note">
+              <button
+                type="button"
+                className={`insert-mode-btn ${insertMode === "before" ? "is-active" : ""}`}
+                onClick={() => onChangeInsertMode("before")}
+              >
+                ← Before
+              </button>
+              <button
+                type="button"
+                className={`insert-mode-btn ${insertMode === "after" ? "is-active" : ""}`}
+                onClick={() => onChangeInsertMode("after")}
+              >
+                After →
+              </button>
+            </div>
+          )}
+          {onInsertRest && (
+            <button
+              type="button"
+              className="pitch-action-btn"
+              onClick={onInsertRest}
+              title="Insert Rest"
+            >
+              + Rest
+            </button>
+          )}
+          {onDeleteSelected && canDelete && (
+            <button
+              type="button"
+              className="pitch-action-btn danger"
+              onClick={onDeleteSelected}
+              title="Delete Selected Note"
+            >
+              Del
+            </button>
+          )}
+        </div>
+        {!compact && (
+          <span className="pitch-palette-hint">
+            Click between notes on staff or pick below · Keys A–K
+          </span>
+        )}
       </div>
       <div className="pitch-keys-scroll">
         {notes.map((midi) => {
@@ -69,8 +123,8 @@ export const PitchPalette: React.FC<PitchPaletteProps> = ({
                   instrument={instrument}
                   instrumentKey={instrumentKey}
                   notationMode={notationMode}
-                  width={56}
-                  height={37}
+                  width={compact ? 42 : 56}
+                  height={compact ? 28 : 37}
                   highlight={isActive}
                 />
               </div>
@@ -82,6 +136,11 @@ export const PitchPalette: React.FC<PitchPaletteProps> = ({
               {spec?.octaveMark ? (
                 <span className="octave-pill">
                   {spec.octaveMark === 2 ? "++" : "+"}
+                </span>
+              ) : null}
+              {spec?.guitarTab ? (
+                <span className="octave-pill">
+                  S{spec.guitarTab.string}·{spec.guitarTab.fret}
                 </span>
               ) : null}
             </button>

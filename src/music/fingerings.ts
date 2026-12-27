@@ -32,6 +32,12 @@ export const INSTRUMENT_KEYS: Record<InstrumentKey, KeyConfig> = {
   SaoG: { id: "SaoG", label: "Sáo Sol Trầm (G4)", shortLabel: "G4 (Sol)", audioOffset: -5 },
   SaoF: { id: "SaoF", label: "Sáo Fa Trầm (F4)", shortLabel: "F4 (Fa)", audioOffset: -7 },
   SaoD: { id: "SaoD", label: "Sáo Rê Cao (D5)", shortLabel: "D5 (Rê)", audioOffset: 2 },
+  Standard: { id: "Standard", label: "Standard (E-A-D-G-B-e)", shortLabel: "Standard", audioOffset: 0 },
+  DropD: { id: "DropD", label: "Drop D (D-A-D-G-B-e)", shortLabel: "Drop D", audioOffset: 0 },
+  HalfDown: { id: "HalfDown", label: "Eb Tuning (-1)", shortLabel: "Eb (-1)", audioOffset: -1 },
+  Capo2: { id: "Capo2", label: "Capo Fret 2 (+2)", shortLabel: "Capo 2", audioOffset: 2 },
+  Capo3: { id: "Capo3", label: "Capo Fret 3 (+3)", shortLabel: "Capo 3", audioOffset: 3 },
+  Capo5: { id: "Capo5", label: "Capo Fret 5 (+5)", shortLabel: "Capo 5", audioOffset: 5 },
 };
 
 export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
@@ -123,7 +129,66 @@ export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
     minMidi: 72, // Canonical C5
     maxMidi: 103, // Canonical G7
   },
+  guitar: {
+    id: "guitar",
+    name: "Acoustic Guitar (TAB)",
+    shortName: "Guitar",
+    category: "guitar",
+    description: "6-string acoustic guitar with automatic TAB fret notation (E2 – E6)",
+    availableKeys: ["Standard", "DropD", "HalfDown", "Capo2", "Capo3", "Capo5"],
+    defaultKey: "Standard",
+    minMidi: 40, // E2 (38 in Drop D)
+    maxMidi: 88, // E6 (24th fret on high e)
+  },
 };
+
+const GUITAR_STRING_NAMES = ["e", "B", "G", "D", "A", "E"] as const;
+
+export function getGuitarOpenStrings(
+  key: InstrumentKey
+): readonly [number, number, number, number, number, number] {
+  return key === "DropD"
+    ? [64, 59, 55, 50, 45, 38]
+    : [64, 59, 55, 50, 45, 40];
+}
+
+/**
+ * Pick an ergonomic guitar string (1=high e .. 6=low E) and fret (0..24) for a MIDI note,
+ * optionally avoiding strings already occupied by another note in a vertical chord stack.
+ */
+export function getGuitarStringFret(
+  midi: number,
+  key: InstrumentKey = "Standard",
+  mode: NotationMode = "transposing",
+  usedStrings?: Set<number>
+): { string: 1 | 2 | 3 | 4 | 5 | 6; fret: number } | null {
+  const offset = getEffectiveAudioOffset(key, mode);
+  const canonicalMidi = mode === "concert" ? midi - offset : midi;
+  const opens = getGuitarOpenStrings(key);
+
+  // First pass: prefer comfortable first-position frets (0..4)
+  for (let i = 0; i < 6; i++) {
+    const strNum = (i + 1) as 1 | 2 | 3 | 4 | 5 | 6;
+    if (usedStrings?.has(strNum)) continue;
+    const fret = canonicalMidi - opens[i];
+    if (fret >= 0 && fret <= 4) {
+      return { string: strNum, fret };
+    }
+  }
+  // Second pass: lowest non-negative fret up to fret 24
+  let best: { string: 1 | 2 | 3 | 4 | 5 | 6; fret: number } | null = null;
+  for (let i = 0; i < 6; i++) {
+    const strNum = (i + 1) as 1 | 2 | 3 | 4 | 5 | 6;
+    if (usedStrings?.has(strNum)) continue;
+    const fret = canonicalMidi - opens[i];
+    if (fret >= 0 && fret <= 24) {
+      if (!best || fret < best.fret) {
+        best = { string: strNum, fret };
+      }
+    }
+  }
+  return best;
+}
 
 export function getEffectiveAudioOffset(
   key: InstrumentKey,
@@ -139,14 +204,15 @@ export function getPlayableRange(
   mode: NotationMode = "transposing"
 ): { minMidi: number; maxMidi: number } {
   const def = INSTRUMENTS[instrument];
+  const baseMin = instrument === "guitar" && key === "DropD" ? 38 : def.minMidi;
   if (mode === "concert") {
     const offset = INSTRUMENT_KEYS[key]?.audioOffset ?? 0;
     return {
-      minMidi: def.minMidi + offset,
+      minMidi: baseMin + offset,
       maxMidi: def.maxMidi + offset,
     };
   }
-  return { minMidi: def.minMidi, maxMidi: def.maxMidi };
+  return { minMidi: baseMin, maxMidi: def.maxMidi };
 }
 
 /**
@@ -563,6 +629,21 @@ export function getFingering(
       holes: makeHoles(SAO_10_IDS, entry.closed, entry.half),
       octaveMark: entry.octave,
       hint: entry.hint,
+    };
+  }
+
+  if (instrument === "guitar") {
+    const tab = getGuitarStringFret(midi, key, mode);
+    if (!tab) return null;
+    const strName = GUITAR_STRING_NAMES[tab.string - 1];
+    return {
+      instrument,
+      holes: {},
+      guitarTab: tab,
+      hint:
+        tab.fret === 0
+          ? `Open ${strName} (Str ${tab.string})`
+          : `Str ${tab.string} (${strName}) · Fret ${tab.fret}`,
     };
   }
 

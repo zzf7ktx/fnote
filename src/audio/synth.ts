@@ -1,13 +1,21 @@
 import {
+  ArticulationType,
   BackingConfig,
   BackingInstrument,
   InstrumentKey,
   InstrumentType,
   NotationMode,
+  OrnamentType,
   ScoreDocument,
 } from "../types/music";
 import { getEffectiveAudioOffset, getSoundingMidi } from "../music/fingerings";
-import { getDurationBeats, midiToFrequency } from "../music/theory";
+import {
+  expandPlaybackOrder,
+  getDiatonicNeighbor,
+  getDynamicVelocity,
+  getEventBeats,
+  midiToFrequency,
+} from "../music/theory";
 import { DEFAULT_BACKING_CONFIG, parseMeasureChords } from "../music/chords";
 
 export interface ExternalAudioTrackState {
@@ -207,16 +215,33 @@ class WindSynthEngine {
     const safeDur = Math.max(0.06, durationSec);
     const t0 = trackLiveVoice ? Math.max(ctx.currentTime + 0.004, absStartTime) : Math.max(0.002, absStartTime);
     const soundingMidi = getSoundingMidi(writtenMidi, instrument, instrumentKey, notationMode);
+
+    // Acoustic Guitar Lead: route cleanly through our warm plucked steel/nylon guitar synthesizer!
+    if (instrument === "guitar") {
+      this.triggerBackingAt(
+        ctx,
+        bus,
+        absStartTime,
+        soundingMidi,
+        "guitar",
+        Math.max(0.28, safeDur * 1.15),
+        Math.min(0.62, safeVol * 1.38),
+        noiseBuf,
+        trackLiveVoice
+      );
+      return;
+    }
+
     const freq = midiToFrequency(soundingMidi);
 
     const isWhistle = instrument === "tin-whistle";
     const isBamboo = instrument === "sao-truc-6" || instrument === "sao-truc-10";
 
     const attack = Math.min(
-      isWhistle ? 0.014 : isBamboo ? 0.042 : 0.048,
+      isWhistle ? 0.014 : isBamboo ? 0.036 : 0.048,
       safeDur * 0.28
     );
-    const release = Math.min(isWhistle ? 0.05 : 0.085, safeDur * 0.3);
+    const release = Math.min(isWhistle ? 0.05 : isBamboo ? 0.075 : 0.085, safeDur * 0.3);
     const tAttack = t0 + attack;
     const tSustainEnd = Math.max(tAttack + 0.01, t0 + safeDur - release);
     const tEnd = Math.max(tSustainEnd + 0.028, t0 + safeDur + 0.025);
@@ -224,8 +249,14 @@ class WindSynthEngine {
     const voiceGain = ctx.createGain();
     voiceGain.gain.setValueAtTime(0.0001, t0);
     voiceGain.gain.linearRampToValueAtTime(safeVol, tAttack);
-    voiceGain.gain.setValueAtTime(safeVol * (isWhistle ? 0.94 : 0.9), tSustainEnd);
+    voiceGain.gain.setValueAtTime(safeVol * (isWhistle ? 0.94 : 0.92), tSustainEnd);
     voiceGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+    // Dedicated tremolo stage (before envelope) so bamboo rung hơi never clips or clicks on release
+    const tremoloGain = ctx.createGain();
+    tremoloGain.gain.setValueAtTime(1.0, t0);
+    tremoloGain.connect(voiceGain);
+    voiceGain.connect(bus);
 
     // Instrument-specific resonant tone shaping bus
     const toneBus = ctx.createBiquadFilter();
@@ -234,103 +265,144 @@ class WindSynthEngine {
       toneBus.type = "highshelf";
       toneBus.frequency.setValueAtTime(Math.min(5000, freq * 2.2), t0);
       toneBus.gain.setValueAtTime(5.5, t0);
+      toneBus.connect(tremoloGain);
     } else if (isBamboo) {
-      // Woody bamboo body + subtle màng trúc resonant shimmer peak
-      toneBus.type = "peaking";
-      toneBus.frequency.setValueAtTime(Math.min(4800, freq * 2.3), t0);
-      toneBus.Q.setValueAtTime(1.8, t0);
-      toneBus.gain.setValueAtTime(5.0, t0);
+      // Authentic Vietnamese Sáo Trúc (no buzzing membrane): warm woody bamboo resonance + silky lowpass
+      toneBus.type = "lowpass";
+      toneBus.frequency.setValueAtTime(Math.min(5800, Math.max(1800, freq * 3.3)), t0);
+      toneBus.Q.setValueAtTime(0.75, t0);
+
+      const bambooBody = ctx.createBiquadFilter();
+      bambooBody.type = "peaking";
+      bambooBody.frequency.setValueAtTime(1180, t0);
+      bambooBody.Q.setValueAtTime(1.15, t0);
+      bambooBody.gain.setValueAtTime(2.4, t0);
+
+      toneBus.connect(bambooBody);
+      bambooBody.connect(tremoloGain);
     } else {
       // Ocarina: smooth Helmholtz clay lowpass keeping tone velvety & hollow
       toneBus.type = "lowpass";
       toneBus.frequency.setValueAtTime(Math.min(4200, Math.max(900, freq * 2.4)), t0);
       toneBus.Q.setValueAtTime(0.9, t0);
+      toneBus.connect(tremoloGain);
     }
 
-    toneBus.connect(voiceGain);
-    voiceGain.connect(bus);
+    // Register-aware harmonic balance for Sáo Trúc (warm woody Quãng 1 -> sweet singing Quãng 2/3)
+    const bambooRegNorm = Math.max(0, Math.min(1, (soundingMidi - 72) / 24));
+    const bG1 = 0.96;
+    const bG2 = 0.25 - bambooRegNorm * 0.13; // 0.25 low -> 0.12 high
+    const bG3 = 0.085 - bambooRegNorm * 0.06; // 0.085 low -> 0.025 high
+    const bG4 = 0.024 - bambooRegNorm * 0.018; // subtle air shimmer without harsh buzz
 
-    // Fundamental + harmonic partials
+    // Fundamental + pure sine harmonic partials
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     osc1.type = "sine";
-    osc2.type = isBamboo ? "triangle" : "sine";
+    osc2.type = "sine";
 
-    // Characteristic pitch onset gestures
-    if (isWhistle) {
-      // Tiny crisp upward fipple pop settling immediately onto pitch
-      osc1.frequency.setValueAtTime(freq * 1.009, t0);
-      osc1.frequency.exponentialRampToValueAtTime(freq, t0 + 0.016);
-      osc2.frequency.setValueAtTime(freq * 2 * 1.009, t0);
-      osc2.frequency.exponentialRampToValueAtTime(freq * 2, t0 + 0.016);
-    } else if (isBamboo && safeDur > 0.2) {
-      // Expressive Vietnamese bamboo flute pitch bloom (luyến nhẹ)
-      osc1.frequency.setValueAtTime(freq * 0.982, t0);
-      osc1.frequency.exponentialRampToValueAtTime(freq, t0 + Math.min(0.055, safeDur * 0.22));
-      osc2.frequency.setValueAtTime(freq * 2 * 0.982, t0);
-      osc2.frequency.exponentialRampToValueAtTime(freq * 2, t0 + Math.min(0.055, safeDur * 0.22));
-    } else if (!isWhistle && !isBamboo && safeDur > 0.18) {
-      // Soft clay ocarina breath-pressure rise
-      osc1.frequency.setValueAtTime(freq * 0.991, t0);
-      osc1.frequency.exponentialRampToValueAtTime(freq, t0 + Math.min(0.036, safeDur * 0.2));
-      osc2.frequency.setValueAtTime(freq * 2, t0);
-    } else {
-      osc1.frequency.setValueAtTime(freq, t0);
-      osc2.frequency.setValueAtTime(freq * 2, t0);
-    }
-
-    const g1 = ctx.createGain();
-    const g2 = ctx.createGain();
-    g1.gain.setValueAtTime(isBamboo ? 0.85 : isWhistle ? 0.78 : 1.0, t0);
-    g2.gain.setValueAtTime(isBamboo ? 0.42 : isWhistle ? 0.36 : 0.045, t0);
-    osc1.connect(g1);
-    osc2.connect(g2);
-    g1.connect(toneBus);
-    g2.connect(toneBus);
-
-    // Upper harmonics (3rd & 4th) for Tin Whistle brilliance and Sáo Trúc bamboo reediness
+    // Upper harmonics (3rd & 4th) for Tin Whistle brilliance and Sáo Trúc woody overtones
     let osc3: OscillatorNode | null = null;
     let osc4: OscillatorNode | null = null;
     if (isWhistle || isBamboo) {
       osc3 = ctx.createOscillator();
       osc3.type = "sine";
-      osc3.frequency.setValueAtTime(freq * 3, t0);
       const g3 = ctx.createGain();
-      g3.gain.setValueAtTime(isBamboo ? 0.22 : 0.17, t0);
+      g3.gain.setValueAtTime(isBamboo ? bG3 : 0.17, t0);
       osc3.connect(g3);
       g3.connect(toneBus);
 
       osc4 = ctx.createOscillator();
       osc4.type = "sine";
-      osc4.frequency.setValueAtTime(freq * 4, t0);
       const g4 = ctx.createGain();
-      g4.gain.setValueAtTime(isBamboo ? 0.1 : 0.075, t0);
+      g4.gain.setValueAtTime(isBamboo ? bG4 : 0.075, t0);
       osc4.connect(g4);
       g4.connect(toneBus);
     }
 
-    // Expressive vibrato (dual pitch + breath-amplitude rung hơi for Sáo Trúc!)
+    // Helper to apply coherent pitch gesture across ALL active partials simultaneously
+    const setCoherentPitch = (ratioStart: number, glideSec: number) => {
+      const partials: Array<[OscillatorNode | null, number]> = [
+        [osc1, 1],
+        [osc2, 2],
+        [osc3, 3],
+        [osc4, 4],
+      ];
+      for (const [osc, mult] of partials) {
+        if (!osc) continue;
+        if (glideSec > 0 && ratioStart !== 1) {
+          osc.frequency.setValueAtTime(freq * mult * ratioStart, t0);
+          osc.frequency.exponentialRampToValueAtTime(freq * mult, t0 + glideSec);
+        } else {
+          osc.frequency.setValueAtTime(freq * mult, t0);
+        }
+      }
+    };
+
+    // Characteristic pitch onset gestures
+    if (isWhistle) {
+      // Tiny crisp upward fipple pop settling immediately onto pitch
+      setCoherentPitch(1.009, 0.016);
+    } else if (isBamboo && safeDur > 0.22) {
+      // Gentle natural bamboo embouchure onset (~10 cents rise, coherent across all harmonics)
+      setCoherentPitch(0.994, Math.min(0.032, safeDur * 0.16));
+    } else if (!isWhistle && !isBamboo && safeDur > 0.18) {
+      // Soft clay ocarina breath-pressure rise
+      setCoherentPitch(0.991, Math.min(0.036, safeDur * 0.2));
+    } else {
+      setCoherentPitch(1, 0);
+    }
+
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    g1.gain.setValueAtTime(isBamboo ? bG1 : isWhistle ? 0.78 : 1.0, t0);
+    g2.gain.setValueAtTime(isBamboo ? bG2 : isWhistle ? 0.36 : 0.045, t0);
+    osc1.connect(g1);
+    osc2.connect(g2);
+    g1.connect(toneBus);
+    g2.connect(toneBus);
+
+    // Expressive vibrato (coherent harmonic pitch vibrato + clean breath-amplitude rung hơi for Sáo Trúc)
     let lfo: OscillatorNode | null = null;
-    if (safeDur > 0.24) {
+    if (safeDur > 0.28) {
       lfo = ctx.createOscillator();
-      const pitchLfoGain = ctx.createGain();
-      const vibRate = isWhistle ? 6.4 : isBamboo ? 5.6 : 4.7;
-      const vibDepth = isWhistle ? 0.0032 : isBamboo ? 0.0085 : 0.0042;
-      const vibRampEnd = Math.min(tSustainEnd, t0 + (isBamboo ? 0.26 : 0.34));
+      const vibRate = isWhistle ? 6.2 : isBamboo ? 5.1 : 4.7;
+      const vibDepth = isWhistle ? 0.003 : isBamboo ? 0.0038 : 0.004;
+      const vibDelay = t0 + (isBamboo ? 0.12 : 0.08);
+      const vibRampEnd = Math.min(tSustainEnd, t0 + (isBamboo ? 0.34 : 0.36));
 
       lfo.frequency.setValueAtTime(vibRate, t0);
-      pitchLfoGain.gain.setValueAtTime(0.0001, t0);
-      pitchLfoGain.gain.linearRampToValueAtTime(freq * vibDepth, vibRampEnd);
-      lfo.connect(pitchLfoGain);
-      pitchLfoGain.connect(osc1.frequency);
 
-      // Breath-pressure amplitude modulation (authentic rung hơi on Sáo Trúc)
+      const vibTargets: Array<[OscillatorNode | null, number]> = [
+        [osc1, 1],
+        [osc2, 2],
+        [osc3, 3],
+        [osc4, 4],
+      ];
+      for (const [osc, mult] of vibTargets) {
+        if (!osc) continue;
+        const pGain = ctx.createGain();
+        pGain.gain.setValueAtTime(0.0001, t0);
+        if (vibDelay < vibRampEnd) {
+          pGain.gain.setValueAtTime(0.0001, vibDelay);
+        }
+        pGain.gain.linearRampToValueAtTime(freq * mult * vibDepth, vibRampEnd);
+        lfo.connect(pGain);
+        pGain.connect(osc.frequency);
+      }
+
+      // Authentic gentle Vietnamese breath-pressure rung hơi on dedicated tremoloGain
       if (isBamboo) {
         const ampLfoGain = ctx.createGain();
         ampLfoGain.gain.setValueAtTime(0.0001, t0);
-        ampLfoGain.gain.linearRampToValueAtTime(safeVol * 0.14, vibRampEnd);
+        if (vibDelay < vibRampEnd) {
+          ampLfoGain.gain.setValueAtTime(0.0001, vibDelay);
+        }
+        ampLfoGain.gain.linearRampToValueAtTime(0.075, vibRampEnd);
+        ampLfoGain.gain.setValueAtTime(0.075, tSustainEnd);
+        ampLfoGain.gain.linearRampToValueAtTime(0.0001, tEnd);
         lfo.connect(ampLfoGain);
-        ampLfoGain.connect(voiceGain.gain);
+        ampLfoGain.connect(tremoloGain.gain);
       }
     }
 
@@ -348,16 +420,16 @@ class WindSynthEngine {
         isWhistle
           ? Math.min(7800, Math.max(2400, freq * 3.4))
           : isBamboo
-          ? Math.min(6200, Math.max(900, freq * 2.1))
+          ? Math.min(4400, Math.max(950, freq * 1.85))
           : Math.min(3400, Math.max(500, freq * 1.4)),
         t0
       );
-      filter.Q.setValueAtTime(isWhistle ? 2.6 : isBamboo ? 1.25 : 4.2, t0);
+      filter.Q.setValueAtTime(isWhistle ? 2.6 : isBamboo ? 2.8 : 4.2, t0);
 
       const noiseGain = ctx.createGain();
-      const chiffPeak = isWhistle ? 0.24 : isBamboo ? 0.13 : 0.032;
-      const breathSteady = isWhistle ? 0.032 : isBamboo ? 0.062 : 0.015;
-      const chiffEnd = Math.min(tSustainEnd, t0 + (isWhistle ? 0.032 : 0.075));
+      const chiffPeak = isWhistle ? 0.24 : isBamboo ? 0.085 : 0.032;
+      const breathSteady = isWhistle ? 0.032 : isBamboo ? 0.022 : 0.015;
+      const chiffEnd = Math.min(tSustainEnd, t0 + (isWhistle ? 0.032 : isBamboo ? 0.045 : 0.075));
 
       noiseGain.gain.setValueAtTime(0.0001, t0);
       noiseGain.gain.linearRampToValueAtTime(chiffPeak, t0 + Math.min(0.012, attack));
@@ -367,7 +439,7 @@ class WindSynthEngine {
 
       noise.connect(filter);
       filter.connect(noiseGain);
-      noiseGain.connect(voiceGain);
+      noiseGain.connect(isBamboo ? toneBus : voiceGain);
     }
 
     const stopAt = tEnd + 0.025;
@@ -760,6 +832,8 @@ class WindSynthEngine {
     const phrase =
       instrument === "tin-whistle"
         ? [74, 78, 81] // D5 F#5 A5
+        : instrument === "guitar"
+        ? [52, 59, 64] // E3 B3 E4 open guitar arpeggio
         : [72, 76, 79]; // C5 E5 G5
     void this.ensureContextReady().then(({ ctx, bus }) => {
       const base = ctx.currentTime + 0.01;
@@ -882,22 +956,32 @@ class WindSynthEngine {
     metronome: boolean,
     backing: BackingConfig
   ): { events: ScheduledEvent[]; totalDurationSec: number; skippedSec: number } {
-    const secPerBeat = 60 / Math.max(30, Math.min(260, score.tempo));
-    const beatsPerMeasure = score.timeSignature.beats * (4 / score.timeSignature.beatValue);
-    const beatUnitBeats = 4 / score.timeSignature.beatValue;
     const mode = score.notationMode ?? "transposing";
     const keyOffset = getEffectiveAudioOffset(score.instrumentKey, mode);
 
+    let initTempo = score.tempo;
+    let initTimeSig = score.timeSignature;
+    let initKeyFifths = score.keyFifths;
     let skippedSec = 0;
+
     for (let mi = 0; mi < startMeasureIndex && mi < score.measures.length; mi++) {
       const m = score.measures[mi];
-      const leadB = m.notes.reduce((sum, ev) => sum + getDurationBeats(ev.duration, ev.dotted), 0);
-      const backB = (m.backingNotes ?? []).reduce(
-        (sum, ev) => sum + getDurationBeats(ev.duration, ev.dotted),
-        0
-      );
-      const mb = leadB > 0 || backB > 0 ? Math.max(leadB, backB) : beatsPerMeasure;
-      skippedSec += mb * secPerBeat;
+      if (m.tempo) initTempo = m.tempo;
+      if (m.timeSignature) initTimeSig = m.timeSignature;
+      if (m.keyFifths !== undefined) initKeyFifths = m.keyFifths;
+      const mSecPerBeat = 60 / Math.max(30, Math.min(260, initTempo));
+      const mCap = initTimeSig.beats * (4 / initTimeSig.beatValue);
+      if (m.multiRest && m.multiRest > 1) {
+        skippedSec += m.multiRest * mCap * mSecPerBeat;
+      } else {
+        const leadB = m.notes.reduce((sum, ev) => sum + getEventBeats(ev) * (ev.fermata ? 1.65 : 1), 0);
+        const backB = (m.backingNotes ?? []).reduce(
+          (sum, ev) => sum + getEventBeats(ev) * (ev.fermata ? 1.65 : 1),
+          0
+        );
+        const mb = leadB > 0 || backB > 0 ? Math.max(leadB, backB) : mCap;
+        skippedSec += mb * mSecPerBeat;
+      }
     }
 
     interface FlatNote {
@@ -906,6 +990,13 @@ class WindSynthEngine {
       isRest: boolean;
       isCue: boolean;
       tied?: boolean;
+      graceNotes?: number[];
+      harmonyMidis?: number[];
+      arpeggio?: boolean;
+      articulation?: ArticulationType;
+      ornament?: OrnamentType;
+      dynamicVel: number;
+      keyFifths: number;
       durationSec: number;
       startSec: number;
     }
@@ -914,23 +1005,103 @@ class WindSynthEngine {
     const flatTrack2Notes: FlatNote[] = [];
     const events: ScheduledEvent[] = [];
     let cursorSec = 0.04;
-    let totalBeatsScheduled = 0;
 
-    for (let mi = startMeasureIndex; mi < score.measures.length; mi++) {
+    let activeTempo = initTempo;
+    let activeTimeSig = initTimeSig;
+    let activeKeyFifths = initKeyFifths;
+    let tempoMod = 1.0;
+    let activeDynVel = 1.0;
+    let hairpinMode: "none" | "cresc" | "dim" = "none";
+    let hairpinOffset = 0;
+
+    const playbackOrder = expandPlaybackOrder(score.measures, startMeasureIndex);
+
+    for (const mi of playbackOrder) {
       const m = score.measures[mi];
+      if (m.tempo) {
+        activeTempo = m.tempo;
+        tempoMod = 1.0;
+      }
+      if (m.timeSignature) activeTimeSig = m.timeSignature;
+      if (m.keyFifths !== undefined) activeKeyFifths = m.keyFifths;
+
       const measureStartSec = cursorSec;
+      const capBeats = activeTimeSig.beats * (4 / activeTimeSig.beatValue);
+      const beatUnitBeats = 4 / activeTimeSig.beatValue;
+
+      // Multi-measure rest block
+      if (m.multiRest && m.multiRest > 1) {
+        const secPerBeat = 60 / Math.max(30, Math.min(260, activeTempo * tempoMod));
+        const totalRestBeats = m.multiRest * capBeats;
+        const restDurSec = totalRestBeats * secPerBeat;
+        if (m.notes[0]) {
+          events.push({ kind: "cursor", timeSec: measureStartSec, noteId: m.notes[0].id, track: "lead" });
+        }
+        if (metronome) {
+          const totalClicks = Math.max(1, Math.round(totalRestBeats / beatUnitBeats));
+          for (let ci = 0; ci < totalClicks; ci++) {
+            events.push({
+              kind: "click",
+              timeSec: measureStartSec + ci * beatUnitBeats * secPerBeat,
+              accent: ci % activeTimeSig.beats === 0,
+            });
+          }
+        }
+        cursorSec = measureStartSec + restDurSec;
+        continue;
+      }
 
       let leadBeats = 0;
       let leadT = measureStartSec;
       for (const ev of m.notes) {
-        const b = getDurationBeats(ev.duration, ev.dotted);
-        const durSec = b * secPerBeat;
+        // Expression tempo modifiers
+        const expr = ev.expression?.trim().toLowerCase() ?? "";
+        if (expr.includes("a tempo")) {
+          tempoMod = 1.0;
+        } else if (expr.includes("rit") || expr.includes("rall")) {
+          tempoMod = Math.max(0.74, tempoMod * 0.9);
+        } else if (expr.includes("accel")) {
+          tempoMod = Math.min(1.22, tempoMod * 1.07);
+        }
+
+        // Dynamics & hairpins
+        if (ev.dynamic) {
+          activeDynVel = getDynamicVelocity(ev.dynamic);
+          hairpinOffset = 0;
+        }
+        if (ev.hairpin === "cresc-start") {
+          hairpinMode = "cresc";
+          hairpinOffset = 0;
+        } else if (ev.hairpin === "dim-start") {
+          hairpinMode = "dim";
+          hairpinOffset = 0;
+        } else if (ev.hairpin === "cresc-end" || ev.hairpin === "dim-end") {
+          hairpinMode = "none";
+        }
+        if (hairpinMode === "cresc") {
+          hairpinOffset = Math.min(0.24, hairpinOffset + 0.045);
+        } else if (hairpinMode === "dim") {
+          hairpinOffset = Math.max(-0.24, hairpinOffset - 0.045);
+        }
+
+        const effectiveDyn = Math.max(0.32, Math.min(1.32, activeDynVel + hairpinOffset));
+        const secPerBeat = 60 / Math.max(30, Math.min(260, activeTempo * tempoMod));
+        const b = getEventBeats(ev);
+        const durSec = b * secPerBeat * (ev.fermata ? 1.65 : 1);
+
         flatNotes.push({
           id: ev.id,
           midi: ev.midi,
           isRest: ev.isRest,
           isCue: Boolean(m.isBackingOnly || ev.isCue),
           tied: ev.tied,
+          graceNotes: ev.graceNotes,
+          harmonyMidis: ev.harmonyMidis,
+          arpeggio: ev.arpeggio,
+          articulation: ev.articulation,
+          ornament: ev.ornament,
+          dynamicVel: effectiveDyn,
+          keyFifths: activeKeyFifths,
           durationSec: durSec,
           startSec: leadT,
         });
@@ -938,17 +1109,25 @@ class WindSynthEngine {
         leadBeats += b;
       }
 
+      const measureSecPerBeat = 60 / Math.max(30, Math.min(260, activeTempo * tempoMod));
       let backBeats = 0;
       let backT = measureStartSec;
       for (const ev of m.backingNotes ?? []) {
-        const b = getDurationBeats(ev.duration, ev.dotted);
-        const durSec = b * secPerBeat;
+        const b = getEventBeats(ev);
+        const durSec = b * measureSecPerBeat * (ev.fermata ? 1.65 : 1);
         flatTrack2Notes.push({
           id: ev.id,
           midi: ev.midi,
           isRest: ev.isRest,
           isCue: true,
           tied: ev.tied,
+          graceNotes: ev.graceNotes,
+          harmonyMidis: ev.harmonyMidis,
+          arpeggio: ev.arpeggio,
+          articulation: ev.articulation,
+          ornament: ev.ornament,
+          dynamicVel: ev.dynamic ? getDynamicVelocity(ev.dynamic) : activeDynVel,
+          keyFifths: activeKeyFifths,
           durationSec: durSec,
           startSec: backT,
         });
@@ -957,25 +1136,43 @@ class WindSynthEngine {
       }
 
       const measureBeats =
-        leadBeats > 0 || backBeats > 0 ? Math.max(leadBeats, backBeats) : beatsPerMeasure;
-      cursorSec = measureStartSec + measureBeats * secPerBeat;
+        leadBeats > 0 || backBeats > 0 ? Math.max(leadBeats, backBeats) : capBeats;
+      const measureEndSec =
+        leadBeats > 0 || backBeats > 0
+          ? Math.max(leadT, backT)
+          : measureStartSec + capBeats * measureSecPerBeat;
+      const measureDurSec = Math.max(0.05, measureEndSec - measureStartSec);
+      const effSecPerBeat = measureDurSec / Math.max(0.25, measureBeats);
+      cursorSec = measureEndSec;
+
+      // Metronome clicks synced to this measure's exact meter & tempo
+      if (metronome) {
+        const clicksInBar = Math.max(1, Math.round(measureBeats / beatUnitBeats));
+        for (let ci = 0; ci < clicksInBar; ci++) {
+          events.push({
+            kind: "click",
+            timeSec: measureStartSec + ci * beatUnitBeats * effSecPerBeat,
+            accent: ci === 0,
+          });
+        }
+      }
 
       // Queue chord backing events
       const chords = parseMeasureChords(m.chord);
       if (chords.length > 0 && !backing.muteBacking && backing.style !== "off" && backing.volume > 0.01) {
         const segBeats = measureBeats / chords.length;
-        const baseVol = 0.14 * backing.volume;
+        const baseVol = 0.14 * backing.volume * Math.max(0.55, Math.min(1.18, activeDynVel));
 
         chords.forEach((ch, ci) => {
           const soundingChord = ch.midiNotes.map((mn) => mn + keyOffset);
-          const segStart = measureStartSec + ci * segBeats * secPerBeat;
+          const segStart = measureStartSec + ci * segBeats * effSecPerBeat;
 
           if (backing.style === "block") {
             soundingChord.forEach((mn, idx) => {
               events.push({
                 kind: "backing",
                 timeSec: segStart + idx * 0.008,
-                durationSec: segBeats * secPerBeat * 0.9,
+                durationSec: segBeats * effSecPerBeat * 0.9,
                 soundingMidi: mn,
                 instrument: backing.instrument,
                 volume: baseVol * (idx === 0 ? 1.0 : 0.68),
@@ -983,24 +1180,24 @@ class WindSynthEngine {
             });
           } else if (backing.style === "strum") {
             for (let b = 0; b < segBeats - 0.01; b += 1) {
-              const downT = segStart + b * secPerBeat;
+              const downT = segStart + b * effSecPerBeat;
               soundingChord.forEach((mn, idx) => {
                 events.push({
                   kind: "backing",
                   timeSec: downT + idx * 0.014,
-                  durationSec: secPerBeat * 1.05,
+                  durationSec: effSecPerBeat * 1.05,
                   soundingMidi: mn,
                   instrument: backing.instrument,
                   volume: baseVol * (b === 0 ? 0.72 : 0.52),
                 });
               });
               if (b + 0.5 < segBeats - 0.01 && b % 2 === 1) {
-                const upT = segStart + (b + 0.5) * secPerBeat;
+                const upT = segStart + (b + 0.5) * effSecPerBeat;
                 [...soundingChord].reverse().forEach((mn, idx) => {
                   events.push({
                     kind: "backing",
                     timeSec: upT + idx * 0.014,
-                    durationSec: secPerBeat * 0.8,
+                    durationSec: effSecPerBeat * 0.8,
                     soundingMidi: mn,
                     instrument: backing.instrument,
                     volume: baseVol * 0.38,
@@ -1021,8 +1218,8 @@ class WindSynthEngine {
               const isBass = noteIdx === 0;
               events.push({
                 kind: "backing",
-                timeSec: segStart + s * 0.5 * secPerBeat,
-                durationSec: secPerBeat * (isBass ? 1.6 : 0.9),
+                timeSec: segStart + s * 0.5 * effSecPerBeat,
+                durationSec: effSecPerBeat * (isBass ? 1.6 : 0.9),
                 soundingMidi: mn,
                 instrument: backing.instrument,
                 volume: baseVol * (isBass ? 0.95 : 0.68),
@@ -1031,21 +1228,124 @@ class WindSynthEngine {
           }
         });
       }
-
-      totalBeatsScheduled += measureBeats;
     }
 
-    // Queue metronome clicks
-    if (metronome) {
-      const clickCount = Math.ceil(totalBeatsScheduled / beatUnitBeats);
-      for (let i = 0; i < clickCount; i++) {
-        events.push({
-          kind: "click",
-          timeSec: 0.04 + i * beatUnitBeats * secPerBeat,
-          accent: i % score.timeSignature.beats === 0,
+    // Helper to emit a pitched note with ornaments, articulations, grace notes, and vertical harmony
+    const emitPitchedItem = (
+      item: FlatNote,
+      totalDur: number,
+      target: "lead" | "backing",
+      baseVolume: number,
+      instOverride?: InstrumentType,
+      backingInst?: BackingInstrument
+    ) => {
+      if (item.midi === null) return;
+      const artVel =
+        item.articulation === "marcato"
+          ? 1.32
+          : item.articulation === "accent"
+          ? 1.22
+          : item.ornament === "vibrato"
+          ? 1.05
+          : 1.0;
+      const artGate =
+        item.articulation === "staccato"
+          ? 0.48
+          : item.articulation === "marcato"
+          ? 0.72
+          : item.articulation === "tenuto" || item.ornament === "vibrato"
+          ? 1.02
+          : 0.96;
+
+      const finalVol = baseVolume * item.dynamicVel * artVel;
+
+      const pushSingle = (midiVal: number, tSec: number, dSec: number, vol: number) => {
+        if (target === "lead") {
+          events.push({
+            kind: "lead",
+            timeSec: tSec,
+            durationSec: Math.max(0.045, dSec),
+            midi: midiVal,
+            ...(instOverride ? { instrumentOverride: instOverride } : {}),
+            volume: vol,
+          });
+        } else {
+          const soundingMidi = getSoundingMidi(midiVal, score.instrument, score.instrumentKey, mode);
+          events.push({
+            kind: "backing",
+            timeSec: tSec,
+            durationSec: Math.max(0.05, dSec),
+            soundingMidi,
+            instrument: backingInst ?? backing.instrument,
+            volume: vol,
+          });
+        }
+      };
+
+      const graceList = item.graceNotes?.length ? item.graceNotes : [];
+      const graceDur =
+        graceList.length > 0
+          ? Math.max(0.042, Math.min(0.072, (totalDur * 0.24) / graceList.length))
+          : 0;
+      const totalGraceDur = graceDur * graceList.length;
+      const mainStart = item.startSec + totalGraceDur;
+      const mainDur = Math.max(0.06, totalDur - totalGraceDur);
+
+      graceList.forEach((gMidi, gIdx) => {
+        pushSingle(gMidi, item.startSec + gIdx * graceDur, graceDur * 1.14, finalVol * 0.78);
+      });
+
+      // Handle melodic ornaments (trill, mordent, turn, tongue, slide)
+      const up = getDiatonicNeighbor(item.midi, item.keyFifths, 1);
+      const down = getDiatonicNeighbor(item.midi, item.keyFifths, -1);
+
+      if (item.ornament === "trill" && mainDur >= 0.16) {
+        const step = Math.max(0.068, Math.min(0.095, mainDur / 6));
+        const count = Math.max(2, Math.floor(mainDur / step));
+        for (let s = 0; s < count; s++) {
+          const p = s % 2 === 0 ? item.midi : up;
+          const isLast = s === count - 1;
+          const sd = isLast ? Math.max(step, mainDur - s * step) : step * 1.08;
+          pushSingle(p, mainStart + s * step, sd, finalVol * (s === 0 ? 1.0 : 0.88));
+        }
+      } else if (item.ornament === "mordent" && mainDur >= 0.14) {
+        const step = Math.min(0.06, mainDur * 0.2);
+        pushSingle(item.midi, mainStart, step * 1.05, finalVol * 0.92);
+        pushSingle(up, mainStart + step, step * 1.05, finalVol * 0.86);
+        pushSingle(item.midi, mainStart + step * 2, (mainDur - step * 2) * artGate, finalVol);
+      } else if (item.ornament === "turn" && mainDur >= 0.18) {
+        const step = Math.min(0.07, mainDur * 0.18);
+        pushSingle(up, mainStart, step * 1.05, finalVol * 0.86);
+        pushSingle(item.midi, mainStart + step, step * 1.05, finalVol * 0.92);
+        pushSingle(down, mainStart + step * 2, step * 1.05, finalVol * 0.86);
+        pushSingle(item.midi, mainStart + step * 3, (mainDur - step * 3) * artGate, finalVol);
+      } else if (item.ornament === "tongue" && mainDur >= 0.12) {
+        const step = Math.min(0.065, mainDur * 0.26);
+        pushSingle(item.midi, mainStart, step * 0.72, finalVol * 0.94);
+        pushSingle(item.midi, mainStart + step, (mainDur - step) * artGate, finalVol * 1.04);
+      } else if (item.ornament === "slide" && mainDur >= 0.12) {
+        const step = Math.min(0.05, mainDur * 0.16);
+        pushSingle(Math.max(36, item.midi - 2), mainStart, step * 1.1, finalVol * 0.72);
+        pushSingle(Math.max(36, item.midi - 1), mainStart + step, step * 1.1, finalVol * 0.82);
+        pushSingle(item.midi, mainStart + step * 2, (mainDur - step * 2) * artGate, finalVol);
+      } else {
+        pushSingle(item.midi, mainStart, mainDur * artGate, finalVol);
+      }
+
+      // Vertical chord harmony notes (+ optional arpeggio roll)
+      if (item.harmonyMidis?.length) {
+        const rollStep = item.arpeggio ? 0.028 : 0.004;
+        item.harmonyMidis.forEach((hMidi, hIdx) => {
+          const offset = (hIdx + 1) * rollStep;
+          pushSingle(
+            hMidi,
+            mainStart + offset,
+            Math.max(0.06, (mainDur - offset) * artGate),
+            finalVol * 0.8
+          );
         });
       }
-    }
+    };
 
     // Queue Track 1 (Lead / Cue) notes & UI cursor highlights
     let skipTiedContinuation = false;
@@ -1079,24 +1379,10 @@ class WindSynthEngine {
 
         if (item.isCue) {
           if (!backing.muteBacking && backing.volume > 0.01) {
-            const soundingMidi = getSoundingMidi(item.midi, score.instrument, score.instrumentKey, mode);
-            events.push({
-              kind: "backing",
-              timeSec: item.startSec,
-              durationSec: Math.max(0.14, totalDur * 1.02),
-              soundingMidi,
-              instrument: backing.instrument,
-              volume: 0.22 * backing.volume,
-            });
+            emitPitchedItem(item, totalDur, "backing", 0.22 * backing.volume, undefined, backing.instrument);
           }
         } else if (!backing.muteLead && backing.leadVolume > 0.01) {
-          events.push({
-            kind: "lead",
-            timeSec: item.startSec,
-            durationSec: Math.max(0.08, totalDur * 0.96),
-            midi: item.midi,
-            volume: 0.3 * backing.leadVolume,
-          });
+          emitPitchedItem(item, totalDur, "lead", 0.3 * backing.leadVolume);
         }
       }
     }
@@ -1137,24 +1423,9 @@ class WindSynthEngine {
         if (k > i) skipTrack2Tied = true;
 
         if (isTrack2Wind) {
-          events.push({
-            kind: "lead",
-            timeSec: item.startSec,
-            durationSec: Math.max(0.08, totalDur * 0.96),
-            midi: item.midi,
-            instrumentOverride: track2Voice,
-            volume: 0.24 * backing.volume,
-          });
+          emitPitchedItem(item, totalDur, "lead", 0.24 * backing.volume, track2Voice);
         } else {
-          const soundingMidi = getSoundingMidi(item.midi, score.instrument, score.instrumentKey, mode);
-          events.push({
-            kind: "backing",
-            timeSec: item.startSec,
-            durationSec: Math.max(0.14, totalDur * 1.04),
-            soundingMidi,
-            instrument: track2Voice,
-            volume: 0.22 * backing.volume,
-          });
+          emitPitchedItem(item, totalDur, "backing", 0.22 * backing.volume, undefined, track2Voice);
         }
       }
     }

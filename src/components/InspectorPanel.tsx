@@ -18,19 +18,27 @@ import {
   X,
 } from "lucide-react";
 import {
+  ArticulationType,
   BackingConfig,
   BackingInstrument,
   BackingStyle,
   BackingTrackVoice,
+  BarlineType,
+  ClefType,
+  DynamicMarking,
+  HairpinMark,
+  JumpType,
+  MarkerType,
   Measure,
   NoteDuration,
   NoteEvent,
+  OrnamentType,
   ScoreDocument,
 } from "../types/music";
 import { getFingering } from "../music/fingerings";
 import { DEFAULT_BACKING_CONFIG } from "../music/chords";
 import { findBestEasyCapo } from "../music/guitarChords";
-import { KEY_SIGNATURES, spellMidiNote } from "../music/theory";
+import { getMaxBarsPerRow, KEY_SIGNATURES, spellMidiNote } from "../music/theory";
 import { countOutOfRangeNotes, findBestAutoFitShift } from "../music/transpose";
 import { ExternalAudioTrackState } from "../audio/synth";
 import { FingeringDiagram } from "./FingeringDiagram";
@@ -79,7 +87,28 @@ const DURATIONS: { id: NoteDuration; label: string }[] = [
   { id: "quarter", label: "Quarter" },
   { id: "eighth", label: "8th" },
   { id: "sixteenth", label: "16th" },
+  { id: "thirty-second", label: "32nd" },
 ];
+
+const ARTICULATIONS: { id: ArticulationType | ""; label: string }[] = [
+  { id: "", label: "None" },
+  { id: "staccato", label: "Stacc ." },
+  { id: "accent", label: "Accent >" },
+  { id: "tenuto", label: "Tenuto —" },
+  { id: "marcato", label: "Marc ^" },
+];
+
+const ORNAMENTS: { id: OrnamentType | ""; label: string }[] = [
+  { id: "", label: "None" },
+  { id: "trill", label: "Trill tr" },
+  { id: "mordent", label: "Mordent" },
+  { id: "turn", label: "Turn ∽" },
+  { id: "vibrato", label: "Rung R~" },
+  { id: "tongue", label: "Lưỡi X" },
+  { id: "slide", label: "Slide /" },
+];
+
+const DYNAMICS: (DynamicMarking | "")[] = ["", "pp", "p", "mp", "mf", "f", "ff"];
 
 const TIME_SIGS = [
   { beats: 4, beatValue: 4, label: "4/4" },
@@ -342,7 +371,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 {/* Duration */}
                 <div className="field-group">
                   <label>Duration</label>
-                  <div className="btn-grid-5">
+                  <div className="btn-grid-3">
                     {DURATIONS.map((d) => (
                       <button
                         key={d.id}
@@ -361,7 +390,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
                 {/* Modifiers */}
                 <div className="field-group">
-                  <label>Articulation &amp; Voice</label>
+                  <label>Rhythm, Phrasing &amp; Voice</label>
                   <div className="btn-grid-2">
                     <button
                       type="button"
@@ -369,10 +398,45 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       onClick={() =>
                         onUpdateNote(selectedMeasure.id, selectedNote.id, {
                           dotted: !selectedNote.dotted,
+                          doubleDotted: false,
                         })
                       }
                     >
                       Dotted (·)
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-chip ${selectedNote.doubleDotted ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                          doubleDotted: !selectedNote.doubleDotted,
+                          dotted: false,
+                        })
+                      }
+                    >
+                      Double-Dot (··)
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-chip ${selectedNote.tuplet === 3 ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                          tuplet: selectedNote.tuplet === 3 ? undefined : 3,
+                        })
+                      }
+                    >
+                      Triplet (3)
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-chip ${selectedNote.fermata ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                          fermata: !selectedNote.fermata,
+                        })
+                      }
+                    >
+                      Fermata (𝄐)
                     </button>
                     {!selectedNote.isRest && (
                       <>
@@ -400,6 +464,28 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                         </button>
                         <button
                           type="button"
+                          className={`btn-chip ${selectedNote.slurStart ? "is-active" : ""}`}
+                          onClick={() =>
+                            onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                              slurStart: !selectedNote.slurStart,
+                            })
+                          }
+                        >
+                          Slur Start
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn-chip ${selectedNote.slurEnd ? "is-active" : ""}`}
+                          onClick={() =>
+                            onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                              slurEnd: !selectedNote.slurEnd,
+                            })
+                          }
+                        >
+                          Slur End
+                        </button>
+                        <button
+                          type="button"
                           className={`btn-chip ${selectedNote.isCue ? "is-active" : ""}`}
                           onClick={() =>
                             onUpdateNote(selectedMeasure.id, selectedNote.id, {
@@ -414,6 +500,346 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     )}
                   </div>
                 </div>
+
+                {/* Articulation & Ornaments */}
+                {!selectedNote.isRest && (
+                  <>
+                    <div className="field-group">
+                      <label>Articulation</label>
+                      <div className="btn-grid-3">
+                        {ARTICULATIONS.map((art) => (
+                          <button
+                            key={art.label}
+                            type="button"
+                            className={`btn-chip ${(selectedNote.articulation ?? "") === art.id ? "is-active" : ""}`}
+                            onClick={() =>
+                              onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                                articulation: art.id || undefined,
+                              })
+                            }
+                          >
+                            {art.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="field-group">
+                      <label>Ornaments (Classical &amp; Sáo Trúc)</label>
+                      <div className="btn-grid-3">
+                        {ORNAMENTS.map((orn) => (
+                          <button
+                            key={orn.label}
+                            type="button"
+                            className={`btn-chip ${(selectedNote.ornament ?? "") === orn.id ? "is-active" : ""}`}
+                            onClick={() =>
+                              onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                                ornament: orn.id || undefined,
+                              })
+                            }
+                          >
+                            {orn.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Dynamics, Hairpin, 8va, Expression */}
+                    <div className="field-row-2">
+                      <div className="field-group">
+                        <label>Dynamic</label>
+                        <select
+                          className="select-input"
+                          value={selectedNote.dynamic ?? ""}
+                          onChange={(e) =>
+                            onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                              dynamic: (e.target.value || undefined) as DynamicMarking | undefined,
+                            })
+                          }
+                        >
+                          {DYNAMICS.map((d) => (
+                            <option key={d || "none"} value={d}>
+                              {d || "None"}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="field-group">
+                        <label>Hairpin (&lt; / &gt;)</label>
+                        <select
+                          className="select-input"
+                          value={selectedNote.hairpin ?? ""}
+                          onChange={(e) =>
+                            onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                              hairpin: (e.target.value || undefined) as HairpinMark | undefined,
+                            })
+                          }
+                        >
+                          <option value="">None</option>
+                          <option value="cresc-start">Cresc &lt; Start</option>
+                          <option value="cresc-end">Cresc &lt; End</option>
+                          <option value="dim-start">Dim &gt; Start</option>
+                          <option value="dim-end">Dim &gt; End</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="field-row-2">
+                      <div className="field-group">
+                        <label>Octave Line</label>
+                        <select
+                          className="select-input"
+                          value={selectedNote.octaveShift ?? ""}
+                          onChange={(e) =>
+                            onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                              octaveShift: e.target.value
+                                ? (Number(e.target.value) as 8 | -8)
+                                : undefined,
+                            })
+                          }
+                        >
+                          <option value="">None</option>
+                          <option value="8">8va (above)</option>
+                          <option value="-8">8vb (below)</option>
+                        </select>
+                      </div>
+                      <div className="field-group">
+                        <label>Expression</label>
+                        <input
+                          type="text"
+                          className="text-input"
+                          placeholder="rit., a tempo, dolce"
+                          value={selectedNote.expression ?? ""}
+                          onChange={(e) =>
+                            onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                              expression: e.target.value || undefined,
+                            })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    {/* Vertical Chord Notes (Polyphony) */}
+                    {selectedNote.midi !== null && (
+                      <div className="field-group">
+                        <label>Chord Stack &amp; Arpeggio Roll</label>
+                        <div className="btn-grid-4" style={{ marginBottom: 4 }}>
+                          {[
+                            { label: "+3rd", delta: 4 },
+                            { label: "+m3", delta: 3 },
+                            { label: "+5th", delta: 7 },
+                            { label: "−Oct", delta: -12 },
+                          ].map((iv) => (
+                            <button
+                              key={iv.label}
+                              type="button"
+                              className="btn-chip"
+                              disabled={(selectedNote.harmonyMidis?.length ?? 0) >= 3}
+                              onClick={() => {
+                                if (selectedNote.midi === null) return;
+                                const cur = selectedNote.harmonyMidis ?? [];
+                                const nextM = Math.max(
+                                  36,
+                                  Math.min(108, selectedNote.midi + iv.delta)
+                                );
+                                if (!cur.includes(nextM)) {
+                                  onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                                    harmonyMidis: [...cur, nextM],
+                                  });
+                                }
+                              }}
+                            >
+                              {iv.label}
+                            </button>
+                          ))}
+                        </div>
+                        {selectedNote.harmonyMidis && selectedNote.harmonyMidis.length > 0 && (
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
+                            {selectedNote.harmonyMidis.map((hm, hi) => (
+                              <span
+                                key={`${hm}-${hi}`}
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 3,
+                                  padding: "2px 6px",
+                                  borderRadius: 6,
+                                  background: "rgba(15, 118, 110, 0.1)",
+                                  border: "1px solid rgba(15, 118, 110, 0.25)",
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {spellMidiNote(hm, score.keyFifths).label}
+                                <button
+                                  type="button"
+                                  style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, display: "inline-flex" }}
+                                  onClick={() => {
+                                    const next = (selectedNote.harmonyMidis ?? []).filter((_, idx) => idx !== hi);
+                                    onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                                      harmonyMidis: next.length ? next : undefined,
+                                      ...(next.length === 0 ? { arpeggio: false } : {}),
+                                    });
+                                  }}
+                                >
+                                  <X size={11} />
+                                </button>
+                              </span>
+                            ))}
+                            <button
+                              type="button"
+                              className={`btn-chip ${selectedNote.arpeggio ? "is-active" : ""}`}
+                              style={{ padding: "2px 7px", fontSize: 11 }}
+                              onClick={() =>
+                                onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                                  arpeggio: !selectedNote.arpeggio,
+                                })
+                              }
+                            >
+                              Roll 𝆃
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Decorative Grace Notes (♪̸) */}
+                {!selectedNote.isRest && selectedNote.midi !== null && (
+                  <div className="field-group">
+                    <label>Grace Notes (♪̸)</label>
+                    <div className="btn-grid-4" style={{ marginBottom: 6 }}>
+                      {[
+                        { label: "−2", delta: -2, title: "Add grace note a whole step below" },
+                        { label: "−1", delta: -1, title: "Add grace note a half step below" },
+                        { label: "+1", delta: 1, title: "Add grace note a half step above" },
+                        { label: "+2", delta: 2, title: "Add grace note a whole step above" },
+                      ].map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          className="btn-chip"
+                          title={preset.title}
+                          disabled={(selectedNote.graceNotes?.length ?? 0) >= 3}
+                          onClick={() => {
+                            const cur = selectedNote.graceNotes ?? [];
+                            if (cur.length >= 3 || selectedNote.midi === null) return;
+                            const nextMidi = Math.max(
+                              36,
+                              Math.min(108, selectedNote.midi + preset.delta)
+                            );
+                            onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                              graceNotes: [...cur, nextMidi],
+                            });
+                          }}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                    {selectedNote.graceNotes && selectedNote.graceNotes.length > 0 && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
+                        {selectedNote.graceNotes.map((gMidi, gi) => {
+                          const gLabel = spellMidiNote(gMidi, score.keyFifths).label;
+                          return (
+                            <span
+                              key={`${gMidi}-${gi}`}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 3,
+                                padding: "2px 6px",
+                                borderRadius: 6,
+                                background: "rgba(180, 83, 9, 0.1)",
+                                border: "1px solid rgba(180, 83, 9, 0.25)",
+                                fontSize: 11,
+                                fontWeight: 600,
+                              }}
+                            >
+                              <button
+                                type="button"
+                                style={{
+                                  border: "none",
+                                  background: "transparent",
+                                  padding: "0 2px",
+                                  cursor: "pointer",
+                                  color: "inherit",
+                                }}
+                                title="Lower grace note by 1 semitone"
+                                onClick={() => {
+                                  const next = [...(selectedNote.graceNotes ?? [])];
+                                  next[gi] = Math.max(36, next[gi] - 1);
+                                  onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                                    graceNotes: next,
+                                  });
+                                }}
+                              >
+                                −
+                              </button>
+                              <span>{gLabel}</span>
+                              <button
+                                type="button"
+                                style={{
+                                  border: "none",
+                                  background: "transparent",
+                                  padding: "0 2px",
+                                  cursor: "pointer",
+                                  color: "inherit",
+                                }}
+                                title="Raise grace note by 1 semitone"
+                                onClick={() => {
+                                  const next = [...(selectedNote.graceNotes ?? [])];
+                                  next[gi] = Math.min(108, next[gi] + 1);
+                                  onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                                    graceNotes: next,
+                                  });
+                                }}
+                              >
+                                +
+                              </button>
+                              <button
+                                type="button"
+                                style={{
+                                  border: "none",
+                                  background: "transparent",
+                                  padding: "0 1px",
+                                  cursor: "pointer",
+                                  display: "inline-flex",
+                                  color: "inherit",
+                                  opacity: 0.7,
+                                }}
+                                title="Remove grace note"
+                                onClick={() => {
+                                  const next = (selectedNote.graceNotes ?? []).filter(
+                                    (_, idx) => idx !== gi
+                                  );
+                                  onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                                    graceNotes: next.length ? next : undefined,
+                                  });
+                                }}
+                              >
+                                <X size={11} />
+                              </button>
+                            </span>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          className="btn-chip"
+                          style={{ padding: "2px 7px", fontSize: 11 }}
+                          onClick={() =>
+                            onUpdateNote(selectedMeasure.id, selectedNote.id, {
+                              graceNotes: undefined,
+                            })
+                          }
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Enharmonic spelling */}
                 {!selectedNote.isRest && (
@@ -541,6 +967,239 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     }
                   />
                   <span>Backing-Only Cue Bar (Piano / Guitar / Guzheng)</span>
+                </label>
+
+                {/* Repeats, Volta Endings & Barlines */}
+                <div className="field-group">
+                  <label>Repeats &amp; Volta Endings</label>
+                  <div className="btn-grid-2" style={{ marginBottom: 6 }}>
+                    <button
+                      type="button"
+                      className={`btn-chip ${selectedMeasure.repeatStart ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          repeatStart: !selectedMeasure.repeatStart,
+                        })
+                      }
+                    >
+                      |: Repeat Start
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-chip ${selectedMeasure.repeatEnd ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          repeatEnd: !selectedMeasure.repeatEnd,
+                        })
+                      }
+                    >
+                      :| Repeat End
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-chip ${selectedMeasure.ending === 1 ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          ending: selectedMeasure.ending === 1 ? undefined : 1,
+                        })
+                      }
+                    >
+                      1. Ending
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-chip ${selectedMeasure.ending === 2 ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          ending: selectedMeasure.ending === 2 ? undefined : 2,
+                        })
+                      }
+                    >
+                      2. Ending
+                    </button>
+                  </div>
+                </div>
+
+                {/* Barline, Marker & Jump */}
+                <div className="field-row-2">
+                  <div className="field-group">
+                    <label>Barline</label>
+                    <select
+                      className="select-input"
+                      value={selectedMeasure.barline ?? "normal"}
+                      onChange={(e) =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          barline:
+                            e.target.value === "normal"
+                              ? undefined
+                              : (e.target.value as BarlineType),
+                        })
+                      }
+                    >
+                      <option value="normal">Single |</option>
+                      <option value="double">Double ||</option>
+                      <option value="final">Final |]</option>
+                    </select>
+                  </div>
+                  <div className="field-group">
+                    <label>Marker</label>
+                    <select
+                      className="select-input"
+                      value={selectedMeasure.marker ?? ""}
+                      onChange={(e) =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          marker: (e.target.value || undefined) as MarkerType | undefined,
+                        })
+                      }
+                    >
+                      <option value="">None</option>
+                      <option value="segno">Segno 𝄋</option>
+                      <option value="coda">Coda 𝄌</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="field-row-2">
+                  <div className="field-group">
+                    <label>Jump / Form</label>
+                    <select
+                      className="select-input"
+                      value={selectedMeasure.jump ?? ""}
+                      onChange={(e) =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          jump: (e.target.value || undefined) as JumpType | undefined,
+                        })
+                      }
+                    >
+                      <option value="">None</option>
+                      <option value="dc">D.C.</option>
+                      <option value="dc-fine">D.C. al Fine</option>
+                      <option value="ds">D.S.</option>
+                      <option value="ds-coda">D.S. al Coda</option>
+                      <option value="to-coda">To Coda</option>
+                      <option value="fine">Fine</option>
+                    </select>
+                  </div>
+                  <div className="field-group">
+                    <label>Mid-Bar Tempo</label>
+                    <input
+                      type="number"
+                      min={30}
+                      max={240}
+                      className="text-input"
+                      placeholder={`${score.tempo}`}
+                      value={selectedMeasure.tempo ?? ""}
+                      onChange={(e) =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          tempo: e.target.value ? Number(e.target.value) : undefined,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* Mid-Score Meter, Key, Multi-Rest, Clef */}
+                <div className="field-row-2">
+                  <div className="field-group">
+                    <label>Mid-Bar Meter</label>
+                    <select
+                      className="select-input"
+                      value={
+                        selectedMeasure.timeSignature
+                          ? `${selectedMeasure.timeSignature.beats}/${selectedMeasure.timeSignature.beatValue}`
+                          : ""
+                      }
+                      onChange={(e) => {
+                        if (!e.target.value) {
+                          onUpdateMeasure(selectedMeasure.id, { timeSignature: undefined });
+                          return;
+                        }
+                        const ts = TIME_SIGS.find((t) => t.label === e.target.value);
+                        if (ts) {
+                          onUpdateMeasure(selectedMeasure.id, {
+                            timeSignature: { beats: ts.beats, beatValue: ts.beatValue },
+                          });
+                        }
+                      }}
+                    >
+                      <option value="">Inherit</option>
+                      {TIME_SIGS.map((ts) => (
+                        <option key={ts.label} value={ts.label}>
+                          {ts.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field-group">
+                    <label>Mid-Bar Key</label>
+                    <select
+                      className="select-input"
+                      value={selectedMeasure.keyFifths ?? ""}
+                      onChange={(e) =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          keyFifths: e.target.value === "" ? undefined : Number(e.target.value),
+                        })
+                      }
+                    >
+                      <option value="">Inherit</option>
+                      {KEY_SIGNATURES.map((k) => (
+                        <option key={k.fifths} value={k.fifths}>
+                          {k.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="field-row-2">
+                  <div className="field-group">
+                    <label>Multi-Bar Rest</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={32}
+                      className="text-input"
+                      placeholder="Off (0)"
+                      value={selectedMeasure.multiRest ?? ""}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        onUpdateMeasure(selectedMeasure.id, {
+                          multiRest: v > 1 ? v : undefined,
+                        });
+                      }}
+                    />
+                  </div>
+                  <div className="field-group">
+                    <label>Clef</label>
+                    <select
+                      className="select-input"
+                      value={selectedMeasure.clef ?? ""}
+                      onChange={(e) =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          clef: (e.target.value || undefined) as ClefType | undefined,
+                        })
+                      }
+                    >
+                      <option value="">Inherit</option>
+                      <option value="treble">Treble 𝄞 (G)</option>
+                      <option value="bass">Bass 𝄢 (F)</option>
+                      <option value="alto">Alto 𝄡 (C3)</option>
+                      <option value="tenor">Tenor 𝄡 (C4)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <label className="check-row" style={{ marginBottom: 8 }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(selectedMeasure.isPickup)}
+                    onChange={(e) =>
+                      onUpdateMeasure(selectedMeasure.id, {
+                        isPickup: e.target.checked,
+                      })
+                    }
+                  />
+                  <span>Pickup / Anacrusis Bar</span>
                 </label>
 
                 <div className="btn-grid-2">
@@ -724,6 +1383,50 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   }
                 />
                 <span>Hide All Backing on Sheet (Lead-Only View)</span>
+              </label>
+
+              <div className="field-row-2" style={{ marginBottom: 8 }}>
+                <div className="field-group">
+                  <label>Lead Clef</label>
+                  <select
+                    className="select-input"
+                    value={score.clef ?? "treble"}
+                    onChange={(e) =>
+                      onUpdateScore({ clef: e.target.value as ClefType })
+                    }
+                  >
+                    <option value="treble">Treble 𝄞 (G)</option>
+                    <option value="bass">Bass 𝄢 (F)</option>
+                    <option value="alto">Alto 𝄡 (C3)</option>
+                    <option value="tenor">Tenor 𝄡 (C4)</option>
+                  </select>
+                </div>
+                <div className="field-group">
+                  <label>Track 2 Clef</label>
+                  <select
+                    className="select-input"
+                    value={score.track2Clef ?? "treble"}
+                    onChange={(e) =>
+                      onUpdateScore({ track2Clef: e.target.value as ClefType })
+                    }
+                  >
+                    <option value="treble">Treble 𝄞 (G)</option>
+                    <option value="bass">Bass 𝄢 (F · Grand)</option>
+                    <option value="alto">Alto 𝄡 (C3)</option>
+                    <option value="tenor">Tenor 𝄡 (C4)</option>
+                  </select>
+                </div>
+              </div>
+
+              <label className="check-row" style={{ marginBottom: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={score.showMeasureNumbers !== false}
+                  onChange={(e) =>
+                    onUpdateScore({ showMeasureNumbers: e.target.checked })
+                  }
+                />
+                <span>Show Bar Numbers on Rows</span>
               </label>
 
               <div className="field-group">
@@ -1200,19 +1903,29 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
 
               <div className="field-group" style={{ marginTop: 10 }}>
-                <label>Measures Per Line: {score.measuresPerRow}</label>
-                <div className="btn-grid-4">
-                  {[2, 3, 4, 5].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      className={`btn-chip ${score.measuresPerRow === n ? "is-active" : ""}`}
-                      onClick={() => onUpdateScore({ measuresPerRow: n })}
-                    >
-                      {n} / row
-                    </button>
-                  ))}
-                </div>
+                {(() => {
+                  const winW = typeof window !== "undefined" ? window.innerWidth : 1200;
+                  const maxN = getMaxBarsPerRow(score, winW);
+                  const opts = Array.from({ length: maxN }, (_, i) => i + 1);
+                  const activeVal = Math.max(1, Math.min(score.measuresPerRow || 4, maxN));
+                  return (
+                    <>
+                      <label>Measures Per Row: {activeVal}</label>
+                      <div className={opts.length <= 3 ? "btn-grid-3" : "btn-grid-4"}>
+                        {opts.map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            className={`btn-chip ${activeVal === n ? "is-active" : ""}`}
+                            onClick={() => onUpdateScore({ measuresPerRow: n })}
+                          >
+                            {n} / row
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </section>
           </>

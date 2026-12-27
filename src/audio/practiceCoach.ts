@@ -1,7 +1,7 @@
 import { getFingering, getSoundingMidi, INSTRUMENTS } from "../music/fingerings";
 import { parseMeasureChords } from "../music/chords";
 import { applyCapoToChord } from "../music/guitarChords";
-import { getDurationBeats, spellMidiNote } from "../music/theory";
+import { expandPlaybackOrder, getEventBeats, spellMidiNote } from "../music/theory";
 import { ScoreDocument } from "../types/music";
 import { RecordedTake } from "./recorder";
 
@@ -241,8 +241,6 @@ export function buildExpectedTimeline(
   measureSpans: { measureId: string; barNumber: number; startSec: number; endSec: number; chordSymbol?: string }[];
   totalDurationSec: number;
 } {
-  const secPerBeat = 60 / Math.max(30, Math.min(260, effectiveTempoBpm));
-  const beatsPerMeasure = score.timeSignature.beats * (4 / score.timeSignature.beatValue);
   const mode = score.notationMode ?? "transposing";
   const capo = score.guitarCapo ?? 0;
 
@@ -273,17 +271,44 @@ export function buildExpectedTimeline(
   let cursorSec = 0.04;
   let lastChordPitchClasses: number[] | null = null;
   let lastChordSymbol: string | undefined;
-
-  for (let mi = startMeasureIndex; mi < score.measures.length; mi++) {
+  const tempoScale = effectiveTempoBpm / Math.max(30, score.tempo || 100);
+  let activeTempo = effectiveTempoBpm;
+  let activeTimeSig = score.timeSignature;
+  for (let mi = 0; mi < startMeasureIndex && mi < score.measures.length; mi++) {
     const m = score.measures[mi];
+    if (m.tempo) activeTempo = m.tempo * tempoScale;
+    if (m.timeSignature) activeTimeSig = m.timeSignature;
+  }
+
+  const playbackOrder = expandPlaybackOrder(score.measures, startMeasureIndex);
+
+  for (const mi of playbackOrder) {
+    const m = score.measures[mi];
+    if (m.tempo) activeTempo = m.tempo * tempoScale;
+    if (m.timeSignature) activeTimeSig = m.timeSignature;
+    const mSecPerBeat = 60 / Math.max(30, Math.min(260, activeTempo));
+    const mCapBeats = activeTimeSig.beats * (4 / activeTimeSig.beatValue);
     const barNumber = mi + 1;
     const measureStartSec = cursorSec;
+
+    if (m.multiRest && m.multiRest > 1) {
+      const measureEndSec = measureStartSec + m.multiRest * mCapBeats * mSecPerBeat;
+      measureSpans.push({
+        measureId: m.id,
+        barNumber,
+        startSec: measureStartSec,
+        endSec: measureEndSec,
+        chordSymbol: lastChordSymbol,
+      });
+      cursorSec = measureEndSec;
+      continue;
+    }
 
     let leadBeats = 0;
     let leadT = measureStartSec;
     for (const ev of m.notes) {
-      const b = getDurationBeats(ev.duration, ev.dotted);
-      const durSec = b * secPerBeat;
+      const b = getEventBeats(ev);
+      const durSec = b * mSecPerBeat * (ev.fermata ? 1.65 : 1);
       rawNotes.push({
         noteId: ev.id,
         measureId: m.id,
@@ -302,12 +327,13 @@ export function buildExpectedTimeline(
     }
 
     const backBeats = (m.backingNotes ?? []).reduce(
-      (sum, ev) => sum + getDurationBeats(ev.duration, ev.dotted),
+      (sum, ev) => sum + getEventBeats(ev) * (ev.fermata ? 1.65 : 1),
       0
     );
     const measureBeats =
-      leadBeats > 0 || backBeats > 0 ? Math.max(leadBeats, backBeats) : beatsPerMeasure;
-    const measureEndSec = measureStartSec + measureBeats * secPerBeat;
+      leadBeats > 0 || backBeats > 0 ? Math.max(leadBeats, backBeats) : mCapBeats;
+    const measureEndSec =
+      leadBeats > 0 ? Math.max(leadT, measureStartSec + backBeats * mSecPerBeat) : measureStartSec + measureBeats * mSecPerBeat;
 
     const parsedChords = parseMeasureChords(m.chord);
     if (parsedChords.length > 0) {
@@ -778,7 +804,8 @@ function generateLeadCoachingTips(ctx: {
   const tips: CoachFeedbackTip[] = [];
   const isSao = ctx.score.instrument.startsWith("sao-truc");
   const isWhistle = ctx.score.instrument === "tin-whistle";
-  const isOcarina = !isSao && !isWhistle;
+  const isGuitarLead = ctx.score.instrument === "guitar";
+  const isOcarina = !isSao && !isWhistle && !isGuitarLead;
 
   if (ctx.completionRate < 25) {
     tips.push({
