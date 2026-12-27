@@ -248,29 +248,32 @@ const OCARINA_4_CHART: Record<number, { closed: string[]; half?: string[]; hint?
 };
 
 // ---------------------------------------------------------------------------
-// MULTI-CHAMBER OCARINA (Chamber 2: F6–C7, Chamber 3: C#7–G7)
+// MULTI-CHAMBER OCARINA (Standard Asian / Focalink / STL Double & Triple AC)
+// Chamber 1: A4–E6 (standard 12-hole chamber, MIDI 69–88)
+// Chamber 2: F6–C7 (4 right-hand holes C2_1..C2_4 + subhole C2_S, MIDI 89–96)
+// Chamber 3: C#7–G7 (4 right-hand holes C3_1..C3_4, MIDI 97–103)
 // ---------------------------------------------------------------------------
-const CHAMBER2_IDS = ["C2_1", "C2_2", "C2_3", "C2_4"];
+const CHAMBER2_IDS = ["C2_1", "C2_2", "C2_3", "C2_4", "C2_S"];
 const CHAMBER2_CHART: Record<number, { closed: string[]; half?: string[]; hint?: string }> = {
-  89: { closed: ["C2_1", "C2_2", "C2_3", "C2_4"], hint: "Switch to Chamber 2" }, // F6
-  90: { closed: ["C2_1", "C2_2", "C2_3"], half: ["C2_4"] }, // F#6
+  89: { closed: ["C2_1", "C2_2", "C2_3", "C2_4"], hint: "Switch to Chamber 2 (all 4 closed)" }, // F6
+  90: { closed: ["C2_1", "C2_2", "C2_3", "C2_S"], hint: "CH2: right subhole closed" }, // F#6 / Gb6
   91: { closed: ["C2_1", "C2_2", "C2_3"] }, // G6
-  92: { closed: ["C2_1", "C2_2"], half: ["C2_3"] }, // G#6
+  92: { closed: ["C2_1", "C2_2", "C2_S"], hint: "CH2: right subhole closed" }, // G#6 / Ab6
   93: { closed: ["C2_1", "C2_2"] }, // A6
-  94: { closed: ["C2_1"], half: ["C2_2"] }, // A#6
+  94: { closed: ["C2_1", "C2_3"], hint: "CH2: cross-finger 1 + 3" }, // A#6 / Bb6
   95: { closed: ["C2_1"] }, // B6
-  96: { closed: [] }, // C7
+  96: { closed: [], hint: "CH2: all open" }, // C7
 };
 
-const CHAMBER3_IDS = ["C3_1", "C3_2", "C3_3"];
+const CHAMBER3_IDS = ["C3_1", "C3_2", "C3_3", "C3_4"];
 const CHAMBER3_CHART: Record<number, { closed: string[]; half?: string[]; hint?: string }> = {
-  97: { closed: ["C3_1", "C3_2", "C3_3"], hint: "Switch to Chamber 3" }, // C#7
-  98: { closed: ["C3_1", "C3_2"] }, // D7
-  99: { closed: ["C3_1"], half: ["C3_2"] }, // D#7
-  100: { closed: ["C3_1"] }, // E7
-  101: { closed: [], half: ["C3_1"] }, // F7
-  102: { closed: ["C3_3"] }, // F#7
-  103: { closed: [] }, // G7
+  97: { closed: ["C3_1", "C3_2", "C3_3", "C3_4"], hint: "Switch to Chamber 3 (all 4 closed)" }, // C#7 / Db7
+  98: { closed: ["C3_1", "C3_2", "C3_3"] }, // D7
+  99: { closed: ["C3_1", "C3_2", "C3_4"], hint: "CH3: cross-finger 1 + 2 + 4" }, // D#7 / Eb7
+  100: { closed: ["C3_1", "C3_2"] }, // E7
+  101: { closed: ["C3_1"] }, // F7
+  102: { closed: ["C3_2"], hint: "CH3: cross-finger hole 2" }, // F#7 / Gb7
+  103: { closed: [], hint: "CH3: all open, firm breath" }, // G7
 };
 
 // ---------------------------------------------------------------------------

@@ -486,8 +486,12 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
   const headerH = baseHeaderH + guitarStripH;
   const staffH = score.showStaff ? 40 : 0;
   const postStaffPad = score.showStaff ? 26 : 6;
+  const isTallWindLead =
+    score.instrument === "sao-truc-6" ||
+    score.instrument === "sao-truc-10" ||
+    score.instrument === "tin-whistle";
   const noteNameH = score.showNoteNames ? 20 : 0;
-  const tabH = score.showFingeringTabs ? 54 : 0;
+  const tabH = score.showFingeringTabs ? (isTallWindLead ? 66 : 54) : 0;
   const lyricH = score.showLyrics ? 22 : 0;
 
   const track2StaffH = 40;
@@ -522,9 +526,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
     const topPad =
       (score.showStaff
         ? (hasAnyChords ? 54 : 40) + (hasSectionInRow ? 22 : 0)
-        : hasAnyChords
-        ? 28
-        : 18) + extraLeadAbove;
+        : (hasAnyChords ? 28 : 14) + (hasSectionInRow ? 22 : 0)) + extraLeadAbove;
     const leadSectionH = topPad + staffH + postStaffPad + noteNameH + tabH + lyricH;
 
     const extraT2Above = Math.max(0, (maxT2Pos - 9) * HALF_SPACE);
@@ -827,7 +829,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                 {/* Measure number at left edge of system */}
                 <text
                   x={MARGIN_X}
-                  y={staffTopY - 11}
+                  y={score.showStaff ? staffTopY - 11 : staffTopY + 14}
                   fontSize={10}
                   fontWeight={600}
                   fontStyle="italic"
@@ -950,15 +952,21 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                     staffTopY - 16,
                     staffBottomY - barMaxPos * HALF_SPACE - 14
                   );
-                  const chordDrawY = Math.max(rowY + (rl.hasSectionInRow ? 40 : 20), chordAnchorY);
-                  const rehearsalY = Math.max(rowY + 4, chordDrawY - (hasAnyChords ? 36 : 16));
+                  const chordDrawY = score.showStaff
+                    ? Math.max(rowY + (rl.hasSectionInRow ? 40 : 20), chordAnchorY)
+                    : rowY + (rl.hasSectionInRow ? 36 : 16);
+                  const rehearsalY = score.showStaff
+                    ? Math.max(rowY + 4, chordDrawY - (hasAnyChords ? 36 : 16))
+                    : rowY + 2;
 
                   const stemLen = 30;
                   const { groups: beamGroups, noteToGroup } = score.showStaff
                     ? computeBeamGroups(measure.notes, noteXs, noteYs, staffPositions, stemLen)
                     : { groups: [], noteToGroup: new Map<number, BeamGroup>() };
 
-                  const tabWidth = Math.min(64, Math.max(26, innerW / Math.max(noteCount, 1) - 3));
+                  const tabWidth = isTallWindLead
+                    ? Math.min(82, Math.max(60, innerW / Math.max(noteCount, 1) + 18))
+                    : Math.min(64, Math.max(26, innerW / Math.max(noteCount, 1) - 3));
                   const tabHeight = Math.round((tabWidth / 88) * 58);
 
                   return (
@@ -1213,21 +1221,27 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                               onSelectNote(measure.id, ev.id, "lead");
                             }}
                           >
-                            {(isSelected || isPlaying) && (
-                              <rect
-                                data-editor-only="true"
-                                x={nx - 21}
-                                y={Math.min(staffTopY - 12, ny - 12)}
-                                width={42}
-                                height={rl.leadSectionH - (Math.min(staffTopY - 12, ny - 12) - rowY)}
-                                rx={6}
-                                fill={
-                                  isPlaying
-                                    ? "rgba(15, 118, 110, 0.14)"
-                                    : "rgba(180, 83, 9, 0.11)"
-                                }
-                              />
-                            )}
+                            {(isSelected || isPlaying) && (() => {
+                              const hlY = score.showStaff
+                                ? Math.min(staffTopY - 12, ny - 12)
+                                : Math.max(rowY + 4, staffTopY - 2);
+                              const hlH = Math.max(24, rl.leadSectionH - (hlY - rowY));
+                              return (
+                                <rect
+                                  data-editor-only="true"
+                                  x={nx - 21}
+                                  y={hlY}
+                                  width={42}
+                                  height={hlH}
+                                  rx={6}
+                                  fill={
+                                    isPlaying
+                                      ? "rgba(15, 118, 110, 0.14)"
+                                      : "rgba(180, 83, 9, 0.11)"
+                                  }
+                                />
+                              );
+                            })()}
 
                             {score.showStaff && (
                               <g>
@@ -1363,13 +1377,27 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                                 instrument={score.instrument}
                                 instrumentKey={score.instrumentKey}
                                 notationMode={score.notationMode}
+                                orientation="angled"
                                 x={nx - tabWidth / 2}
-                                y={tabY + (46 - tabHeight) / 2}
+                                y={tabY + ((isTallWindLead ? 58 : 46) - tabHeight) / 2}
                                 width={tabWidth}
                                 height={tabHeight}
                                 asSvgGroup
                                 highlight={isSelected || isPlaying}
                               />
+                            )}
+                            {!score.showStaff && score.showFingeringTabs && ev.isRest && (
+                              <text
+                                x={nx}
+                                y={tabY + (isTallWindLead ? 32 : 26)}
+                                textAnchor="middle"
+                                fontSize={12}
+                                fontWeight={600}
+                                fontFamily="Georgia, serif"
+                                fill="#a39482"
+                              >
+                                —
+                              </text>
                             )}
                             {score.showFingeringTabs && ev.isCue && !measure.isBackingOnly && !ev.isRest && (
                               <text
@@ -1833,6 +1861,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                                         : "AC"
                                     }
                                     notationMode={score.notationMode}
+                                    orientation="angled"
                                     x={nx - t2TabW / 2}
                                     y={track2TabY + (42 - t2TabH) / 2}
                                     width={t2TabW}

@@ -2260,7 +2260,8 @@ export default function App() {
       {/* Secondary Ribbon: Compose Tools OR Clean Let's Play Performance Bar */}
       {isPlayMode ? (
         <div className="entry-ribbon play-ribbon">
-          <div className="ribbon-group">
+          {/* Desktop: full quick-pick speed buttons */}
+          <div className="ribbon-group speed-group-desktop">
             <span className="ribbon-label">Speed</span>
             {[0.5, 0.75, 0.9, 1.0, 1.15].map((spd) => (
               <button
@@ -2277,9 +2278,64 @@ export default function App() {
             </span>
           </div>
 
+          {/* Mobile: collapsed compact speed selector */}
+          <div className="ribbon-group speed-group-mobile">
+            <select
+              className={`ribbon-select speed-select-mobile ${practiceSpeed !== 1 ? "is-active" : ""}`}
+              value={practiceSpeed}
+              onChange={(e) => setPracticeSpeed(Number(e.target.value))}
+              aria-label="Playback Speed"
+              title={`Playback Speed (♩=${Math.round(score.tempo * practiceSpeed)})`}
+            >
+              {[0.5, 0.75, 0.9, 1.0, 1.15].map((spd) => (
+                <option key={spd} value={spd}>
+                  {Math.round(spd * 100)}%
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="divider-v" />
 
           <div className="ribbon-group">
+            {!stageDualView && (
+              <select
+                className={`ribbon-select ${
+                  !(score.showStaff && score.showFingeringTabs) ? "is-active" : ""
+                }`}
+                value={
+                  score.showStaff && score.showFingeringTabs
+                    ? "both"
+                    : !score.showStaff && score.showFingeringTabs
+                    ? "tabs"
+                    : score.showStaff && !score.showFingeringTabs
+                    ? "staff"
+                    : "minimal"
+                }
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (v === "both") {
+                    handleUpdateScore({ showStaff: true, showFingeringTabs: true });
+                    showToast("Showing Musical Staff + Instrument Diagrams");
+                  } else if (v === "tabs") {
+                    handleUpdateScore({ showStaff: false, showFingeringTabs: true });
+                    showToast("Tabs Only — musical staff hidden, instrument diagrams kept");
+                  } else if (v === "staff") {
+                    handleUpdateScore({ showStaff: true, showFingeringTabs: false });
+                    showToast("Notes Only — instrument diagrams hidden, musical staff kept");
+                  }
+                }}
+                aria-label="Sheet View Mode"
+                title="Switch between Staff + Tabs, Tabs Only (hide notes), or Notes Only (hide instrument diagrams)"
+              >
+                <option value="both">Staff + Tabs</option>
+                <option value="tabs">Tabs Only</option>
+                <option value="staff">Notes Only</option>
+                {!score.showStaff && !score.showFingeringTabs && (
+                  <option value="minimal">Chords / Lyrics</option>
+                )}
+              </select>
+            )}
             <button
               type="button"
               className={`ribbon-btn coach-toggle-btn ${coachEnabled ? "is-active" : ""}`}
@@ -2521,6 +2577,39 @@ export default function App() {
           >
             <Keyboard size={14} /> Quick Text Entry
           </button>
+          <select
+            className={`ribbon-select ${
+              !(score.showStaff && score.showFingeringTabs) ? "is-active" : ""
+            }`}
+            value={
+              score.showStaff && score.showFingeringTabs
+                ? "both"
+                : !score.showStaff && score.showFingeringTabs
+                ? "tabs"
+                : score.showStaff && !score.showFingeringTabs
+                ? "staff"
+                : "minimal"
+            }
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "both") {
+                handleUpdateScore({ showStaff: true, showFingeringTabs: true });
+              } else if (v === "tabs") {
+                handleUpdateScore({ showStaff: false, showFingeringTabs: true });
+              } else if (v === "staff") {
+                handleUpdateScore({ showStaff: true, showFingeringTabs: false });
+              }
+            }}
+            aria-label="Sheet View Mode"
+            title="Switch between Staff + Tabs, Tabs Only, or Notes Only"
+          >
+            <option value="both">Staff + Tabs</option>
+            <option value="tabs">Tabs Only</option>
+            <option value="staff">Notes Only</option>
+            {!score.showStaff && !score.showFingeringTabs && (
+              <option value="minimal">Chords / Lyrics</option>
+            )}
+          </select>
           <button
             type="button"
             className={`ribbon-btn ${score.hideBackingOnSheet ? "is-active" : ""}`}
@@ -3174,6 +3263,18 @@ export default function App() {
           >
             <RotateCcw size={17} />
           </button>
+
+          {!isPlaying && selectedMeasure && (
+            <button
+              type="button"
+              className="mobile-dock-btn"
+              onClick={() => handleTogglePlay(true)}
+              title="Play from Selected Measure"
+              aria-label="Play from Selected Measure"
+            >
+              <SkipForward size={17} />
+            </button>
+          )}
 
           <button
             type="button"
