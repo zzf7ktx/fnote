@@ -115,6 +115,7 @@ type ScheduledEvent =
 class WindSynthEngine {
   private ctx: AudioContext | null = null;
   private masterBus: GainNode | null = null;
+  private guitarReverbByCtx: WeakMap<BaseAudioContext, GainNode> = new WeakMap();
   private noiseBuffer: AudioBuffer | null = null;
   private schedulerInterval: number | null = null;
   private timers: number[] = [];
@@ -134,6 +135,65 @@ class WindSynthEngine {
   } | null = null;
   private playGeneration = 0;
   private audioEl: HTMLAudioElement | null = null;
+
+  private createAcousticRoomImpulse(ctx: BaseAudioContext): AudioBuffer {
+    const sr = ctx.sampleRate;
+    const durationSec = 1.25;
+    const len = Math.floor(sr * durationSec);
+    const buf = ctx.createBuffer(2, len, sr);
+
+    // Warm wooden acoustic studio room: early reflections (8-38ms) + silky high-damped stereo tail
+    const earlyMs = [9, 14, 21, 29, 37];
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      const damp = ch === 0 ? 0.68 : 0.71;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.pow(1 - i / len, 2.6) * Math.exp(-t * 3.1);
+        const white = Math.random() * 2 - 1;
+        // Progressive high-frequency absorption like a real wood-walled room
+        lp = lp * damp + white * (1 - damp);
+        data[i] = lp * env * 0.55;
+      }
+      // Subtle stereo early body/room reflections
+      earlyMs.forEach((ms, idx) => {
+        const sampleIdx = Math.floor(((ms + ch * 2.3) / 1000) * sr);
+        if (sampleIdx > 0 && sampleIdx < len - 16) {
+          const amp = (0.34 / (idx + 1)) * (idx % 2 === 0 ? 1 : -0.85);
+          data[sampleIdx] += amp;
+          data[sampleIdx + 1] += amp * 0.5;
+        }
+      });
+    }
+    return buf;
+  }
+
+  private getOrCreateGuitarReverbBus(ctx: BaseAudioContext, bus: GainNode): GainNode {
+    const existing = this.guitarReverbByCtx.get(ctx);
+    if (existing) return existing;
+
+    const sendBus = ctx.createGain();
+    sendBus.gain.value = 1.0;
+
+    const convolver = ctx.createConvolver();
+    convolver.buffer = this.createAcousticRoomImpulse(ctx);
+
+    const wetFilter = ctx.createBiquadFilter();
+    wetFilter.type = "lowpass";
+    wetFilter.frequency.value = 3400;
+
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = 0.34;
+
+    sendBus.connect(convolver);
+    convolver.connect(wetFilter);
+    wetFilter.connect(wetGain);
+    wetGain.connect(bus);
+
+    this.guitarReverbByCtx.set(ctx, sendBus);
+    return sendBus;
+  }
 
   private ensureContextSync(): { ctx: AudioContext; bus: GainNode } {
     if (!this.ctx || this.ctx.state === "closed") {
@@ -216,16 +276,29 @@ class WindSynthEngine {
     const t0 = trackLiveVoice ? Math.max(ctx.currentTime + 0.004, absStartTime) : Math.max(0.002, absStartTime);
     const soundingMidi = getSoundingMidi(writtenMidi, instrument, instrumentKey, notationMode);
 
-    // Acoustic Guitar Lead: route cleanly through our warm plucked steel/nylon guitar synthesizer!
+    // Acoustic Guitar Lead: dedicated resonant concert/dreadnought fingerstyle synthesizer
     if (instrument === "guitar") {
-      this.triggerBackingAt(
+      this.triggerGuitarLeadAt(
         ctx,
         bus,
         absStartTime,
         soundingMidi,
-        "guitar",
-        Math.max(0.28, safeDur * 1.15),
-        Math.min(0.62, safeVol * 1.38),
+        safeDur,
+        safeVol,
+        trackLiveVoice
+      );
+      return;
+    }
+
+    // Vietnamese Sáo Trúc (6-Hole & 10-Hole): dedicated open-pipe transverse bamboo flute synthesizer
+    if (instrument === "sao-truc-6" || instrument === "sao-truc-10") {
+      this.triggerBambooFluteAt(
+        ctx,
+        bus,
+        absStartTime,
+        soundingMidi,
+        safeDur,
+        safeVol,
         noiseBuf,
         trackLiveVoice
       );
@@ -235,13 +308,9 @@ class WindSynthEngine {
     const freq = midiToFrequency(soundingMidi);
 
     const isWhistle = instrument === "tin-whistle";
-    const isBamboo = instrument === "sao-truc-6" || instrument === "sao-truc-10";
 
-    const attack = Math.min(
-      isWhistle ? 0.014 : isBamboo ? 0.036 : 0.048,
-      safeDur * 0.28
-    );
-    const release = Math.min(isWhistle ? 0.05 : isBamboo ? 0.075 : 0.085, safeDur * 0.3);
+    const attack = Math.min(isWhistle ? 0.014 : 0.048, safeDur * 0.28);
+    const release = Math.min(isWhistle ? 0.05 : 0.085, safeDur * 0.3);
     const tAttack = t0 + attack;
     const tSustainEnd = Math.max(tAttack + 0.01, t0 + safeDur - release);
     const tEnd = Math.max(tSustainEnd + 0.028, t0 + safeDur + 0.025);
@@ -252,7 +321,6 @@ class WindSynthEngine {
     voiceGain.gain.setValueAtTime(safeVol * (isWhistle ? 0.94 : 0.92), tSustainEnd);
     voiceGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
 
-    // Dedicated tremolo stage (before envelope) so bamboo rung hơi never clips or clicks on release
     const tremoloGain = ctx.createGain();
     tremoloGain.gain.setValueAtTime(1.0, t0);
     tremoloGain.connect(voiceGain);
@@ -266,20 +334,6 @@ class WindSynthEngine {
       toneBus.frequency.setValueAtTime(Math.min(5000, freq * 2.2), t0);
       toneBus.gain.setValueAtTime(5.5, t0);
       toneBus.connect(tremoloGain);
-    } else if (isBamboo) {
-      // Authentic Vietnamese Sáo Trúc (no buzzing membrane): warm woody bamboo resonance + silky lowpass
-      toneBus.type = "lowpass";
-      toneBus.frequency.setValueAtTime(Math.min(5800, Math.max(1800, freq * 3.3)), t0);
-      toneBus.Q.setValueAtTime(0.75, t0);
-
-      const bambooBody = ctx.createBiquadFilter();
-      bambooBody.type = "peaking";
-      bambooBody.frequency.setValueAtTime(1180, t0);
-      bambooBody.Q.setValueAtTime(1.15, t0);
-      bambooBody.gain.setValueAtTime(2.4, t0);
-
-      toneBus.connect(bambooBody);
-      bambooBody.connect(tremoloGain);
     } else {
       // Ocarina: smooth Helmholtz clay lowpass keeping tone velvety & hollow
       toneBus.type = "lowpass";
@@ -288,34 +342,27 @@ class WindSynthEngine {
       toneBus.connect(tremoloGain);
     }
 
-    // Register-aware harmonic balance for Sáo Trúc (warm woody Quãng 1 -> sweet singing Quãng 2/3)
-    const bambooRegNorm = Math.max(0, Math.min(1, (soundingMidi - 72) / 24));
-    const bG1 = 0.96;
-    const bG2 = 0.25 - bambooRegNorm * 0.13; // 0.25 low -> 0.12 high
-    const bG3 = 0.085 - bambooRegNorm * 0.06; // 0.085 low -> 0.025 high
-    const bG4 = 0.024 - bambooRegNorm * 0.018; // subtle air shimmer without harsh buzz
-
     // Fundamental + pure sine harmonic partials
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     osc1.type = "sine";
     osc2.type = "sine";
 
-    // Upper harmonics (3rd & 4th) for Tin Whistle brilliance and Sáo Trúc woody overtones
+    // Upper harmonics (3rd & 4th) for Tin Whistle brilliance
     let osc3: OscillatorNode | null = null;
     let osc4: OscillatorNode | null = null;
-    if (isWhistle || isBamboo) {
+    if (isWhistle) {
       osc3 = ctx.createOscillator();
       osc3.type = "sine";
       const g3 = ctx.createGain();
-      g3.gain.setValueAtTime(isBamboo ? bG3 : 0.17, t0);
+      g3.gain.setValueAtTime(0.17, t0);
       osc3.connect(g3);
       g3.connect(toneBus);
 
       osc4 = ctx.createOscillator();
       osc4.type = "sine";
       const g4 = ctx.createGain();
-      g4.gain.setValueAtTime(isBamboo ? bG4 : 0.075, t0);
+      g4.gain.setValueAtTime(0.075, t0);
       osc4.connect(g4);
       g4.connect(toneBus);
     }
@@ -343,10 +390,7 @@ class WindSynthEngine {
     if (isWhistle) {
       // Tiny crisp upward fipple pop settling immediately onto pitch
       setCoherentPitch(1.009, 0.016);
-    } else if (isBamboo && safeDur > 0.22) {
-      // Gentle natural bamboo embouchure onset (~10 cents rise, coherent across all harmonics)
-      setCoherentPitch(0.994, Math.min(0.032, safeDur * 0.16));
-    } else if (!isWhistle && !isBamboo && safeDur > 0.18) {
+    } else if (safeDur > 0.18) {
       // Soft clay ocarina breath-pressure rise
       setCoherentPitch(0.991, Math.min(0.036, safeDur * 0.2));
     } else {
@@ -355,21 +399,21 @@ class WindSynthEngine {
 
     const g1 = ctx.createGain();
     const g2 = ctx.createGain();
-    g1.gain.setValueAtTime(isBamboo ? bG1 : isWhistle ? 0.78 : 1.0, t0);
-    g2.gain.setValueAtTime(isBamboo ? bG2 : isWhistle ? 0.36 : 0.045, t0);
+    g1.gain.setValueAtTime(isWhistle ? 0.78 : 1.0, t0);
+    g2.gain.setValueAtTime(isWhistle ? 0.36 : 0.045, t0);
     osc1.connect(g1);
     osc2.connect(g2);
     g1.connect(toneBus);
     g2.connect(toneBus);
 
-    // Expressive vibrato (coherent harmonic pitch vibrato + clean breath-amplitude rung hơi for Sáo Trúc)
+    // Expressive vibrato (coherent harmonic pitch vibrato)
     let lfo: OscillatorNode | null = null;
     if (safeDur > 0.28) {
       lfo = ctx.createOscillator();
-      const vibRate = isWhistle ? 6.2 : isBamboo ? 5.1 : 4.7;
-      const vibDepth = isWhistle ? 0.003 : isBamboo ? 0.0038 : 0.004;
-      const vibDelay = t0 + (isBamboo ? 0.12 : 0.08);
-      const vibRampEnd = Math.min(tSustainEnd, t0 + (isBamboo ? 0.34 : 0.36));
+      const vibRate = isWhistle ? 6.2 : 4.7;
+      const vibDepth = isWhistle ? 0.003 : 0.004;
+      const vibDelay = t0 + 0.08;
+      const vibRampEnd = Math.min(tSustainEnd, t0 + 0.36);
 
       lfo.frequency.setValueAtTime(vibRate, t0);
 
@@ -390,20 +434,6 @@ class WindSynthEngine {
         lfo.connect(pGain);
         pGain.connect(osc.frequency);
       }
-
-      // Authentic gentle Vietnamese breath-pressure rung hơi on dedicated tremoloGain
-      if (isBamboo) {
-        const ampLfoGain = ctx.createGain();
-        ampLfoGain.gain.setValueAtTime(0.0001, t0);
-        if (vibDelay < vibRampEnd) {
-          ampLfoGain.gain.setValueAtTime(0.0001, vibDelay);
-        }
-        ampLfoGain.gain.linearRampToValueAtTime(0.075, vibRampEnd);
-        ampLfoGain.gain.setValueAtTime(0.075, tSustainEnd);
-        ampLfoGain.gain.linearRampToValueAtTime(0.0001, tEnd);
-        lfo.connect(ampLfoGain);
-        ampLfoGain.connect(tremoloGain.gain);
-      }
     }
 
     // Distinct breath / chiff noise signature per instrument
@@ -419,17 +449,15 @@ class WindSynthEngine {
       filter.frequency.setValueAtTime(
         isWhistle
           ? Math.min(7800, Math.max(2400, freq * 3.4))
-          : isBamboo
-          ? Math.min(4400, Math.max(950, freq * 1.85))
           : Math.min(3400, Math.max(500, freq * 1.4)),
         t0
       );
-      filter.Q.setValueAtTime(isWhistle ? 2.6 : isBamboo ? 2.8 : 4.2, t0);
+      filter.Q.setValueAtTime(isWhistle ? 2.6 : 4.2, t0);
 
       const noiseGain = ctx.createGain();
-      const chiffPeak = isWhistle ? 0.24 : isBamboo ? 0.085 : 0.032;
-      const breathSteady = isWhistle ? 0.032 : isBamboo ? 0.022 : 0.015;
-      const chiffEnd = Math.min(tSustainEnd, t0 + (isWhistle ? 0.032 : isBamboo ? 0.045 : 0.075));
+      const chiffPeak = isWhistle ? 0.24 : 0.032;
+      const breathSteady = isWhistle ? 0.032 : 0.015;
+      const chiffEnd = Math.min(tSustainEnd, t0 + (isWhistle ? 0.032 : 0.075));
 
       noiseGain.gain.setValueAtTime(0.0001, t0);
       noiseGain.gain.linearRampToValueAtTime(chiffPeak, t0 + Math.min(0.012, attack));
@@ -439,7 +467,7 @@ class WindSynthEngine {
 
       noise.connect(filter);
       filter.connect(noiseGain);
-      noiseGain.connect(isBamboo ? toneBus : voiceGain);
+      noiseGain.connect(voiceGain);
     }
 
     const stopAt = tEnd + 0.025;
@@ -461,6 +489,255 @@ class WindSynthEngine {
   }
 
   /**
+   * Dedicated Vietnamese Sáo Trúc (Transverse Bamboo Flute) synthesizer:
+   * - Open-pipe harmonic balance (rich 2nd octave harmonic, restrained 3rd so it never sounds clarinet/cornet-like)
+   * - Natural embouchure air-jet bloom on attack ("thổi hơi") + silky high-band bamboo breath
+   * - Smooth singing flute swell envelope + coherent pitch & breath-pressure vibrato ("rung hơi")
+   * - Subtle warm acoustic room reverb send so the bamboo tone breathes naturally
+   */
+  private triggerBambooFluteAt(
+    ctx: BaseAudioContext,
+    bus: GainNode,
+    absStartTime: number,
+    soundingMidi: number,
+    durationSec: number,
+    volume: number,
+    noiseBuf?: AudioBuffer | null,
+    trackLiveVoice: boolean = true
+  ): void {
+    const safeVol = Math.max(0.001, Math.min(0.6, volume));
+    const safeDur = Math.max(0.06, durationSec);
+    const t0 = trackLiveVoice
+      ? Math.max(ctx.currentTime + 0.006, absStartTime)
+      : Math.max(0.002, absStartTime);
+    const freq = midiToFrequency(soundingMidi);
+
+    // Silky transverse flute swell (softer & more lyrical than a reed/brass attack)
+    const attack = Math.min(0.058, safeDur * 0.3);
+    const release = Math.min(0.11, safeDur * 0.34);
+    const tAttack = t0 + attack;
+    const tSustainEnd = Math.max(tAttack + 0.01, t0 + safeDur - release);
+    const tEnd = Math.max(tSustainEnd + 0.032, t0 + safeDur + 0.035);
+
+    const voiceGain = ctx.createGain();
+    voiceGain.gain.value = 0;
+    voiceGain.gain.setValueAtTime(0, t0);
+    voiceGain.gain.linearRampToValueAtTime(safeVol * 0.96, tAttack);
+    // Gentle lyrical breath taper across sustain (zero step click)
+    voiceGain.gain.linearRampToValueAtTime(safeVol * 0.88, tSustainEnd);
+    voiceGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+    voiceGain.gain.linearRampToValueAtTime(0, tEnd + 0.008);
+
+    const tremoloGain = ctx.createGain();
+    tremoloGain.gain.setValueAtTime(1.0, t0);
+    tremoloGain.connect(voiceGain);
+    voiceGain.connect(bus);
+
+    // Subtle warm acoustic room ambience so the bamboo flute floats instead of sounding boxy/dry
+    const reverbBus = this.getOrCreateGuitarReverbBus(ctx, bus);
+    const reverbSend = ctx.createGain();
+    reverbSend.gain.value = 0.28;
+    voiceGain.connect(reverbSend);
+    reverbSend.connect(reverbBus);
+
+    // Open-pipe bamboo flute tone shaping (NO nasal 1180 Hz clarinet peak!)
+    const toneLp = ctx.createBiquadFilter();
+    toneLp.type = "lowpass";
+    toneLp.frequency.setValueAtTime(Math.min(6800, Math.max(2400, freq * 4.4)), t0);
+    toneLp.Q.setValueAtTime(0.6, t0);
+
+    // Gentle airy sheen around 2.8 kHz for crisp bamboo edge clarity
+    const airShelf = ctx.createBiquadFilter();
+    airShelf.type = "highshelf";
+    airShelf.frequency.setValueAtTime(2800, t0);
+    airShelf.gain.setValueAtTime(1.8, t0);
+
+    // Slight dip around 1.1 kHz to keep it open & flutey rather than honky/clarinet-like
+    const openDip = ctx.createBiquadFilter();
+    openDip.type = "peaking";
+    openDip.frequency.setValueAtTime(1100, t0);
+    openDip.Q.setValueAtTime(1.2, t0);
+    openDip.gain.setValueAtTime(-2.2, t0);
+
+    toneLp.connect(openDip);
+    openDip.connect(airShelf);
+    airShelf.connect(tremoloGain);
+
+    // Register-aware OPEN-PIPE harmonic recipe:
+    // Quãng 1 (low/mid): strong singing 2nd harmonic (octave air bloom), restrained 3rd (non-clarinet!)
+    // Quãng 2/3 (high): purer, sweeter, soaring silver-bamboo fundamental
+    const regNorm = Math.max(0, Math.min(1, (soundingMidi - 72) / 22));
+    const g1Val = 0.92;
+    const g2Val = 0.42 - regNorm * 0.20; // 0.42 low -> 0.22 high (classic open bamboo pipe!)
+    const g3Val = 0.068 - regNorm * 0.042; // kept gentle so it never sounds reedy/clarinet
+    const g4Val = 0.026 - regNorm * 0.018;
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const osc3 = ctx.createOscillator();
+    const osc4 = ctx.createOscillator();
+    osc1.type = "sine";
+    osc2.type = "sine";
+    osc3.type = "sine";
+    osc4.type = "sine";
+
+    // Coherent gentle embouchure onset pitch-scoop (~12 cents rise on singing notes)
+    const doScoop = safeDur > 0.2;
+    const scoopSec = Math.min(0.042, safeDur * 0.18);
+    const partials: Array<[OscillatorNode, number]> = [
+      [osc1, 1],
+      [osc2, 2],
+      [osc3, 3],
+      [osc4, 4],
+    ];
+    for (const [osc, mult] of partials) {
+      if (doScoop) {
+        osc.frequency.setValueAtTime(freq * mult * 0.993, t0);
+        osc.frequency.exponentialRampToValueAtTime(freq * mult, t0 + scoopSec);
+      } else {
+        osc.frequency.setValueAtTime(freq * mult, t0);
+      }
+    }
+
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    const g3 = ctx.createGain();
+    const g4 = ctx.createGain();
+
+    g1.gain.setValueAtTime(g1Val, t0);
+    // Natural flute embouchure transient: 2nd harmonic blooms briefly on attack ("tú") then settles smoothly
+    const bloomEnd = Math.min(tSustainEnd, t0 + Math.min(0.075, safeDur * 0.35));
+    g2.gain.setValueAtTime(g2Val * 1.28, t0);
+    if (bloomEnd > t0 + 0.01) {
+      g2.gain.linearRampToValueAtTime(g2Val, bloomEnd);
+    }
+    g3.gain.setValueAtTime(g3Val, t0);
+    g4.gain.setValueAtTime(g4Val, t0);
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    osc3.connect(g3);
+    osc4.connect(g4);
+    g1.connect(toneLp);
+    g2.connect(toneLp);
+    g3.connect(toneLp);
+    g4.connect(toneLp);
+
+    // Authentic lyrical Vietnamese "rung hơi" (coherent pitch + breath-pressure vibrato)
+    let lfo: OscillatorNode | null = null;
+    if (safeDur > 0.26) {
+      lfo = ctx.createOscillator();
+      const vibRate = 5.2;
+      const vibDepth = 0.0042;
+      const vibDelay = t0 + 0.12;
+      const vibRampEnd = Math.min(tSustainEnd, t0 + 0.36);
+
+      lfo.frequency.setValueAtTime(vibRate, t0);
+
+      for (const [osc, mult] of partials) {
+        const pGain = ctx.createGain();
+        pGain.gain.value = 0;
+        pGain.gain.setValueAtTime(0, t0);
+        if (vibDelay < vibRampEnd) {
+          pGain.gain.setValueAtTime(0, vibDelay);
+        }
+        pGain.gain.linearRampToValueAtTime(freq * mult * vibDepth, vibRampEnd);
+        lfo.connect(pGain);
+        pGain.connect(osc.frequency);
+      }
+
+      const ampLfoGain = ctx.createGain();
+      ampLfoGain.gain.value = 0;
+      ampLfoGain.gain.setValueAtTime(0, t0);
+      if (vibDelay < vibRampEnd) {
+        ampLfoGain.gain.setValueAtTime(0, vibDelay);
+      }
+      ampLfoGain.gain.linearRampToValueAtTime(0.085, vibRampEnd);
+      if (tSustainEnd > vibRampEnd + 0.002) {
+        ampLfoGain.gain.setValueAtTime(0.085, tSustainEnd);
+      }
+      ampLfoGain.gain.linearRampToValueAtTime(0, tEnd);
+      lfo.connect(ampLfoGain);
+      ampLfoGain.connect(tremoloGain.gain);
+    }
+
+    // Silky transverse bamboo air-jet breath ("hơi sáo" — high airy edge whisper, NOT muddy midrange fuzz)
+    let noise: AudioBufferSourceNode | null = null;
+    const activeNoiseBuf = noiseBuf !== undefined ? noiseBuf : this.noiseBuffer;
+    if (activeNoiseBuf) {
+      noise = ctx.createBufferSource();
+      noise.buffer = activeNoiseBuf;
+      noise.loop = true;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(1600, t0);
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(Math.min(4800, Math.max(2200, freq * 2.5)), t0);
+      bp.Q.setValueAtTime(1.5, t0);
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.value = 0;
+      const chiffPeak = 0.052;
+      const breathSteady = 0.015;
+      const tChiffPeak = t0 + Math.min(0.022, attack * 0.7);
+      const chiffEnd = Math.max(
+        tChiffPeak + 0.012,
+        Math.min(tSustainEnd, t0 + 0.075)
+      );
+
+      noiseGain.gain.setValueAtTime(0, t0);
+      noiseGain.gain.linearRampToValueAtTime(chiffPeak, tChiffPeak);
+      noiseGain.gain.exponentialRampToValueAtTime(breathSteady, chiffEnd);
+      if (tSustainEnd > chiffEnd + 0.002) {
+        noiseGain.gain.setValueAtTime(breathSteady, tSustainEnd);
+      }
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+      noiseGain.gain.linearRampToValueAtTime(0, tEnd + 0.006);
+
+      noise.connect(hp);
+      hp.connect(bp);
+      bp.connect(noiseGain);
+      noiseGain.connect(tremoloGain);
+    }
+
+    const stopAt = tEnd + 0.025;
+    if (trackLiveVoice) {
+      this.activeVoiceGains.add(voiceGain);
+      osc1.onended = () => {
+        this.activeVoiceGains.delete(voiceGain);
+        try {
+          voiceGain.disconnect();
+          reverbSend.disconnect();
+        } catch {
+          // ignore
+        }
+      };
+    }
+
+    osc1.start(t0);
+    osc2.start(t0);
+    osc3.start(t0);
+    osc4.start(t0);
+    lfo?.start(t0);
+    if (noise && activeNoiseBuf) {
+      const startOffset = trackLiveVoice
+        ? Math.random() * Math.max(0.1, activeNoiseBuf.duration - 0.1)
+        : 0;
+      noise.start(t0, startOffset);
+    }
+
+    osc1.stop(stopAt);
+    osc2.stop(stopAt);
+    osc3.stop(stopAt);
+    osc4.stop(stopAt);
+    lfo?.stop(stopAt);
+    noise?.stop(stopAt);
+  }
+
+  /**
    * Generate a frequency-compensated Karplus-Strong physical plucked string buffer.
    * Properly scales per-period damping to `freq` so high notes ring out naturally instead
    * of decaying in a few milliseconds, and uses authentic pluck-position comb filtering
@@ -470,16 +747,18 @@ class WindSynthEngine {
     ctx: BaseAudioContext,
     freq: number,
     durationSec: number,
-    kind: "guitar" | "guzheng"
-  ): AudioBuffer {
+    kind: "guitar" | "guitar-lead" | "guzheng"
+  ): { buffer: AudioBuffer; pitchRatio: number } {
     const sr = ctx.sampleRate;
-    const len = Math.max(4096, Math.min(Math.floor(sr * 2.6), Math.floor(sr * durationSec)));
+    const maxSec = kind === "guitar-lead" ? 5.5 : 3.2;
+    const len = Math.max(4096, Math.min(Math.floor(sr * maxSec), Math.floor(sr * durationSec)));
     const buf = ctx.createBuffer(1, len, sr);
     const out = buf.getChannelData(0);
 
     const safeFreq = Math.max(65, Math.min(2600, freq));
     const exactPeriod = sr / safeFreq;
     const period = Math.max(12, Math.round(exactPeriod));
+    const pitchRatio = period / exactPeriod;
 
     // Step 1: Build realistic excitation burst (finger/pick pluck)
     const raw = new Float32Array(period);
@@ -487,9 +766,9 @@ class WindSynthEngine {
       raw[i] = Math.random() * 2 - 1;
     }
 
-    // Smooth noise differently for warm nylon/steel guitar vs bright tortoiseshell guzheng pick
+    // Smooth noise differently: backing guitar warm (3), solo guitar-lead crisp & resonant (2), guzheng sparkling (1)
     const ring = new Float32Array(period);
-    const passes = kind === "guitar" ? 3 : 1;
+    const passes = kind === "guitar" ? 3 : kind === "guitar-lead" ? 2 : 1;
     let srcArr = raw;
     for (let p = 0; p < passes; p++) {
       const nextArr = new Float32Array(period);
@@ -503,8 +782,8 @@ class WindSynthEngine {
     }
 
     // Apply physical pluck-position comb filter: y[i] = x[i] - x[i - beta*N]
-    // Guitar plucked ~1/5 from bridge (warm, woody); Guzheng plucked ~1/9 from bridge (bright, ringing)
-    const beta = kind === "guzheng" ? 0.11 : 0.21;
+    // Guitar plucked ~1/5 from bridge (warm, woody); solo lead ~1/6 (clear & singing); Guzheng ~1/9 (bright)
+    const beta = kind === "guzheng" ? 0.11 : kind === "guitar-lead" ? 0.17 : 0.21;
     const combDelay = Math.max(1, Math.round(period * beta));
     let mean = 0;
     for (let i = 0; i < period; i++) {
@@ -524,11 +803,22 @@ class WindSynthEngine {
     for (let i = 0; i < period; i++) ring[i] *= norm;
 
     // Step 2: Frequency-compensated Karplus-Strong waveguide decay
-    // Target amplitude after 1 second: Guitar ~0.16 (warm woody decay), Guzheng ~0.34 (long shimmering ring)
-    const targetPerSec = kind === "guzheng" ? 0.34 : 0.16;
+    // Real steel/nylon guitar strings decay gently (~3.5 dB/sec -> ~0.66/sec) and ring 3.5-5+ seconds
+    const highNorm = Math.max(0, Math.min(1, (safeFreq - 110) / 700));
+    const targetPerSec =
+      kind === "guitar-lead"
+        ? 0.68 - highNorm * 0.12 // 0.68 low strings -> 0.56 high frets (long natural sustain)
+        : kind === "guzheng"
+        ? 0.42
+        : 0.30; // Guitar backing: warm, natural sustain
     const decayPerPeriod = Math.pow(targetPerSec, 1 / safeFreq);
-    // Lowpass stretch factor inside the loop: Guitar warms faster, Guzheng retains more sparkle
-    const stretch = kind === "guzheng" ? 0.78 : 0.56;
+    // Higher stretch preserves upper harmonics longer so the plucked string sings instead of dulling out
+    const stretch =
+      kind === "guitar-lead"
+        ? 0.84 + highNorm * 0.08 // 0.84..0.92: rich singing harmonic sustain
+        : kind === "guzheng"
+        ? 0.82
+        : 0.68;
 
     let ptr = 0;
     let prevOut = 0;
@@ -537,19 +827,162 @@ class WindSynthEngine {
       const cur = ring[ptr];
       out[n] = cur;
       const filtered = cur * stretch + ring[nextPtr] * (1 - stretch);
-      // Gentle 1-pole damping for natural string warmth
-      prevOut = filtered * 0.88 + prevOut * 0.12;
-      ring[ptr] = decayPerPeriod * (kind === "guitar" ? prevOut : filtered);
+      if (kind === "guitar") {
+        // Gentle extra warmth for backing chords so they sit behind lead wind melodies
+        prevOut = filtered * 0.92 + prevOut * 0.08;
+        ring[ptr] = decayPerPeriod * prevOut;
+      } else {
+        // Pure Karplus-Strong feedback loop without extra 1-pole loss -> long, singing string ring!
+        ring[ptr] = decayPerPeriod * filtered;
+      }
       ptr = nextPtr;
     }
 
-    // Smooth 45ms fade-out at buffer end
-    const fadeSamples = Math.min(Math.floor(sr * 0.045), Math.floor(len * 0.25));
+    // Smooth 1.2ms fade-in at sample 0 & 80ms fade-out at buffer end
+    const fadeInSamples = Math.min(Math.floor(sr * 0.0012), period, Math.floor(len * 0.05));
+    for (let i = 0; i < fadeInSamples; i++) {
+      out[i] *= i / fadeInSamples;
+    }
+    const fadeSamples = Math.min(Math.floor(sr * 0.08), Math.floor(len * 0.25));
     for (let i = 0; i < fadeSamples; i++) {
       out[len - 1 - i] *= i / fadeSamples;
     }
 
-    return buf;
+    return { buffer: buf, pitchRatio };
+  }
+
+  /**
+   * Dedicated solo Acoustic Guitar Lead voice with natural concert-body resonance:
+   * - Exact-tuned singing Karplus-Strong string waveguide with long natural sustain (3-5s)
+   * - 3-mode wooden body resonance (108 Hz soundhole air, 220 Hz spruce top-plate, 480 Hz upper bout)
+   * - Physically accurate exponential soundboard sustain (`setTargetAtTime`)
+   * - Shared warm stereo acoustic room reverb send
+   */
+  private triggerGuitarLeadAt(
+    ctx: BaseAudioContext,
+    bus: GainNode,
+    absStartTime: number,
+    soundingMidi: number,
+    durationSec: number,
+    volume: number,
+    trackLiveVoice: boolean = true
+  ): void {
+    const safeVol = Math.max(0.001, Math.min(0.6, volume));
+    const safeDur = Math.max(0.12, durationSec);
+    const t0 = trackLiveVoice
+      ? Math.max(ctx.currentTime + 0.006, absStartTime)
+      : Math.max(0.002, absStartTime);
+
+    // Keep within authentic 20-fret acoustic guitar sounding range (D2..E6, MIDI 38..88)
+    let effectiveMidi = soundingMidi;
+    while (effectiveMidi > 88) effectiveMidi -= 12;
+    while (effectiveMidi < 38) effectiveMidi += 12;
+    const freq = midiToFrequency(effectiveMidi);
+
+    // Natural acoustic strings ring freely 3.0-5.2s (longer on bass/open strings)
+    const lowBonus = Math.max(0, (68 - effectiveMidi) / 28) * 1.35;
+    const ringSec = Math.min(5.2, Math.max(safeDur * 2.6, 3.1) + lowBonus);
+
+    const { buffer: pluckBuf, pitchRatio } = this.createPluckedStringBuffer(
+      ctx,
+      freq,
+      ringSec,
+      "guitar-lead"
+    );
+    const src = ctx.createBufferSource();
+    src.buffer = pluckBuf;
+    // Exact fractional-period tuning + tiny natural string tension settle on attack
+    src.playbackRate.setValueAtTime(pitchRatio * 1.0025, t0);
+    src.playbackRate.exponentialRampToValueAtTime(pitchRatio, t0 + 0.024);
+
+    // 3-mode acoustic guitar wooden body resonance
+    const airHole = ctx.createBiquadFilter();
+    airHole.type = "peaking";
+    airHole.frequency.setValueAtTime(108, t0);
+    airHole.Q.setValueAtTime(2.0, t0);
+    airHole.gain.setValueAtTime(4.2, t0);
+
+    const topPlate = ctx.createBiquadFilter();
+    topPlate.type = "peaking";
+    topPlate.frequency.setValueAtTime(220, t0);
+    topPlate.Q.setValueAtTime(1.6, t0);
+    topPlate.gain.setValueAtTime(5.2, t0);
+
+    const upperBout = ctx.createBiquadFilter();
+    upperBout.type = "peaking";
+    upperBout.frequency.setValueAtTime(480, t0);
+    upperBout.Q.setValueAtTime(1.4, t0);
+    upperBout.gain.setValueAtTime(2.4, t0);
+
+    const toneFilter = ctx.createBiquadFilter();
+    toneFilter.type = "lowpass";
+    toneFilter.frequency.setValueAtTime(Math.min(5800, Math.max(3200, freq * 8.0)), t0);
+    toneFilter.frequency.exponentialRampToValueAtTime(
+      Math.min(2800, Math.max(1500, freq * 3.6)),
+      t0 + ringSec
+    );
+    toneFilter.Q.setValueAtTime(0.65, t0);
+
+    const voiceGain = ctx.createGain();
+    voiceGain.gain.value = 0;
+    const peakGain = safeVol * 1.5;
+    voiceGain.gain.setValueAtTime(0, t0);
+    voiceGain.gain.linearRampToValueAtTime(peakGain, t0 + 0.0025);
+    // Let the Karplus-Strong waveguide provide the natural acoustic decay, fading cleanly only at tail
+    voiceGain.gain.setValueAtTime(peakGain, t0 + ringSec * 0.85);
+    voiceGain.gain.linearRampToValueAtTime(0, t0 + ringSec);
+
+    // Physically accurate exponential soundboard fundamental sustain (true e^(-t/tau) decay!)
+    const bodyOsc = ctx.createOscillator();
+    bodyOsc.type = "sine";
+    bodyOsc.frequency.setValueAtTime(freq, t0);
+    const bodyOscGain = ctx.createGain();
+    bodyOscGain.gain.value = 0;
+    const bodyPeak = safeVol * 0.28;
+    const bodyTau = 1.05 + lowBonus * 0.45; // 1.05s..1.65s natural wood sustain time constant
+    bodyOscGain.gain.setValueAtTime(0, t0);
+    bodyOscGain.gain.linearRampToValueAtTime(bodyPeak, t0 + 0.02);
+    bodyOscGain.gain.setTargetAtTime(0, t0 + 0.022, bodyTau);
+    bodyOscGain.gain.setValueAtTime(bodyPeak * Math.exp(-(ringSec * 0.88) / bodyTau), t0 + ringSec * 0.88);
+    bodyOscGain.gain.linearRampToValueAtTime(0, t0 + ringSec);
+
+    src.connect(airHole);
+    airHole.connect(topPlate);
+    topPlate.connect(upperBout);
+    upperBout.connect(toneFilter);
+    toneFilter.connect(voiceGain);
+
+    bodyOsc.connect(bodyOscGain);
+    bodyOscGain.connect(bus);
+    voiceGain.connect(bus);
+
+    // Send a lush portion of the resonant guitar signal into the warm acoustic room convolver
+    const reverbBus = this.getOrCreateGuitarReverbBus(ctx, bus);
+    const reverbSend = ctx.createGain();
+    reverbSend.gain.value = 0.55;
+    voiceGain.connect(reverbSend);
+    bodyOscGain.connect(reverbSend);
+    reverbSend.connect(reverbBus);
+
+    if (trackLiveVoice) {
+      this.activeVoiceGains.add(voiceGain);
+      this.activeVoiceGains.add(bodyOscGain);
+      src.onended = () => {
+        this.activeVoiceGains.delete(voiceGain);
+        this.activeVoiceGains.delete(bodyOscGain);
+        try {
+          voiceGain.disconnect();
+          bodyOscGain.disconnect();
+          reverbSend.disconnect();
+        } catch {
+          // ignore
+        }
+      };
+    }
+
+    src.start(t0);
+    bodyOsc.start(t0);
+    bodyOsc.stop(t0 + ringSec + 0.02);
   }
 
   /**
@@ -674,17 +1107,24 @@ class WindSynthEngine {
     // --- ACOUSTIC GUITAR vs. GUZHENG (Frequency-Compensated Karplus-Strong) ---
     const isGuzheng = backingInst === "guzheng";
     const ringSec = isGuzheng
-      ? Math.min(2.5, Math.max(safeDur * 1.6, 1.35))
-      : Math.min(2.1, Math.max(safeDur * 1.45, 1.1));
+      ? Math.min(2.8, Math.max(safeDur * 1.7, 1.55))
+      : Math.min(2.8, Math.max(safeDur * 1.75, 1.65));
 
-    const pluckBuf = this.createPluckedStringBuffer(ctx, freq, ringSec, backingInst);
+    const { buffer: pluckBuf, pitchRatio } = this.createPluckedStringBuffer(
+      ctx,
+      freq,
+      ringSec,
+      backingInst
+    );
     const src = ctx.createBufferSource();
     src.buffer = pluckBuf;
 
     if (isGuzheng) {
-      // Authentic Guzheng bridge pitch-settle
-      src.playbackRate.setValueAtTime(1.008, t0);
-      src.playbackRate.exponentialRampToValueAtTime(1.0, t0 + 0.038);
+      // Authentic Guzheng bridge pitch-settle (with exact period pitch correction)
+      src.playbackRate.setValueAtTime(pitchRatio * 1.008, t0);
+      src.playbackRate.exponentialRampToValueAtTime(pitchRatio, t0 + 0.038);
+    } else {
+      src.playbackRate.setValueAtTime(pitchRatio, t0);
     }
 
     const voiceGain = ctx.createGain();

@@ -4372,10 +4372,16 @@ body,
     display: none;
   }
 
-  .entry-ribbon .ribbon-btn,
-  .entry-ribbon .ribbon-select {
+  .entry-ribbon .ribbon-btn {
     height: 28px;
     padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .entry-ribbon .ribbon-select {
+    height: 28px;
+    padding: 0 24px 0 8px;
+    background-position: right 7px center;
     font-size: 11.5px;
   }
 
