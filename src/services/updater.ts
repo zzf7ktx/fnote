@@ -1,6 +1,6 @@
 import { isTauriRuntime } from "../library/libraryService";
 
-export const APP_VERSION = "1.0.2";
+export const APP_VERSION = "1.0.3";
 export const GITHUB_REPO = "zzf7ktx/fnote";
 export const RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases`;
 export const WEB_APP_URL = "https://ffnote.vercel.app";
@@ -33,6 +33,25 @@ export function detectPlatform(): AppPlatform {
   if (/Android/i.test(ua)) return "android";
   if (/Windows/i.test(ua)) return "windows";
   return "desktop";
+}
+
+/**
+ * Open an external download or GitHub Release URL reliably across:
+ * - Windows Tauri Desktop (via tauri-plugin-opener -> system browser)
+ * - Android Tauri APK (via tauri-plugin-opener -> Android ACTION_VIEW Intent)
+ * - Web Browser (via window.open)
+ */
+export async function openExternalUrl(url: string): Promise<void> {
+  if (isTauriRuntime()) {
+    try {
+      const { openUrl } = await import("@tauri-apps/plugin-opener");
+      await openUrl(url);
+      return;
+    } catch {
+      // fall through to window.open fallback
+    }
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function parseVersionParts(v: string): [number, number, number] {

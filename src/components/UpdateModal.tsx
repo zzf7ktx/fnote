@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   CheckCircle2,
   Download,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import {
   APP_VERSION,
+  openExternalUrl,
   RELEASES_PAGE_URL,
   UpdateCheckResult,
 } from "../services/updater";
@@ -34,6 +35,19 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   onRecheck,
   onClose,
 }) => {
+  const [openingName, setOpeningName] = useState<string | null>(null);
+
+  const handleOpenLink = async (url: string, label: string) => {
+    setOpeningName(label);
+    try {
+      await openExternalUrl(url);
+    } finally {
+      window.setTimeout(() => {
+        setOpeningName((prev) => (prev === label ? null : prev));
+      }, 1800);
+    }
+  };
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card update-modal" onClick={(e) => e.stopPropagation()}>
@@ -84,18 +98,25 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               </div>
 
               {result.recommendedAsset && result.hasUpdate && (
-                <a
-                  href={result.recommendedAsset.downloadUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                <button
+                  type="button"
                   className="update-download-primary"
+                  onClick={() =>
+                    void handleOpenLink(
+                      result.recommendedAsset!.downloadUrl,
+                      result.recommendedAsset!.name
+                    )
+                  }
                 >
                   <Download size={16} />
-                  Download {result.recommendedAsset.name}{" "}
-                  {result.recommendedAsset.sizeBytes > 0
-                    ? `(${formatSize(result.recommendedAsset.sizeBytes)})`
-                    : ""}
-                </a>
+                  {openingName === result.recommendedAsset.name
+                    ? "Opening download in browser…"
+                    : `Download ${result.recommendedAsset.name}${
+                        result.recommendedAsset.sizeBytes > 0
+                          ? ` (${formatSize(result.recommendedAsset.sizeBytes)})`
+                          : ""
+                      }`}
+                </button>
               )}
 
               {result.notes && (
@@ -112,18 +133,19 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                   </span>
                   <div className="update-assets-list">
                     {result.allAssets.map((asset) => (
-                      <a
+                      <button
                         key={asset.name}
-                        href={asset.downloadUrl}
-                        target="_blank"
-                        rel="noreferrer"
+                        type="button"
                         className="update-asset-row"
+                        onClick={() => void handleOpenLink(asset.downloadUrl, asset.name)}
                       >
-                        <span className="update-asset-name">{asset.name}</span>
+                        <span className="update-asset-name">
+                          {openingName === asset.name ? "Opening download…" : asset.name}
+                        </span>
                         <span className="update-asset-meta">
                           {formatSize(asset.sizeBytes)} <Download size={13} />
                         </span>
-                      </a>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -133,15 +155,25 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
         </div>
 
         <div className="modal-footer review-modal-footer">
-          <a
-            href={result?.releaseUrl || RELEASES_PAGE_URL}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
             className="admin-back-link"
-            style={{ marginTop: 0, display: "inline-flex", alignItems: "center", gap: 5 }}
+            style={{
+              marginTop: 0,
+              background: "none",
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+            }}
+            onClick={() =>
+              void handleOpenLink(result?.releaseUrl || RELEASES_PAGE_URL, "releases")
+            }
           >
             <ExternalLink size={13} /> All GitHub Releases
-          </a>
+          </button>
           <div className="review-footer-actions">
             <button type="button" className="btn-secondary" onClick={onRecheck} disabled={checking}>
               <RefreshCw size={13} className={checking ? "spin" : ""} /> Check Again
