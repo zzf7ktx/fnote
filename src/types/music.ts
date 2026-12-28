@@ -41,7 +41,7 @@ export type BackingTrackVoice =
   | "tin-whistle"
   | "sao-truc-6";
 
-export type BackingStyle = "arpeggio" | "strum" | "block" | "off";
+export type BackingStyle = "arpeggio" | "ballad" | "strum" | "block" | "off";
 
 export type NotationMode = "transposing" | "concert";
 

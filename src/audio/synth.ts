@@ -18,6 +18,12 @@ import {
 } from "../music/theory";
 import { DEFAULT_BACKING_CONFIG, parseMeasureChords } from "../music/chords";
 
+export type ExternalAudioMixMode =
+  | "original"
+  | "karaoke"
+  | "warm-backing"
+  | "lead-focus";
+
 export interface ExternalAudioTrackState {
   name: string;
   url: string;
@@ -25,6 +31,13 @@ export interface ExternalAudioTrackState {
   volume: number; // 0..1
   offsetSec: number; // seconds into audio file corresponding to Bar 1 beat 1
   muted: boolean;
+  /** Real-time Web Audio studio processing mode for uploaded audio */
+  mixMode?: ExternalAudioMixMode;
+  /** Optional playback rate multiplier (synced to Let's Play speed) */
+  playbackRate?: number;
+  /** Optional detected metadata from Audio Auto-Recognize */
+  detectedBpm?: number;
+  detectedKeyLabel?: string;
 }
 
 export type ReviewMixMode = "solo" | "with-backing" | "with-lead" | "with-both";
@@ -135,6 +148,15 @@ class WindSynthEngine {
   } | null = null;
   private playGeneration = 0;
   private audioEl: HTMLAudioElement | null = null;
+  private extAudioNodes: {
+    source: MediaElementAudioSourceNode;
+    outGain: GainNode;
+    origGain: GainNode;
+    karaokeGain: GainNode;
+    warmGain: GainNode;
+    leadGain: GainNode;
+    cleanup: () => void;
+  } | null = null;
 
   private createAcousticRoomImpulse(ctx: BaseAudioContext): AudioBuffer {
     const sr = ctx.sampleRate;
@@ -1338,6 +1360,15 @@ class WindSynthEngine {
     }
     this.activeVoiceGains.clear();
 
+    if (this.extAudioNodes) {
+      try {
+        this.extAudioNodes.cleanup();
+      } catch {
+        // ignore
+      }
+      this.extAudioNodes = null;
+    }
+
     if (this.audioEl) {
       try {
         this.audioEl.pause();
@@ -1345,6 +1376,160 @@ class WindSynthEngine {
         // ignore
       }
       this.audioEl = null;
+    }
+  }
+
+  /**
+   * Build a zero-latency parallel Web Audio processing graph for uploaded MP3/WAV tracks:
+   * - original: unmodified stereo
+   * - karaoke: mid-side center-lead cancellation above 210 Hz while preserving warm mono bass < 210 Hz
+   * - warm-backing: scoops 1.8 kHz lead presence band (-10 dB) so live wind instruments cut through
+   * - lead-focus: mono-summed center emphasis (180..4500 Hz) for learning melodies by ear
+   */
+  private attachExternalAudioGraph(
+    ctx: AudioContext,
+    bus: GainNode,
+    el: HTMLAudioElement,
+    ext: ExternalAudioTrackState
+  ): void {
+    const source = ctx.createMediaElementSource(el);
+    const outGain = ctx.createGain();
+    outGain.connect(bus);
+
+    // 1. Original stereo path
+    const origGain = ctx.createGain();
+    source.connect(origGain);
+    origGain.connect(outGain);
+
+    // 2. Karaoke path (L-R above 210 Hz + intact warm bass < 210 Hz + subtle scooped mid glue)
+    const karaokeGain = ctx.createGain();
+    const splitter = ctx.createChannelSplitter(2);
+    source.connect(splitter);
+
+    const bassSum = ctx.createGain();
+    bassSum.gain.value = 0.55;
+    const bassLp = ctx.createBiquadFilter();
+    bassLp.type = "lowpass";
+    bassLp.frequency.value = 210;
+    bassLp.Q.value = 0.7;
+    splitter.connect(bassSum, 0);
+    splitter.connect(bassSum, 1);
+    bassSum.connect(bassLp);
+    bassLp.connect(karaokeGain);
+
+    const sideL = ctx.createGain();
+    sideL.gain.value = 0.92;
+    const sideR = ctx.createGain();
+    sideR.gain.value = -0.92;
+    const sideHp = ctx.createBiquadFilter();
+    sideHp.type = "highpass";
+    sideHp.frequency.value = 210;
+    sideHp.Q.value = 0.7;
+    splitter.connect(sideL, 0);
+    splitter.connect(sideR, 1);
+    sideL.connect(sideHp);
+    sideR.connect(sideHp);
+    sideHp.connect(karaokeGain);
+
+    // Subtle scooped stereo glue so mono-ish backing instruments don't vanish completely
+    const glueGain = ctx.createGain();
+    glueGain.gain.value = 0.16;
+    const glueNotch = ctx.createBiquadFilter();
+    glueNotch.type = "peaking";
+    glueNotch.frequency.value = 1400;
+    glueNotch.Q.value = 0.7;
+    glueNotch.gain.value = -10;
+    source.connect(glueNotch);
+    glueNotch.connect(glueGain);
+    glueGain.connect(karaokeGain);
+    karaokeGain.connect(outGain);
+
+    // 3. Warm Backing path (tucks lead presence band so live flute/ocarina shines over any mix)
+    const warmGain = ctx.createGain();
+    const warmScoop = ctx.createBiquadFilter();
+    warmScoop.type = "peaking";
+    warmScoop.frequency.value = 1850;
+    warmScoop.Q.value = 0.65;
+    warmScoop.gain.value = -10.5;
+    const warmLp = ctx.createBiquadFilter();
+    warmLp.type = "lowpass";
+    warmLp.frequency.value = 5600;
+    source.connect(warmScoop);
+    warmScoop.connect(warmLp);
+    warmLp.connect(warmGain);
+    warmGain.connect(outGain);
+
+    // 4. Focus Lead path (mono center sum + vocal/melody clarity band)
+    const leadGain = ctx.createGain();
+    const monoSum = ctx.createGain();
+    monoSum.gain.value = 0.65;
+    splitter.connect(monoSum, 0);
+    splitter.connect(monoSum, 1);
+    const leadHp = ctx.createBiquadFilter();
+    leadHp.type = "highpass";
+    leadHp.frequency.value = 180;
+    const leadBoost = ctx.createBiquadFilter();
+    leadBoost.type = "peaking";
+    leadBoost.frequency.value = 1450;
+    leadBoost.Q.value = 0.8;
+    leadBoost.gain.value = 4.5;
+    const leadLp = ctx.createBiquadFilter();
+    leadLp.type = "lowpass";
+    leadLp.frequency.value = 4800;
+    monoSum.connect(leadHp);
+    leadHp.connect(leadBoost);
+    leadBoost.connect(leadLp);
+    leadLp.connect(leadGain);
+    leadGain.connect(outGain);
+
+    this.extAudioNodes = {
+      source,
+      outGain,
+      origGain,
+      karaokeGain,
+      warmGain,
+      leadGain,
+      cleanup: () => {
+        try {
+          source.disconnect();
+          outGain.disconnect();
+        } catch {
+          // ignore
+        }
+      },
+    };
+
+    this.applyExternalAudioParams(ext);
+  }
+
+  private applyExternalAudioParams(ext: ExternalAudioTrackState): void {
+    const nodes = this.extAudioNodes;
+    const ctx = this.ctx;
+    if (!nodes || !ctx) return;
+    const now = ctx.currentTime;
+    const mode = ext.mixMode ?? "original";
+    const vol = ext.muted ? 0 : Math.max(0, Math.min(1.2, ext.volume));
+
+    nodes.outGain.gain.setTargetAtTime(vol, now, 0.02);
+    nodes.origGain.gain.setTargetAtTime(mode === "original" ? 1 : 0, now, 0.025);
+    nodes.karaokeGain.gain.setTargetAtTime(mode === "karaoke" ? 1 : 0, now, 0.025);
+    nodes.warmGain.gain.setTargetAtTime(mode === "warm-backing" ? 1 : 0, now, 0.025);
+    nodes.leadGain.gain.setTargetAtTime(mode === "lead-focus" ? 1 : 0, now, 0.025);
+
+    if (this.audioEl && ext.playbackRate && Number.isFinite(ext.playbackRate)) {
+      this.audioEl.playbackRate = Math.max(0.5, Math.min(2.0, ext.playbackRate));
+    }
+  }
+
+  /**
+   * Update live volume, mute, or Karaoke/Warm-Backing/Focus-Lead mix mode without restarting playback!
+   */
+  public updateExternalAudioLive(ext: ExternalAudioTrackState | null): void {
+    if (!ext) return;
+    if (this.extAudioNodes) {
+      this.applyExternalAudioParams(ext);
+    } else if (this.audioEl) {
+      this.audioEl.volume = ext.muted ? 0 : Math.max(0, Math.min(1, ext.volume));
     }
   }
 
@@ -1644,6 +1829,33 @@ class WindSynthEngine {
                   });
                 });
               }
+            }
+          } else if (backing.style === "ballad") {
+            // Flowing Guzheng / Piano Ballad: resonant bass + fifth + expressive upper shimmer
+            const bass = soundingChord[0];
+            const fifth = soundingChord[2] ?? soundingChord[1] ?? bass + 7;
+            const third = soundingChord[1] ?? bass + 4;
+            const high = soundingChord[3] ?? bass + 12;
+            const balladSteps: Array<{ beat: number; midi: number; dur: number; vel: number }> = [
+              { beat: 0, midi: bass, dur: Math.min(segBeats, 2.2), vel: 1.05 },
+              { beat: 0.5, midi: fifth, dur: 1.4, vel: 0.62 },
+              { beat: 1.0, midi: high, dur: 1.5, vel: 0.72 },
+              { beat: 1.5, midi: third, dur: 1.1, vel: 0.56 },
+              { beat: 2.0, midi: bass, dur: Math.min(segBeats - 2, 1.8), vel: 0.78 },
+              { beat: 2.5, midi: fifth, dur: 1.1, vel: 0.58 },
+              { beat: 3.0, midi: high, dur: 1.2, vel: 0.68 },
+              { beat: 3.5, midi: third, dur: 0.8, vel: 0.5 },
+            ];
+            for (const step of balladSteps) {
+              if (step.beat >= segBeats - 0.05) break;
+              events.push({
+                kind: "backing",
+                timeSec: segStart + step.beat * effSecPerBeat,
+                durationSec: Math.max(0.25, step.dur * effSecPerBeat),
+                soundingMidi: step.midi,
+                instrument: backing.instrument,
+                volume: baseVol * step.vel,
+              });
             }
           } else {
             // Arpeggio: flowing 8th-note broken chord
@@ -1954,12 +2166,27 @@ class WindSynthEngine {
       const LOOKAHEAD_SEC = 0.28;
       const TICK_MS = 55;
 
-      // Start optional external MP3 / WAV backing track
-      if (externalAudio && externalAudio.url && !externalAudio.muted) {
+      // Start optional external MP3 / WAV backing track through Web Audio studio processor
+      if (externalAudio && externalAudio.url) {
         const el = new Audio(externalAudio.url);
-        el.volume = Math.max(0, Math.min(1, externalAudio.volume));
+        el.crossOrigin = "anonymous";
+        el.volume = 1.0; // Gain controlled cleanly via Web Audio outGain
+        const rate = externalAudio.playbackRate ?? 1.0;
+        el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+        if ("preservesPitch" in el) {
+          (el as HTMLAudioElement & { preservesPitch: boolean }).preservesPitch = true;
+        }
         this.audioEl = el;
-        const targetPos = externalAudio.offsetSec + skippedSec + resumeOffsetSec;
+
+        try {
+          this.attachExternalAudioGraph(ctx, bus, el, externalAudio);
+        } catch {
+          // Fallback to plain element volume if MediaElementSource cannot attach
+          el.volume = externalAudio.muted ? 0 : Math.max(0, Math.min(1, externalAudio.volume));
+        }
+
+        // Convert score playback time to original audio file seconds (accounting for practiceSpeed rate)
+        const targetPos = externalAudio.offsetSec + (skippedSec + resumeOffsetSec) * rate;
 
         if (targetPos >= 0) {
           el.currentTime = Math.min(externalAudio.durationSec || 9999, targetPos);
@@ -1970,7 +2197,7 @@ class WindSynthEngine {
           }, 30);
           this.timers.push(id);
         } else {
-          const delayMs = Math.max(0, Math.round((0.03 - targetPos) * 1000));
+          const delayMs = Math.max(0, Math.round((0.03 - targetPos / Math.max(0.5, rate)) * 1000));
           const id = window.setTimeout(() => {
             if (this.isPlayingFlag && this.playGeneration === gen && this.audioEl === el) {
               el.currentTime = 0;

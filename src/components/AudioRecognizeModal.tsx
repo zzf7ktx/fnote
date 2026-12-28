@@ -1,0 +1,1015 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AudioWaveform,
+  Check,
+  Headphones,
+  Loader2,
+  Pause,
+  Play,
+  SlidersHorizontal,
+  Sparkles,
+  Upload,
+  X,
+} from "lucide-react";
+import { BackingInstrument, ScoreDocument } from "../types/music";
+import { INSTRUMENTS } from "../music/fingerings";
+import { KEY_SIGNATURES } from "../music/theory";
+import {
+  analyzeAudioFile,
+  AudioAnalysisData,
+  BackingTrack2Mode,
+  buildScoreFromAnalysis,
+  DetectedSection,
+  getDefaultTranscriptionOptions,
+  LeadTargetMode,
+  TranscriptionOptions,
+  TranscriptionPreviewResult,
+} from "../audio/audioTranscriber";
+import { ExternalAudioMixMode, synth } from "../audio/synth";
+
+export interface ApplyRecognizedAudioPayload {
+  result: TranscriptionPreviewResult;
+  mode: "full" | "backing-only";
+  attachAudio: boolean;
+  attachMixMode: ExternalAudioMixMode;
+  firstBeatSec: number;
+  detectedBpm: number;
+  detectedKeyLabel: string;
+  file: File;
+}
+
+interface AudioRecognizeModalProps {
+  file: File | null;
+  currentScore: ScoreDocument;
+  onSelectFile: (file: File) => void;
+  onApply: (payload: ApplyRecognizedAudioPayload) => void;
+  onClose: () => void;
+}
+
+const TIME_SIG_OPTS = [
+  { beats: 4, beatValue: 4, label: "4/4" },
+  { beats: 3, beatValue: 4, label: "3/4" },
+  { beats: 6, beatValue: 8, label: "6/8" },
+  { beats: 2, beatValue: 4, label: "2/4" },
+];
+
+const BACKING_MODES: { id: BackingTrack2Mode; label: string; desc: string }[] = [
+  {
+    id: "transcribed-backing",
+    label: "Real Backing",
+    desc: "Actual transcribed bass & residual accompaniment notes on Track 2",
+  },
+  {
+    id: "ballad-arpeggio",
+    label: "Ballad Arp",
+    desc: "Flowing Guzheng/Piano 8th-note chord arpeggios on Track 2",
+  },
+  {
+    id: "bass-harmony",
+    label: "Bass + Chords",
+    desc: "Bass root & chord stacks on Track 2",
+  },
+  {
+    id: "chords-only",
+    label: "Chords Only",
+    desc: "Chord symbols only (auto-played by backing synth)",
+  },
+];
+
+const BACKING_VOICES: { id: BackingInstrument; label: string }[] = [
+  { id: "guzheng", label: "Guzheng" },
+  { id: "piano", label: "Piano" },
+  { id: "guitar", label: "Guitar" },
+];
+
+const LEAD_TARGETS: { id: LeadTargetMode; label: string; desc: string }[] = [
+  {
+    id: "wind-ocarina",
+    label: "Ocarina / Wind",
+    desc: "Separates pure-tone Ocarina, Flute, or Whistle lead from Guitar/Guzheng/Piano backing",
+  },
+  {
+    id: "auto",
+    label: "Auto (All Leads)",
+    desc: "Tracks predominant melody across Guzheng, Vocals, Erhu, Ocarina, and Flute",
+  },
+  {
+    id: "vocal",
+    label: "Vocal Focus",
+    desc: "Focus on singing vocal range (C3–G5)",
+  },
+  {
+    id: "high-lead",
+    label: "High Lead",
+    desc: "Focus on upper melody lines (C4–C7)",
+  },
+];
+
+function fmtTime(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
+  file,
+  currentScore,
+  onSelectFile,
+  onApply,
+  onClose,
+}) => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [progressPct, setProgressPct] = useState(0);
+  const [progressStage, setProgressStage] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<AudioAnalysisData | null>(null);
+  const [options, setOptions] = useState<TranscriptionOptions | null>(null);
+  const [selectedSectionId, setSelectedSectionId] = useState<string>("all");
+  const [attachAudio, setAttachAudio] = useState(true);
+  const [attachMixMode, setAttachMixMode] = useState<ExternalAudioMixMode>("karaoke");
+  const [previewMode, setPreviewMode] = useState<"off" | "synth" | "ab">("off");
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const previewUrlRef = useRef<string | null>(null);
+  const tapTimesRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    if (file) {
+      previewUrlRef.current = URL.createObjectURL(file);
+    }
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
+    };
+  }, [file]);
+
+  useEffect(() => {
+    return () => {
+      synth.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!file) {
+      setAnalysis(null);
+      setOptions(null);
+      setError(null);
+      setAnalyzing(false);
+      setSelectedSectionId("all");
+      return;
+    }
+
+    let cancelled = false;
+    synth.stop();
+    setPreviewMode("off");
+    setAnalyzing(true);
+    setError(null);
+    setSelectedSectionId("all");
+    setProgressPct(2);
+    setProgressStage(`Decoding "${file.name}"...`);
+
+    analyzeAudioFile(file, {
+      maxDurationSec: 240,
+      onProgress: (pct, stage) => {
+        if (cancelled) return;
+        setProgressPct(pct);
+        setProgressStage(stage);
+      },
+    })
+      .then((data) => {
+        if (cancelled) return;
+        setAnalysis(data);
+        setOptions(getDefaultTranscriptionOptions(data, currentScore));
+        setAnalyzing(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setAnalyzing(false);
+        setError(
+          err instanceof Error
+            ? `Could not decode audio: ${err.message}`
+            : "Could not decode this audio file. Try MP3, WAV, M4A, or OGG."
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [file]);
+
+  const preview: TranscriptionPreviewResult | null = useMemo(() => {
+    if (!analysis || !options) return null;
+    return buildScoreFromAnalysis(analysis, currentScore, options);
+  }, [analysis, currentScore, options]);
+
+  const updateOpt = (patch: Partial<TranscriptionOptions>) => {
+    if (previewMode !== "off") {
+      synth.stop();
+      setPreviewMode("off");
+    }
+    setOptions((prev) => (prev ? { ...prev, ...patch } : prev));
+  };
+
+  const handleSelectSection = (sec: DetectedSection | null) => {
+    if (!analysis) return;
+    if (!sec) {
+      setSelectedSectionId("all");
+      updateOpt({
+        rangeStartSec: undefined,
+        rangeEndSec: undefined,
+      });
+      return;
+    }
+    setSelectedSectionId(sec.id);
+    const nextTarget: LeadTargetMode =
+      sec.character === "wind"
+        ? "wind-ocarina"
+        : sec.character === "vocal"
+        ? "vocal"
+        : analysis.recommendedLeadTarget === "wind-ocarina"
+        ? "wind-ocarina"
+        : "auto";
+    updateOpt({
+      rangeStartSec: sec.startSec,
+      rangeEndSec: sec.endSec,
+      leadTarget: nextTarget,
+    });
+  };
+
+  const handleTapTempo = () => {
+    const now = performance.now();
+    const list = tapTimesRef.current.filter((t) => now - t < 2400);
+    list.push(now);
+    tapTimesRef.current = list.slice(-6);
+    if (list.length >= 2) {
+      let sum = 0;
+      for (let i = 1; i < list.length; i++) sum += list[i] - list[i - 1];
+      const avgMs = sum / (list.length - 1);
+      const tappedBpm = Math.max(40, Math.min(220, Math.round(60000 / avgMs)));
+      updateOpt({ bpm: tappedBpm });
+    }
+  };
+
+  const handleTogglePreviewPlay = (mode: "synth" | "ab") => {
+    if (!preview || !options || !analysis) return;
+    if (previewMode === mode) {
+      synth.stop();
+      setPreviewMode("off");
+      return;
+    }
+    synth.stop();
+    setPreviewMode(mode);
+    synth.playScore(preview.score, {
+      startMeasureIndex: 0,
+      metronome: false,
+      loop: false,
+      externalAudio:
+        mode === "ab" && previewUrlRef.current
+          ? {
+              name: analysis.fileName,
+              url: previewUrlRef.current,
+              durationSec: analysis.durationSec,
+              volume: 0.55,
+              offsetSec: preview.effectiveOffsetSec,
+              muted: false,
+              mixMode: "original",
+            }
+          : null,
+      onComplete: () => setPreviewMode("off"),
+    });
+  };
+
+  const handleApplyClick = (mode: "full" | "backing-only") => {
+    if (!preview || !file || !options || !analysis) return;
+    synth.stop();
+    setPreviewMode("off");
+    onApply({
+      result: preview,
+      mode,
+      attachAudio,
+      attachMixMode,
+      firstBeatSec: preview.effectiveOffsetSec,
+      detectedBpm: options.bpm,
+      detectedKeyLabel: analysis.detectedKeyLabel,
+      file,
+    });
+  };
+
+  const instName = INSTRUMENTS[currentScore.instrument]?.shortName ?? currentScore.instrument;
+
+  const mixBadgeLabel =
+    preview?.mixType === "lead-and-backing"
+      ? "Lead + Backing Mix"
+      : preview?.mixType === "lead-only"
+      ? "Lead Melody Detected"
+      : "Backing / Instrumental";
+
+  return (
+    <div
+      className="modal-backdrop"
+      onClick={() => {
+        synth.stop();
+        onClose();
+      }}
+    >
+      <div
+        className="modal-card audio-rec-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header audio-rec-header">
+          <div className="audio-rec-title-wrap">
+            <div className="audio-rec-icon">
+              <AudioWaveform size={20} />
+            </div>
+            <div>
+              <h2>Auto-Recognize Lead &amp; Backing</h2>
+              <p className="modal-subtitle">
+                Multi-F0 spectral peeling · extracts melody (Track 1), real backing &amp; chords (Track 2), and song sections
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="icon-btn-sm"
+            onClick={() => {
+              synth.stop();
+              onClose();
+            }}
+            title="Close"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac"
+          style={{ display: "none" }}
+          onChange={(e) => {
+            const picked = e.target.files?.[0];
+            if (picked) onSelectFile(picked);
+            e.target.value = "";
+          }}
+        />
+
+        <div className="modal-body audio-rec-body">
+          {!file ? (
+            <div
+              className="audio-dropzone"
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const dropped = e.dataTransfer.files?.[0];
+                if (dropped) onSelectFile(dropped);
+              }}
+            >
+              <Upload size={28} />
+              <strong>Upload an Audio File (MP3, WAV, M4A, OGG)</strong>
+              <p>
+                Automatically detects Tempo, Key, Musical Sections (Intro, Vocal, Solo, Flute), Lead Melody (Track 1), and Real Backing Notes + Chords (Track 2).
+              </p>
+              <button type="button" className="btn-primary">
+                Choose Audio File
+              </button>
+            </div>
+          ) : analyzing ? (
+            <div className="audio-rec-progress-box">
+              <Loader2 size={28} className="spin" />
+              <strong>{progressStage || "Analyzing audio..."}</strong>
+              <div className="audio-progress-track">
+                <div
+                  className="audio-progress-fill"
+                  style={{ width: `${Math.max(4, Math.min(100, progressPct))}%` }}
+                />
+              </div>
+              <span className="audio-progress-meta">
+                {file.name} · {progressPct}%
+              </span>
+            </div>
+          ) : error ? (
+            <div className="audio-rec-error">
+              <p>{error}</p>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload size={14} /> Try Another Audio File
+              </button>
+            </div>
+          ) : analysis && options && preview ? (
+            <>
+              {/* Top File + Mix Detection Summary */}
+              <div className="audio-rec-summary">
+                <div className="audio-rec-file-row">
+                  <div className="audio-rec-file-meta">
+                    <strong className="audio-rec-filename" title={analysis.fileName}>
+                      {analysis.fileName}
+                    </strong>
+                    <span className="audio-rec-duration">
+                      {fmtTime(analysis.durationSec)}
+                    </span>
+                  </div>
+                  <div className="audio-rec-badges">
+                    <span className={`audio-mix-badge mix-${preview.mixType}`}>
+                      <Sparkles size={12} /> {mixBadgeLabel}
+                    </span>
+                    {analysis.recommendedLeadTarget === "wind-ocarina" ? (
+                      <span className="audio-tech-badge">Ocarina / Wind Lead</span>
+                    ) : (
+                      <span className="audio-tech-badge">Multi-F0 Peeling</span>
+                    )}
+                    <span className="audio-tech-badge">
+                      Backing: {analysis.detectedBackingInstrument} ({analysis.detectedBackingStyle})
+                    </span>
+                    {analysis.isPentatonic && (
+                      <span className="audio-tech-badge">Pentatonic</span>
+                    )}
+                    {analysis.musicEndSec < analysis.analyzedDurationSec - 4 && (
+                      <span className="audio-tech-badge">
+                        Music ends {fmtTime(analysis.musicEndSec)}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="btn-chip"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      Change File
+                    </button>
+                  </div>
+                </div>
+
+                {/* Key Metrics Grid */}
+                <div className="audio-stat-grid">
+                  <div className="audio-stat-card">
+                    <span>Tempo</span>
+                    <strong>{options.bpm} BPM</strong>
+                  </div>
+                  <div className="audio-stat-card">
+                    <span>Detected Key</span>
+                    <strong>{analysis.detectedKeyLabel}</strong>
+                  </div>
+                  <div className="audio-stat-card">
+                    <span>Lead Melody (Track 1)</span>
+                    <strong>
+                      {preview.totalLeadNotes} notes · {preview.leadBarsCount}/{preview.totalBars} bars
+                    </strong>
+                  </div>
+                  <div className="audio-stat-card">
+                    <span>Backing Chords</span>
+                    <strong>
+                      {preview.uniqueChords.length > 0
+                        ? preview.uniqueChords.slice(0, 5).join(" · ") +
+                          (preview.uniqueChords.length > 5 ? "…" : "")
+                        : "None"}
+                    </strong>
+                  </div>
+                </div>
+
+                {/* Clickable Auto-Detected Musical Sections */}
+                {analysis.sections.length > 1 && (
+                  <div className="audio-sections-wrap">
+                    <div className="audio-sections-head">
+                      <span>Detected Song Sections (click to transcribe one part or full song):</span>
+                    </div>
+                    <div className="audio-sections-row">
+                      <button
+                        type="button"
+                        className={`audio-sec-pill ${selectedSectionId === "all" ? "is-active" : ""}`}
+                        onClick={() => handleSelectSection(null)}
+                      >
+                        <strong>Full Song</strong>
+                        <span>
+                          0:00–{fmtTime(analysis.analyzedDurationSec)}
+                        </span>
+                      </button>
+                      {analysis.sections.map((sec) => (
+                        <button
+                          key={sec.id}
+                          type="button"
+                          className={`audio-sec-pill char-${sec.character} ${
+                            selectedSectionId === sec.id ? "is-active" : ""
+                          }`}
+                          onClick={() => handleSelectSection(sec)}
+                        >
+                          <strong>{sec.label}</strong>
+                          <span>
+                            {fmtTime(sec.startSec)}–{fmtTime(sec.endSec)}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Dual-Lane Lead vs Backing Energy Visualizer */}
+                <div className="audio-lane-viz">
+                  <div className="audio-lane-legend">
+                    <span>
+                      <i className="lane-dot lead" /> Upper Melody Energy
+                    </span>
+                    <span>
+                      <i className="lane-dot backing" /> Low / Backing Energy
+                    </span>
+                    {selectedSectionId !== "all" && options.rangeStartSec !== undefined && (
+                      <span className="lane-intro-note">
+                        Selected: {fmtTime(options.rangeStartSec)} –{" "}
+                        {fmtTime(options.rangeEndSec ?? analysis.analyzedDurationSec)}
+                      </span>
+                    )}
+                  </div>
+                  <svg
+                    viewBox="0 0 600 64"
+                    className="audio-lane-svg"
+                    preserveAspectRatio="none"
+                    aria-label="Lead and backing activity profile"
+                  >
+                    {options.rangeStartSec !== undefined && (
+                      <rect
+                        x={(options.rangeStartSec / Math.max(1, analysis.analyzedDurationSec)) * 600}
+                        y={0}
+                        width={
+                          (((options.rangeEndSec ?? analysis.analyzedDurationSec) -
+                            options.rangeStartSec) /
+                            Math.max(1, analysis.analyzedDurationSec)) *
+                          600
+                        }
+                        height={64}
+                        fill="rgba(15, 118, 110, 0.14)"
+                      />
+                    )}
+                    <line x1={0} y1={32} x2={600} y2={32} stroke="#dfd6c5" strokeWidth={1} />
+                    {analysis.leadEnvelope.map((val, idx) => {
+                      const x = (idx / analysis.leadEnvelope.length) * 600;
+                      const w = 600 / analysis.leadEnvelope.length - 0.7;
+                      const hLead = Math.max(1.5, val * 28);
+                      const hBack = Math.max(1.5, (analysis.backingEnvelope[idx] ?? 0) * 28);
+                      return (
+                        <g key={idx}>
+                          <rect
+                            x={x}
+                            y={31 - hLead}
+                            width={Math.max(1.3, w)}
+                            height={hLead}
+                            rx={1}
+                            fill="#0f766e"
+                            opacity={0.85}
+                          />
+                          <rect
+                            x={x}
+                            y={33}
+                            width={Math.max(1.3, w)}
+                            height={hBack}
+                            rx={1}
+                            fill="#d97706"
+                            opacity={0.78}
+                          />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+
+                {/* Recognized Bar Map Strip */}
+                <div className="audio-bars-strip" aria-label="Recognized bars preview">
+                  {preview.bars.slice(0, 32).map((b) => (
+                    <div
+                      key={b.barNumber}
+                      className={`audio-bar-pill role-${b.role}`}
+                      title={`Bar ${b.barNumber}: ${b.chord || "No chord"} · ${b.leadNoteCount} lead notes · ${b.backingNoteCount} backing notes`}
+                    >
+                      <span className="bar-pill-num">
+                        {b.sectionLabel ? `${b.barNumber}·${b.sectionLabel.split(" ")[0]}` : `B${b.barNumber}`}
+                      </span>
+                      <strong className="bar-pill-chord">{b.chord || "—"}</strong>
+                      <span className="bar-pill-role">
+                        {b.role === "lead-and-backing"
+                          ? "L+B"
+                          : b.role === "lead-only"
+                          ? "Lead"
+                          : b.role === "backing-only"
+                          ? "Back"
+                          : "Rest"}
+                      </span>
+                    </div>
+                  ))}
+                  {preview.bars.length > 32 && (
+                    <div className="audio-bar-pill role-silence">
+                      <span className="bar-pill-num">+{preview.bars.length - 32}</span>
+                      <strong className="bar-pill-chord">more</strong>
+                      <span className="bar-pill-role">bars</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Instant Tuning Controls */}
+              <div className="audio-rec-controls">
+                <div className="field-group">
+                  <label>Lead Melody Focus</label>
+                  <div className="btn-grid-4">
+                    {LEAD_TARGETS.map((lt) => (
+                      <button
+                        key={lt.id}
+                        type="button"
+                        className={`btn-chip ${options.leadTarget === lt.id ? "is-active" : ""}`}
+                        title={lt.desc}
+                        onClick={() => updateOpt({ leadTarget: lt.id })}
+                      >
+                        {lt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="audio-ctrl-row">
+                  <div className="field-group">
+                    <label>Tempo (BPM)</label>
+                    <div className="audio-bpm-ctrl">
+                      <input
+                        type="number"
+                        min={40}
+                        max={220}
+                        className="text-input"
+                        value={options.bpm}
+                        onChange={(e) =>
+                          updateOpt({
+                            bpm: Math.max(40, Math.min(220, Number(e.target.value) || 96)),
+                          })
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="btn-chip"
+                        title="Tap along with the beat to set exact BPM"
+                        onClick={handleTapTempo}
+                      >
+                        Tap
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-chip"
+                        title="Half-time (÷2)"
+                        onClick={() =>
+                          updateOpt({ bpm: Math.max(40, Math.round(options.bpm / 2)) })
+                        }
+                      >
+                        ÷2
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-chip"
+                        title="Double-time (×2)"
+                        onClick={() =>
+                          updateOpt({ bpm: Math.min(220, Math.round(options.bpm * 2)) })
+                        }
+                      >
+                        ×2
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="field-group">
+                    <label>Time Signature</label>
+                    <div className="btn-grid-4">
+                      {TIME_SIG_OPTS.map((ts) => (
+                        <button
+                          key={ts.label}
+                          type="button"
+                          className={`btn-chip ${
+                            options.timeSignature.beats === ts.beats &&
+                            options.timeSignature.beatValue === ts.beatValue
+                              ? "is-active"
+                              : ""
+                          }`}
+                          onClick={() =>
+                            updateOpt({
+                              timeSignature: { beats: ts.beats, beatValue: ts.beatValue },
+                            })
+                          }
+                        >
+                          {ts.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="field-group">
+                    <label>Key Signature</label>
+                    <select
+                      className="select-input"
+                      value={options.keyFifths}
+                      onChange={(e) => updateOpt({ keyFifths: Number(e.target.value) })}
+                    >
+                      {KEY_SIGNATURES.map((k) => (
+                        <option key={k.fifths} value={k.fifths}>
+                          {k.name} ({k.minorName})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="audio-ctrl-row">
+                  <div className="field-group">
+                    <label>Backing Track 2 Arrangement</label>
+                    <div className="btn-grid-4">
+                      {BACKING_MODES.map((bm) => (
+                        <button
+                          key={bm.id}
+                          type="button"
+                          className={`btn-chip ${options.backingMode === bm.id ? "is-active" : ""}`}
+                          title={bm.desc}
+                          onClick={() => updateOpt({ backingMode: bm.id })}
+                        >
+                          {bm.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="field-group">
+                    <label>Backing Voice</label>
+                    <div className="btn-grid-3">
+                      {BACKING_VOICES.map((bv) => (
+                        <button
+                          key={bv.id}
+                          type="button"
+                          className={`btn-chip ${
+                            options.backingInstrument === bv.id ? "is-active" : ""
+                          }`}
+                          onClick={() => updateOpt({ backingInstrument: bv.id })}
+                        >
+                          {bv.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="audio-check-grid">
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={options.autoFitToInstrument}
+                      onChange={(e) =>
+                        updateOpt({ autoFitToInstrument: e.target.checked })
+                      }
+                    />
+                    <span>
+                      Auto-Fit Lead to {instName}
+                      {preview.autoFitShift !== 0
+                        ? ` (${preview.autoFitShift > 0 ? "+" : ""}${preview.autoFitShift} st)`
+                        : ""}
+                    </span>
+                  </label>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={options.snapToScale}
+                      onChange={(e) => updateOpt({ snapToScale: e.target.checked })}
+                    />
+                    <span>Clean vibrato / snap to key scale</span>
+                  </label>
+                  <label
+                    className="check-row"
+                    title="Gently absorb isolated 1-step (eighth-note) rests between notes without stretching durations"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={options.reduceShortRests}
+                      onChange={(e) => updateOpt({ reduceShortRests: e.target.checked })}
+                    />
+                    <span>Reduce short 1-step rests</span>
+                  </label>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={attachAudio}
+                      onChange={(e) => setAttachAudio(e.target.checked)}
+                    />
+                    <span>
+                      Attach audio synced ({fmtTime(preview.effectiveOffsetSec)}) as{" "}
+                      <select
+                        className="inline-mini-select"
+                        value={attachMixMode}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) =>
+                          setAttachMixMode(e.target.value as ExternalAudioMixMode)
+                        }
+                      >
+                        <option value="karaoke">Karaoke (Reduce Lead)</option>
+                        <option value="warm-backing">Warm Backing</option>
+                        <option value="original">Original Full Mix</option>
+                        <option value="lead-focus">Focus Lead</option>
+                      </select>
+                    </span>
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  className="audio-adv-toggle"
+                  onClick={() => setShowAdvanced((v) => !v)}
+                >
+                  <SlidersHorizontal size={13} />
+                  {showAdvanced ? "Hide Fine-Tuning" : "Fine-Tune Sensitivity, Grid & Start Offset"}
+                </button>
+
+                {showAdvanced && (
+                  <div className="audio-adv-panel">
+                    <div className="field-group">
+                      <label>
+                        Lead Sensitivity ({Math.round(options.leadSensitivity * 100)}%)
+                      </label>
+                      <input
+                        type="range"
+                        min={20}
+                        max={85}
+                        value={Math.round(options.leadSensitivity * 100)}
+                        onChange={(e) =>
+                          updateOpt({ leadSensitivity: Number(e.target.value) / 100 })
+                        }
+                      />
+                    </div>
+
+                    <div className="field-group">
+                      <label>Rhythm Quantization</label>
+                      <div className="btn-grid-2">
+                        <button
+                          type="button"
+                          className={`btn-chip ${options.gridStepBeats === 0.5 ? "is-active" : ""}`}
+                          onClick={() => updateOpt({ gridStepBeats: 0.5 })}
+                        >
+                          1/8 Notes (Clean)
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn-chip ${options.gridStepBeats === 0.25 ? "is-active" : ""}`}
+                          onClick={() => updateOpt({ gridStepBeats: 0.25 })}
+                        >
+                          1/16 Notes (Detailed)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="field-group">
+                      <label>Beat 1 Offset: {options.firstBeatSec.toFixed(2)}s</label>
+                      <div className="audio-bpm-ctrl">
+                        <input
+                          type="number"
+                          step={0.05}
+                          min={0}
+                          max={Math.max(10, Math.floor(analysis.durationSec))}
+                          className="text-input"
+                          value={options.firstBeatSec}
+                          onChange={(e) =>
+                            updateOpt({ firstBeatSec: Math.max(0, Number(e.target.value) || 0) })
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="btn-chip"
+                          title="Shift Beat 1 earlier by half a beat"
+                          onClick={() => {
+                            const halfBeat = 30 / Math.max(40, options.bpm);
+                            updateOpt({
+                              firstBeatSec: Number(
+                                Math.max(0, options.firstBeatSec - halfBeat).toFixed(3)
+                              ),
+                            });
+                          }}
+                        >
+                          −½B
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-chip"
+                          title="Shift Beat 1 later by half a beat (fixes pickup bar alignment)"
+                          onClick={() => {
+                            const halfBeat = 30 / Math.max(40, options.bpm);
+                            updateOpt({
+                              firstBeatSec: Number((options.firstBeatSec + halfBeat).toFixed(3)),
+                            });
+                          }}
+                        >
+                          +½B
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-chip"
+                          title="Shift Beat 1 later by 1 full beat"
+                          onClick={() => {
+                            const oneBeat = 60 / Math.max(40, options.bpm);
+                            updateOpt({
+                              firstBeatSec: Number((options.firstBeatSec + oneBeat).toFixed(3)),
+                            });
+                          }}
+                        >
+                          +1B
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6, alignSelf: "end" }}>
+                      <label className="check-row">
+                        <input
+                          type="checkbox"
+                          checked={options.allowSplitBarChords}
+                          onChange={(e) =>
+                            updateOpt({ allowSplitBarChords: e.target.checked })
+                          }
+                        />
+                        <span>Allow 2 chords per bar</span>
+                      </label>
+                      <label className="check-row">
+                        <input
+                          type="checkbox"
+                          checked={options.markBackingOnlyBars}
+                          onChange={(e) =>
+                            updateOpt({ markBackingOnlyBars: e.target.checked })
+                          }
+                        />
+                        <span>Mark backing-only Intro bars</span>
+                      </label>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : null}
+        </div>
+
+        <div className="modal-footer audio-rec-footer">
+          <div className="audio-footer-left">
+            {preview && (
+              <>
+                <button
+                  type="button"
+                  className={`btn-secondary ${previewMode === "synth" ? "is-playing-preview" : ""}`}
+                  onClick={() => handleTogglePreviewPlay("synth")}
+                  title="Hear recognized Lead + Backing synth"
+                >
+                  {previewMode === "synth" ? <Pause size={14} /> : <Play size={14} />}
+                  {previewMode === "synth" ? "Stop" : "Preview Synth"}
+                </button>
+                <button
+                  type="button"
+                  className={`btn-secondary ${previewMode === "ab" ? "is-playing-preview" : ""}`}
+                  onClick={() => handleTogglePreviewPlay("ab")}
+                  title="Hear recognized synth mixed over original audio to verify sync & pitch"
+                >
+                  {previewMode === "ab" ? <Pause size={14} /> : <Play size={14} />}
+                  {previewMode === "ab" ? "Stop A/B" : "A/B + Original"}
+                </button>
+              </>
+            )}
+          </div>
+          <div className="audio-footer-right">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                synth.stop();
+                onClose();
+              }}
+            >
+              Cancel
+            </button>
+            {preview && (
+              <>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  title="Keep your current Lead melody and only apply the recognized Backing chords & Track 2"
+                  onClick={() => handleApplyClick("backing-only")}
+                >
+                  <Headphones size={14} /> Backing Only
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => handleApplyClick("full")}
+                >
+                  <Check size={14} /> Apply Lead + Backing
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

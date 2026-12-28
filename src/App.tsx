@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AudioWaveform,
   Award,
   BookOpen,
   Download,
@@ -68,7 +69,7 @@ import {
   parseQuickNotation,
   transposeScore,
 } from "./music/transpose";
-import { ExternalAudioTrackState, synth } from "./audio/synth";
+import { ExternalAudioMixMode, ExternalAudioTrackState, synth } from "./audio/synth";
 import { guitarRecorder, RecordedTake } from "./audio/recorder";
 import {
   LiveCoachStatus,
@@ -100,6 +101,10 @@ import {
   FingeringChartModal,
   QuickEntryModal,
 } from "./components/QuickEntryModal";
+import {
+  ApplyRecognizedAudioPayload,
+  AudioRecognizeModal,
+} from "./components/AudioRecognizeModal";
 import {
   getDefaultLibraryDir,
   getDefaultSharedLibraryUrl,
@@ -176,6 +181,9 @@ export default function App() {
   const [entryDotted, setEntryDotted] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<"note" | "backing" | "score">("note");
   const [externalAudio, setExternalAudio] = useState<ExternalAudioTrackState | null>(null);
+  const [uploadedAudioFile, setUploadedAudioFile] = useState<File | null>(null);
+  const [autoRecognizeOnAudioUpload, setAutoRecognizeOnAudioUpload] = useState(true);
+  const [showAudioRecognizeModal, setShowAudioRecognizeModal] = useState(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -648,8 +656,17 @@ export default function App() {
     [commitScore]
   );
 
-  const handleLoadAudioFile = useCallback(
-    (file: File) => {
+  const attachExternalAudioFile = useCallback(
+    (
+      file: File,
+      offsetSec: number = 0,
+      silent: boolean = false,
+      extra?: {
+        mixMode?: ExternalAudioMixMode;
+        detectedBpm?: number;
+        detectedKeyLabel?: string;
+      }
+    ) => {
       const url = URL.createObjectURL(file);
       const probe = new Audio(url);
       probe.onloadedmetadata = () => {
@@ -659,12 +676,17 @@ export default function App() {
             name: file.name,
             url,
             durationSec: Number.isFinite(probe.duration) ? probe.duration : 0,
-            volume: 0.75,
-            offsetSec: 0,
+            volume: 0.72,
+            offsetSec,
             muted: false,
+            mixMode: extra?.mixMode ?? prev?.mixMode ?? "original",
+            detectedBpm: extra?.detectedBpm,
+            detectedKeyLabel: extra?.detectedKeyLabel,
           };
         });
-        showToast(`Loaded backing audio "${file.name}"`);
+        if (!silent) {
+          showToast(`Loaded audio "${file.name}"`);
+        }
       };
       probe.onerror = () => {
         URL.revokeObjectURL(url);
@@ -674,9 +696,126 @@ export default function App() {
     [showToast]
   );
 
+  const handleLoadAudioFile = useCallback(
+    (file: File) => {
+      setUploadedAudioFile(file);
+      attachExternalAudioFile(file, 0, autoRecognizeOnAudioUpload);
+      if (autoRecognizeOnAudioUpload) {
+        synth.stop();
+        setIsPlaying(false);
+        setIsPaused(false);
+        setShowAudioRecognizeModal(true);
+      }
+    },
+    [attachExternalAudioFile, autoRecognizeOnAudioUpload]
+  );
+
+  const handleApplyRecognizedAudio = useCallback(
+    (payload: ApplyRecognizedAudioPayload) => {
+      const {
+        result,
+        mode,
+        attachAudio,
+        attachMixMode,
+        firstBeatSec,
+        detectedBpm,
+        detectedKeyLabel,
+        file,
+      } = payload;
+      synth.stop();
+      setIsPlaying(false);
+      setIsPaused(false);
+      setPlayingNoteId(null);
+      setPlayingBackingNoteId(null);
+
+      if (mode === "full") {
+        commitScore(() => result.score);
+        setActiveLibraryPath(null);
+        setSelection({
+          measureId: result.score.measures[0]?.id ?? null,
+          noteId: result.score.measures[0]?.notes[0]?.id ?? null,
+          track: "lead",
+        });
+        showToast(
+          `Recognized ${result.totalLeadNotes} lead notes & ${result.uniqueChords.length} backing chords across ${result.totalBars} bars`
+        );
+      } else {
+        commitScore((prev) => {
+          const recMeasures = result.score.measures;
+          const totalLen = Math.max(prev.measures.length, recMeasures.length);
+          const mergedMeasures: Measure[] = [];
+          for (let i = 0; i < totalLen; i++) {
+            const existing = prev.measures[i];
+            const rec = recMeasures[i];
+            if (existing && rec) {
+              mergedMeasures.push({
+                ...existing,
+                chord: rec.chord ?? existing.chord,
+                backingNotes: rec.backingNotes?.length
+                  ? rec.backingNotes
+                  : existing.backingNotes,
+              });
+            } else if (existing) {
+              mergedMeasures.push(existing);
+            } else if (rec) {
+              mergedMeasures.push({
+                ...rec,
+                notes: [
+                  {
+                    id: createId(),
+                    midi: null,
+                    isRest: true,
+                    duration: "whole",
+                  },
+                ],
+                isBackingOnly: true,
+              });
+            }
+          }
+          return {
+            ...prev,
+            tempo: result.score.tempo,
+            showChords: true,
+            showBackingTrack:
+              result.totalBackingNotes > 0 ? true : prev.showBackingTrack,
+            hideBackingOnSheet: false,
+            track2Clef: result.totalBackingNotes > 0 ? "bass" : prev.track2Clef,
+            backingTrackVoice:
+              result.score.backingTrackVoice ?? prev.backingTrackVoice,
+            backing: {
+              ...DEFAULT_BACKING_CONFIG,
+              ...(prev.backing ?? {}),
+              ...(result.score.backing ?? {}),
+            },
+            measures: mergedMeasures,
+          };
+        });
+        showToast(
+          `Applied ${result.uniqueChords.length} recognized backing chords & Track 2 accompaniment`
+        );
+      }
+
+      if (attachAudio) {
+        setUploadedAudioFile(file);
+        attachExternalAudioFile(file, firstBeatSec, true, {
+          mixMode: attachMixMode,
+          detectedBpm,
+          detectedKeyLabel,
+        });
+      }
+      setShowAudioRecognizeModal(false);
+    },
+    [attachExternalAudioFile, commitScore, showToast]
+  );
+
   const handleUpdateExternalAudio = useCallback(
     (patch: Partial<ExternalAudioTrackState>) => {
-      setExternalAudio((prev) => (prev ? { ...prev, ...patch } : prev));
+      setExternalAudio((prev) => {
+        if (!prev) return prev;
+        const next = { ...prev, ...patch };
+        synth.updateExternalAudioLive(next);
+        return next;
+      });
     },
     []
   );
@@ -686,6 +825,7 @@ export default function App() {
       if (prev?.url) URL.revokeObjectURL(prev.url);
       return null;
     });
+    setUploadedAudioFile(null);
     setLastRecordedTake(null);
     showToast("Removed external audio track");
   }, [showToast]);
@@ -1162,11 +1302,14 @@ export default function App() {
 
       setIsPlaying(true);
       setIsPaused(false);
+      const syncedExternalAudio = externalAudio
+        ? { ...externalAudio, playbackRate: appMode === "play" ? practiceSpeed : 1 }
+        : null;
       synth.playScore(effectiveScore, {
         startMeasureIndex,
         metronome: metronomeOn,
         loop: loopOn,
-        externalAudio,
+        externalAudio: syncedExternalAudio,
         onNoteChange: (noteId, track) => {
           if (track === "backing") setPlayingBackingNoteId(noteId);
           else setPlayingNoteId(noteId);
@@ -1275,11 +1418,14 @@ export default function App() {
 
         setIsPlaying(true);
         setIsPaused(false);
+        const syncedExternalAudio = externalAudio
+          ? { ...externalAudio, playbackRate: appMode === "play" ? practiceSpeed : 1 }
+          : null;
         synth.playScore(effectiveScore, {
           startMeasureIndex,
           metronome: metronomeOn,
           loop: false,
-          externalAudio,
+          externalAudio: syncedExternalAudio,
           onNoteChange: (noteId, track) => {
             if (track === "backing") setPlayingBackingNoteId(noteId);
             else setPlayingNoteId(noteId);
@@ -1431,11 +1577,14 @@ export default function App() {
                 tempo: Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed))),
               }
             : score;
+        const syncedExternalAudio = externalAudio
+          ? { ...externalAudio, playbackRate: appMode === "play" ? practiceSpeed : 1 }
+          : null;
         if (
           synth.resume(effectiveScore, {
             metronome: metronomeOn,
             loop: loopOn,
-            externalAudio,
+            externalAudio: syncedExternalAudio,
           })
         ) {
           setIsPlaying(true);
@@ -1524,7 +1673,7 @@ export default function App() {
         }
         return;
       }
-      if (inInput || showQuickModal || showChartModal) return;
+      if (inInput || showQuickModal || showChartModal || showAudioRecognizeModal) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -1591,6 +1740,7 @@ export default function App() {
     navigateNote,
     selectedMeasure,
     selectedNote,
+    showAudioRecognizeModal,
     showChartModal,
     showQuickModal,
   ]);
@@ -2171,6 +2321,15 @@ export default function App() {
                         </button>
                         <button
                           type="button"
+                          onClick={() => {
+                            setShowMobileMoreMenu(false);
+                            setShowAudioRecognizeModal(true);
+                          }}
+                        >
+                          <AudioWaveform size={15} /> Audio → Lead &amp; Backing
+                        </button>
+                        <button
+                          type="button"
                           disabled={historyPast.length === 0}
                           onClick={() => {
                             handleUndo();
@@ -2645,6 +2804,14 @@ export default function App() {
             title="Type notes like C5 D5 E5 G5"
           >
             <Keyboard size={14} /> Quick Text Entry
+          </button>
+          <button
+            type="button"
+            className="ribbon-btn"
+            onClick={() => setShowAudioRecognizeModal(true)}
+            title="Upload an MP3/WAV audio file to auto-recognize Lead melody & Backing chords"
+          >
+            <AudioWaveform size={14} /> Audio → Sheet
           </button>
           <select
             className={`ribbon-select ${
@@ -3390,6 +3557,17 @@ export default function App() {
               onLoadAudioFile={handleLoadAudioFile}
               onUpdateExternalAudio={handleUpdateExternalAudio}
               onRemoveExternalAudio={handleRemoveExternalAudio}
+              autoRecognizeOnAudioUpload={autoRecognizeOnAudioUpload}
+              onToggleAutoRecognizeOnAudioUpload={() =>
+                setAutoRecognizeOnAudioUpload((v) => !v)
+              }
+              canRecognizeLoadedAudio={Boolean(uploadedAudioFile)}
+              onOpenAudioRecognize={() => {
+                synth.stop();
+                setIsPlaying(false);
+                setIsPaused(false);
+                setShowAudioRecognizeModal(true);
+              }}
               onUpdateNote={handleUpdateNote}
               onDeleteNote={handleDeleteNote}
               onAdvanceLyricNote={() => navigateNote(1)}
@@ -3548,6 +3726,15 @@ export default function App() {
         <QuickEntryModal
           onClose={() => setShowQuickModal(false)}
           onApply={handleQuickApply}
+        />
+      )}
+      {showAudioRecognizeModal && (
+        <AudioRecognizeModal
+          file={uploadedAudioFile}
+          currentScore={score}
+          onSelectFile={(f) => setUploadedAudioFile(f)}
+          onApply={handleApplyRecognizedAudio}
+          onClose={() => setShowAudioRecognizeModal(false)}
         />
       )}
       {showChartModal && (

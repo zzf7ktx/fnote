@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  AudioWaveform,
   Copy,
   Download,
   Guitar,
@@ -40,7 +41,7 @@ import { DEFAULT_BACKING_CONFIG } from "../music/chords";
 import { findBestEasyCapo } from "../music/guitarChords";
 import { getMaxBarsPerRow, KEY_SIGNATURES, spellMidiNote } from "../music/theory";
 import { countOutOfRangeNotes, findBestAutoFitShift } from "../music/transpose";
-import { ExternalAudioTrackState } from "../audio/synth";
+import { ExternalAudioMixMode, ExternalAudioTrackState } from "../audio/synth";
 import { FingeringDiagram } from "./FingeringDiagram";
 
 interface InspectorPanelProps {
@@ -68,6 +69,10 @@ interface InspectorPanelProps {
   onLoadAudioFile: (file: File) => void;
   onUpdateExternalAudio: (patch: Partial<ExternalAudioTrackState>) => void;
   onRemoveExternalAudio: () => void;
+  autoRecognizeOnAudioUpload: boolean;
+  onToggleAutoRecognizeOnAudioUpload: () => void;
+  canRecognizeLoadedAudio: boolean;
+  onOpenAudioRecognize: () => void;
   onUpdateNote: (measureId: string, noteId: string, patch: Partial<NoteEvent>) => void;
   onDeleteNote: (measureId: string, noteId: string) => void;
   onAdvanceLyricNote: () => void;
@@ -128,9 +133,29 @@ const BACKING_INSTRUMENTS: { id: BackingInstrument; label: string }[] = [
 
 const BACKING_STYLES: { id: BackingStyle; label: string }[] = [
   { id: "arpeggio", label: "Arpeggio" },
+  { id: "ballad", label: "Ballad" },
   { id: "strum", label: "Strum" },
   { id: "block", label: "Block" },
   { id: "off", label: "Off" },
+];
+
+const AUDIO_MIX_MODES: { id: ExternalAudioMixMode; label: string; title: string }[] = [
+  { id: "original", label: "Original", title: "Play uploaded audio unmodified" },
+  {
+    id: "karaoke",
+    label: "Karaoke",
+    title: "Reduce center vocal/lead above 210 Hz while preserving warm bass",
+  },
+  {
+    id: "warm-backing",
+    label: "Warm Back",
+    title: "Scoop 1.8 kHz lead presence so your live instrument cuts through cleanly",
+  },
+  {
+    id: "lead-focus",
+    label: "Focus Lead",
+    title: "Isolate center melody band to learn by ear",
+  },
 ];
 
 const TRACK2_VOICES: { id: BackingTrackVoice; label: string }[] = [
@@ -167,6 +192,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onLoadAudioFile,
   onUpdateExternalAudio,
   onRemoveExternalAudio,
+  autoRecognizeOnAudioUpload,
+  onToggleAutoRecognizeOnAudioUpload,
+  canRecognizeLoadedAudio,
+  onOpenAudioRecognize,
   onUpdateNote,
   onDeleteNote,
   onAdvanceLyricNote,
@@ -1492,7 +1521,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
               <div className="field-group">
                 <label>Chord Accompaniment Pattern</label>
-                <div className="btn-grid-4">
+                <div className="btn-grid-3">
                   {BACKING_STYLES.map((st) => (
                     <button
                       key={st.id}
@@ -1559,12 +1588,21 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </section>
 
-            {/* External MP3 / WAV Audio Backing Track */}
+            {/* External MP3 / WAV Audio Backing Track & Auto-Recognition */}
             <section className="inspector-section">
-              <h3>External Audio File (MP3 / WAV)</h3>
+              <h3>Audio File &amp; Auto-Recognize (MP3 / WAV)</h3>
               <p className="panel-help">
-                Load a real karaoke or instrumental backing track to play synced alongside your sheet.
+                Upload an MP3/WAV song or backing track to auto-recognize Lead melody (Track 1) + Backing chords &amp; accompaniment (Track 2), or play synced alongside your sheet.
               </p>
+
+              <label className="check-row" style={{ marginBottom: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={autoRecognizeOnAudioUpload}
+                  onChange={onToggleAutoRecognizeOnAudioUpload}
+                />
+                <span>Auto-recognize Lead &amp; Backing on upload</span>
+              </label>
 
               <input
                 ref={audioFileRef}
@@ -1584,7 +1622,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   className="btn-primary-soft full-width"
                   onClick={() => audioFileRef.current?.click()}
                 >
-                  <Upload size={14} /> Import Backing Audio (MP3 / WAV)
+                  <Upload size={14} /> Upload Audio (MP3 / WAV)
                 </button>
               ) : (
                 <div className="audio-track-card">
@@ -1601,6 +1639,65 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       <X size={13} />
                     </button>
                   </div>
+
+                  {(externalAudio.detectedBpm || externalAudio.detectedKeyLabel) && (
+                    <div className="audio-meta-pills">
+                      {externalAudio.detectedBpm && (
+                        <span>{externalAudio.detectedBpm} BPM</span>
+                      )}
+                      {externalAudio.detectedKeyLabel && (
+                        <span>{externalAudio.detectedKeyLabel}</span>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="field-group" style={{ marginBottom: 0 }}>
+                    <label>Live Studio Processing (Real-Time)</label>
+                    <div className="btn-grid-2">
+                      {AUDIO_MIX_MODES.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          title={m.title}
+                          className={`btn-chip ${
+                            (externalAudio.mixMode ?? "original") === m.id ? "is-active" : ""
+                          }`}
+                          onClick={() => onUpdateExternalAudio({ mixMode: m.id })}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn-chip full-width"
+                    title="Switch MP3 to Karaoke vocal-reduction and mute synth lead & backing so you can play live along with the song"
+                    onClick={() => {
+                      onUpdateExternalAudio({
+                        mixMode: "karaoke",
+                        muted: false,
+                        volume: 0.85,
+                      });
+                      onUpdateBacking({ muteLead: true, muteBacking: true });
+                    }}
+                  >
+                    <Headphones size={13} /> 1-Click Live Practice (Karaoke MP3)
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn-primary-soft full-width"
+                    onClick={onOpenAudioRecognize}
+                    title={
+                      canRecognizeLoadedAudio
+                        ? "Analyze this uploaded audio to extract Lead melody & Backing chords/Track 2"
+                        : "Upload an audio file to auto-recognize Lead & Backing"
+                    }
+                  >
+                    <AudioWaveform size={14} /> Auto-Recognize Lead &amp; Backing
+                  </button>
 
                   <div className="mixer-row">
                     <div className="mixer-row-head">

@@ -1,0 +1,2667 @@
+import {
+  BackingInstrument,
+  BackingStyle,
+  Measure,
+  NoteDuration,
+  NoteEvent,
+  ScoreDocument,
+  TimeSignature,
+} from "../types/music";
+import { DEFAULT_BACKING_CONFIG, parseChordSymbol } from "../music/chords";
+import { createId, getKeySignatureInfo, getMeasureCapacityBeats } from "../music/theory";
+import { findBestAutoFitShift, transposeScore } from "../music/transpose";
+
+export type MixClassification = "lead-and-backing" | "lead-only" | "backing-only";
+
+export type BackingTrack2Mode =
+  | "transcribed-backing"
+  | "ballad-arpeggio"
+  | "bass-harmony"
+  | "chords-only";
+
+export type LeadTargetMode = "wind-ocarina" | "auto" | "vocal" | "high-lead";
+
+export interface DetectedVoice {
+  midi: number;
+  midiFloat: number;
+  strength: number;
+  harmonicity: number;
+  centerness: number;
+  fundamentalPurity: number;
+}
+
+export interface WindCandidate {
+  midi: number;
+  midiFloat: number;
+  score: number;
+  purity: number;
+  excessRatio: number;
+}
+
+export interface DetectedSection {
+  id: string;
+  index: number;
+  startSec: number;
+  endSec: number;
+  label: string;
+  character: "plucked" | "vocal" | "bowed" | "wind" | "backing";
+  avgLeadMidi: number | null;
+  hasLead: boolean;
+}
+
+export interface AnalysisFrame {
+  timeSec: number;
+  totalRms: number;
+  upperRms: number;
+  lowRms: number;
+  onsetFlux: number;
+  chromaFlux: number;
+  /** Dedicated un-peeled pure-tone Wind / Ocarina candidates (MIDI 60..96) */
+  windCandidates: WindCandidate[];
+  /** 0..1 confidence that a pure-tone wind instrument (Ocarina / Flute / Whistle) is playing */
+  windConfidence: number;
+  /** Up to 3 iteratively peeled simultaneous harmonic pitches (MIDI 36..96) */
+  voices: DetectedVoice[];
+  /** Ocarina/wind-notched backing chroma (70..920 Hz) for accurate Guitar/Piano/Guzheng chords */
+  backingChroma: Float32Array;
+  /** Bass fundamental MIDI (36..59) */
+  bassMidi: number | null;
+  bassStrength: number;
+  /** Spectral tonality (detects spoken voice / non-musical outro) */
+  tonality: number;
+}
+
+export interface AudioAnalysisData {
+  fileName: string;
+  durationSec: number;
+  analyzedDurationSec: number;
+  sampleRate: number;
+  isStereoMix: boolean;
+  frameDt: number;
+  frames: AnalysisFrame[];
+  detectedBpm: number;
+  bpmConfidence: number;
+  detectedKeyFifths: number;
+  detectedKeyLabel: string;
+  detectedMode: "major" | "minor";
+  isPentatonic: boolean;
+  recommendedLeadTarget: LeadTargetMode;
+  detectedBackingInstrument: BackingInstrument;
+  detectedBackingStyle: BackingStyle;
+  windPresenceRatio: number;
+  firstMusicSec: number;
+  firstBeatSec: number;
+  musicEndSec: number;
+  medianRms: number;
+  p85UpperRms: number;
+  sections: DetectedSection[];
+  leadEnvelope: number[];
+  backingEnvelope: number[];
+}
+
+export interface TranscriptionOptions {
+  bpm: number;
+  timeSignature: TimeSignature;
+  keyFifths: number;
+  firstBeatSec: number;
+  rangeStartSec?: number;
+  rangeEndSec?: number;
+  leadTarget: LeadTargetMode;
+  gridStepBeats: 0.5 | 0.25;
+  leadSensitivity: number;
+  snapToScale: boolean;
+  /** Optional 1-step short-rest cleanup on the quantized grid */
+  reduceShortRests: boolean;
+  backingMode: BackingTrack2Mode;
+  backingInstrument: BackingInstrument;
+  markBackingOnlyBars: boolean;
+  autoFitToInstrument: boolean;
+  allowSplitBarChords: boolean;
+  maxMeasures?: number;
+}
+
+export interface BarRecognitionSummary {
+  barNumber: number;
+  startSec: number;
+  endSec: number;
+  role: "lead-and-backing" | "lead-only" | "backing-only" | "silence";
+  chord: string;
+  leadNoteCount: number;
+  backingNoteCount: number;
+  sectionLabel?: string;
+}
+
+export interface TranscriptionPreviewResult {
+  score: ScoreDocument;
+  mixType: MixClassification;
+  leadBarsCount: number;
+  backingBarsCount: number;
+  backingOnlyBarsCount: number;
+  totalBars: number;
+  totalLeadNotes: number;
+  totalBackingNotes: number;
+  uniqueChords: string[];
+  autoFitShift: number;
+  effectiveOffsetSec: number;
+  bars: BarRecognitionSummary[];
+}
+
+const TARGET_SR = 22050;
+const FFT_SIZE = 4096;
+const HOP_SIZE = 512; // 23.2 ms resolution
+const MIN_MIDI = 36; // C2 (65.4 Hz)
+const MAX_MIDI = 96; // C7 (2093 Hz)
+const NUM_MIDI = MAX_MIDI - MIN_MIDI + 1; // 61
+const LEAD_MIN_MIDI = 48; // C3
+const LEAD_MAX_MIDI = 96; // C7
+const LEAD_NUM_STATES = LEAD_MAX_MIDI - LEAD_MIN_MIDI + 1; // 49
+const REST_STATE = LEAD_NUM_STATES;
+const WIND_MIN_MIDI = 60; // C4
+const WIND_MAX_MIDI = 96; // C7
+const BASS_MAX_MIDI = 59; // B3
+
+let fftBitRev: Uint32Array | null = null;
+let fftCos: Float32Array | null = null;
+let fftSin: Float32Array | null = null;
+let hannWin: Float32Array | null = null;
+
+function ensureFftTables(): void {
+  if (fftBitRev && fftCos && fftSin && hannWin) return;
+  const n = FFT_SIZE;
+  const bits = Math.log2(n);
+  fftBitRev = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    let x = i;
+    let r = 0;
+    for (let b = 0; b < bits; b++) {
+      r = (r << 1) | (x & 1);
+      x >>= 1;
+    }
+    fftBitRev[i] = r;
+  }
+  fftCos = new Float32Array(n / 2);
+  fftSin = new Float32Array(n / 2);
+  for (let i = 0; i < n / 2; i++) {
+    const angle = (-2 * Math.PI * i) / n;
+    fftCos[i] = Math.cos(angle);
+    fftSin[i] = Math.sin(angle);
+  }
+  hannWin = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    hannWin[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (n - 1)));
+  }
+}
+
+function computeWindowedMagnitude(
+  signal: Float32Array,
+  startOffset: number,
+  re: Float32Array,
+  im: Float32Array,
+  magOut: Float32Array
+): void {
+  ensureFftTables();
+  const bitRev = fftBitRev!;
+  const cos = fftCos!;
+  const sin = fftSin!;
+  const win = hannWin!;
+  const n = FFT_SIZE;
+  const sigLen = signal.length;
+
+  for (let i = 0; i < n; i++) {
+    const idx = startOffset + i;
+    const sample = idx >= 0 && idx < sigLen ? signal[idx] * win[i] : 0;
+    const rev = bitRev[i];
+    re[rev] = sample;
+    im[rev] = 0;
+  }
+
+  for (let size = 2; size <= n; size <<= 1) {
+    const half = size >> 1;
+    const step = n / size;
+    for (let i = 0; i < n; i += size) {
+      for (let j = 0; j < half; j++) {
+        const twIdx = j * step;
+        const wr = cos[twIdx];
+        const wi = sin[twIdx];
+        const u = i + j;
+        const v = u + half;
+        const tr = wr * re[v] - wi * im[v];
+        const ti = wr * im[v] + wi * re[v];
+        re[v] = re[u] - tr;
+        im[v] = im[u] - ti;
+        re[u] += tr;
+        im[u] += ti;
+      }
+    }
+  }
+
+  const invScale = 2 / n;
+  const halfN = n >> 1;
+  for (let k = 0; k <= halfN; k++) {
+    magOut[k] = Math.hypot(re[k], im[k]) * invScale;
+  }
+}
+
+function downsampleToTarget(
+  input: Float32Array,
+  srcRate: number,
+  maxDurationSec: number
+): Float32Array {
+  const maxSrcSamples = Math.min(input.length, Math.floor(srcRate * maxDurationSec));
+  if (Math.abs(srcRate - TARGET_SR) < 10) {
+    return input.subarray(0, maxSrcSamples);
+  }
+  const ratio = srcRate / TARGET_SR;
+  const outLen = Math.max(1, Math.floor(maxSrcSamples / ratio));
+  const out = new Float32Array(outLen);
+  if (ratio > 1) {
+    for (let i = 0; i < outLen; i++) {
+      const start = Math.floor(i * ratio);
+      const end = Math.min(maxSrcSamples, Math.max(start + 1, Math.floor((i + 1) * ratio)));
+      let sum = 0;
+      for (let j = start; j < end; j++) sum += input[j];
+      out[i] = sum / (end - start);
+    }
+  } else {
+    for (let i = 0; i < outLen; i++) {
+      const pos = i * ratio;
+      const idx = Math.floor(pos);
+      const frac = pos - idx;
+      const a = input[Math.min(maxSrcSamples - 1, idx)];
+      const b = input[Math.min(maxSrcSamples - 1, idx + 1)];
+      out[i] = a + (b - a) * frac;
+    }
+  }
+  return out;
+}
+
+function midiToHz(midi: number): number {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function hzToMidi(hz: number): number {
+  return 69 + 12 * Math.log2(Math.max(20, hz) / 440);
+}
+
+const KK_MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+const KK_MINOR = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+
+const MAJOR_PC_TO_FIFTHS: Record<number, number> = {
+  0: 0,
+  7: 1,
+  2: 2,
+  9: 3,
+  4: 4,
+  11: 5,
+  5: -1,
+  10: -2,
+  3: -3,
+  8: -4,
+  1: -5,
+  6: -5,
+};
+
+function fifthsToMajorTonicPc(fifths: number): number {
+  return (((fifths * 7) % 12) + 12) % 12;
+}
+
+function getMajorScalePcs(fifths: number): Set<number> {
+  const tonic = fifthsToMajorTonicPc(fifths);
+  return new Set([0, 2, 4, 5, 7, 9, 11].map((iv) => (tonic + iv) % 12));
+}
+
+function getPentatonicPcs(fifths: number): Set<number> {
+  const tonic = fifthsToMajorTonicPc(fifths);
+  return new Set([0, 2, 4, 7, 9].map((iv) => (tonic + iv) % 12));
+}
+
+function pearsonCorr(a: number[] | Float32Array, b: number[], shift: number): number {
+  let meanA = 0;
+  let meanB = 0;
+  for (let i = 0; i < 12; i++) {
+    meanA += a[(i + shift) % 12];
+    meanB += b[i];
+  }
+  meanA /= 12;
+  meanB /= 12;
+  let num = 0;
+  let denA = 0;
+  let denB = 0;
+  for (let i = 0; i < 12; i++) {
+    const da = a[(i + shift) % 12] - meanA;
+    const db = b[i] - meanB;
+    num += da * db;
+    denA += da * da;
+    denB += db * db;
+  }
+  const den = Math.sqrt(denA * denB);
+  return den > 1e-9 ? num / den : 0;
+}
+
+function detectGlobalKeyFromPitchClasses(pcHist: Float32Array): {
+  fifths: number;
+  mode: "major" | "minor";
+  label: string;
+  isPentatonic: boolean;
+} {
+  const SHARP_PC = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const FLAT_PC = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+
+  let bestScore = -Infinity;
+  let bestTonic = 0;
+  let bestMode: "major" | "minor" = "major";
+
+  for (let pc = 0; pc < 12; pc++) {
+    const maj = pearsonCorr(pcHist, KK_MAJOR, pc);
+    if (maj > bestScore) {
+      bestScore = maj;
+      bestTonic = pc;
+      bestMode = "major";
+    }
+    const min = pearsonCorr(pcHist, KK_MINOR, pc);
+    if (min > bestScore) {
+      bestScore = min;
+      bestTonic = pc;
+      bestMode = "minor";
+    }
+  }
+
+  const relMajorPc = bestMode === "major" ? bestTonic : (bestTonic + 3) % 12;
+  const fifths = MAJOR_PC_TO_FIFTHS[relMajorPc] ?? 0;
+  const preferFlats = getKeySignatureInfo(fifths).preferFlats;
+  const names = preferFlats ? FLAT_PC : SHARP_PC;
+  const label =
+    bestMode === "major" ? `${names[bestTonic]} Major` : `${names[bestTonic]} minor`;
+
+  const pentPcs = getPentatonicPcs(fifths);
+  let pentSum = 0;
+  let totSum = 0;
+  for (let pc = 0; pc < 12; pc++) {
+    totSum += pcHist[pc];
+    if (pentPcs.has(pc)) pentSum += pcHist[pc];
+  }
+  const isPentatonic = totSum > 1e-6 && pentSum / totSum >= 0.78;
+
+  return { fifths, mode: bestMode, label, isPentatonic };
+}
+
+function estimateTempoAndBeat(
+  frames: AnalysisFrame[],
+  frameDt: number
+): { bpm: number; confidence: number; firstMusicSec: number; firstBeatSec: number } {
+  const n = frames.length;
+  if (n < 32) {
+    return { bpm: 96, confidence: 0.2, firstMusicSec: 0, firstBeatSec: 0 };
+  }
+
+  const rmsSorted = frames.map((f) => f.totalRms).sort((a, b) => a - b);
+  const p95Rms = rmsSorted[Math.min(n - 1, Math.floor(n * 0.95))] || 0.01;
+  const onsetFloor = p95Rms * 0.07;
+
+  let firstMusicIdx = 0;
+  for (let i = 0; i < n; i++) {
+    if (frames[i].totalRms >= onsetFloor) {
+      firstMusicIdx = i;
+      break;
+    }
+  }
+  const firstMusicSec = firstMusicIdx * frameDt;
+
+  let maxSpec = 1e-6;
+  let maxChroma = 1e-6;
+  for (let i = firstMusicIdx; i < n; i++) {
+    if (frames[i].onsetFlux > maxSpec) maxSpec = frames[i].onsetFlux;
+    if (frames[i].chromaFlux > maxChroma) maxChroma = frames[i].chromaFlux;
+  }
+
+  const rawNovelty = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    rawNovelty[i] =
+      0.64 * (frames[i].onsetFlux / maxSpec) +
+      0.36 * (frames[i].chromaFlux / maxChroma);
+  }
+
+  const flux = new Float32Array(n);
+  const winRadius = Math.max(6, Math.round(0.35 / frameDt));
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, i - winRadius);
+    const b = Math.min(n - 1, i + winRadius);
+    let mean = 0;
+    for (let j = a; j <= b; j++) mean += rawNovelty[j];
+    mean /= b - a + 1;
+    flux[i] = Math.max(0, rawNovelty[i] - mean * 0.96);
+  }
+
+  const dsStep = 2;
+  const dsDt = frameDt * dsStep;
+  const dsLen = Math.floor(n / dsStep);
+  const dsFlux = new Float32Array(dsLen);
+  for (let i = 0; i < dsLen; i++) {
+    dsFlux[i] = Math.max(flux[i * 2], flux[i * 2 + 1] ?? 0);
+  }
+  const dsStart = Math.floor(firstMusicIdx / dsStep);
+
+  const minLag = Math.max(4, Math.floor(60 / 168 / dsDt));
+  const maxLag = Math.min(Math.floor(dsLen / 2), Math.ceil(60 / 54 / dsDt));
+  const ac = new Float32Array(maxLag * 2 + 4);
+
+  let energy0 = 0;
+  for (let i = dsStart; i < dsLen; i++) energy0 += dsFlux[i] * dsFlux[i];
+  if (energy0 < 1e-8) {
+    return { bpm: 96, confidence: 0.2, firstMusicSec, firstBeatSec: firstMusicSec };
+  }
+
+  const maxEvalLag = Math.min(dsLen - dsStart - 2, maxLag * 2 + 2);
+  for (let lag = Math.max(2, Math.floor(minLag / 2)); lag <= maxEvalLag; lag++) {
+    let sum = 0;
+    const end = dsLen - lag;
+    for (let i = dsStart; i < end; i++) {
+      sum += dsFlux[i] * dsFlux[i + lag];
+    }
+    ac[lag] = sum / energy0;
+  }
+
+  let bestLag = Math.round(60 / 100 / dsDt);
+  let bestScore = -1;
+  const scores = new Float32Array(maxLag + 1);
+
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    const bpmCand = 60 / (lag * dsDt);
+    const logDist = Math.log2(bpmCand / 102);
+    const prior = Math.exp(-0.5 * (logDist / 0.54) * (logDist / 0.54));
+    const doubleLag = lag * 2;
+    const halfLag = Math.round(lag / 2);
+    const raw =
+      ac[lag] +
+      (doubleLag < ac.length ? 0.42 * ac[doubleLag] : 0) +
+      (halfLag >= 2 && halfLag < ac.length ? 0.2 * ac[halfLag] : 0);
+    const weighted = raw * (0.4 + 0.6 * prior);
+    scores[lag] = weighted;
+    if (weighted > bestScore) {
+      bestScore = weighted;
+      bestLag = lag;
+    }
+  }
+
+  let refinedLag = bestLag;
+  if (bestLag > minLag && bestLag < maxLag) {
+    const s0 = scores[bestLag - 1];
+    const s1 = scores[bestLag];
+    const s2 = scores[bestLag + 1];
+    const denom = 2 * (2 * s1 - s0 - s2);
+    if (Math.abs(denom) > 1e-7) {
+      refinedLag = bestLag + Math.max(-0.5, Math.min(0.5, (s2 - s0) / denom));
+    }
+  }
+
+  const bpm = Math.max(52, Math.min(176, Math.round(60 / (refinedLag * dsDt))));
+  const beatSec = 60 / bpm;
+
+  let bestPhase = 0;
+  let bestPhaseScore = -1;
+  const stepSec = 0.012;
+  const maxCheckSec = Math.min(n * frameDt, firstMusicSec + 60);
+
+  for (let phase = 0; phase < beatSec; phase += stepSec) {
+    let score = 0;
+    for (let t = firstMusicSec + phase; t < maxCheckSec; t += beatSec) {
+      const fi = Math.round(t / frameDt);
+      if (fi >= 0 && fi < n) {
+        score += flux[fi];
+        if (fi > 0) score += 0.45 * flux[fi - 1];
+        if (fi + 1 < n) score += 0.45 * flux[fi + 1];
+      }
+    }
+    const anchorBonus = phase < beatSec * 0.22 ? 1.08 : 1.0;
+    if (score * anchorBonus > bestPhaseScore) {
+      bestPhaseScore = score * anchorBonus;
+      bestPhase = phase;
+    }
+  }
+
+  const firstBeatSec =
+    bestPhase > beatSec * 0.78
+      ? Math.max(0, firstMusicSec - (beatSec - bestPhase))
+      : firstMusicSec + bestPhase;
+
+  const confidence = Math.max(0.15, Math.min(0.99, bestScore * 2.1));
+  return {
+    bpm,
+    confidence,
+    firstMusicSec: Number(firstMusicSec.toFixed(3)),
+    firstBeatSec: Number(firstBeatSec.toFixed(3)),
+  };
+}
+
+function detectMusicEndSec(
+  frames: AnalysisFrame[],
+  frameDt: number,
+  medianRms: number,
+  analyzedDurationSec: number
+): number {
+  const n = frames.length;
+  if (n < 100 || analyzedDurationSec < 30) return analyzedDurationSec;
+
+  const startSearch = Math.floor(n * 0.65);
+  const quietThresh = Math.max(0.0018, medianRms * 0.14);
+  const minGapFrames = Math.round(0.9 / frameDt);
+
+  let gapStart = -1;
+  let gapLen = 0;
+  for (let i = startSearch; i < n; i++) {
+    if (frames[i].totalRms < quietThresh) {
+      if (gapStart < 0) gapStart = i;
+      gapLen++;
+    } else {
+      if (gapLen >= minGapFrames && gapStart > startSearch) {
+        let tonSum = 0;
+        let windHits = 0;
+        let cnt = 0;
+        for (let k = i; k < n; k++) {
+          if (frames[k].totalRms >= quietThresh) {
+            tonSum += frames[k].tonality;
+            if (frames[k].windConfidence >= 0.4) windHits++;
+            cnt++;
+          }
+        }
+        const avgTon = cnt > 0 ? tonSum / cnt : 0;
+        if (cnt > 20 && avgTon < 0.34 && windHits < cnt * 0.08) {
+          return Number((gapStart * frameDt).toFixed(2));
+        }
+      }
+      gapStart = -1;
+      gapLen = 0;
+    }
+  }
+
+  return analyzedDurationSec;
+}
+
+function detectMusicalSections(
+  frames: AnalysisFrame[],
+  frameDt: number,
+  musicEndSec: number,
+  isWindTrack: boolean
+): DetectedSection[] {
+  const activeFrames = frames.filter((f) => f.timeSec <= musicEndSec);
+  if (activeFrames.length < 40 || musicEndSec < 12) {
+    return [
+      {
+        id: "sec-1",
+        index: 0,
+        startSec: 0,
+        endSec: musicEndSec,
+        label: "Full Song",
+        character: isWindTrack ? "wind" : "vocal",
+        avgLeadMidi: null,
+        hasLead: true,
+      },
+    ];
+  }
+
+  if (isWindTrack) {
+    const winSec = 0.5;
+    const winCount = Math.max(1, Math.ceil(musicEndSec / winSec));
+    const winHasWind = new Uint8Array(winCount);
+
+    for (let w = 0; w < winCount; w++) {
+      const f0 = Math.floor((w * winSec) / frameDt);
+      const f1 = Math.min(activeFrames.length, Math.ceil(((w + 1) * winSec) / frameDt));
+      let windFrames = 0;
+      let cnt = 0;
+      for (let fi = f0; fi < f1; fi++) {
+        cnt++;
+        if (activeFrames[fi].windConfidence >= 0.38) windFrames++;
+      }
+      winHasWind[w] = cnt > 0 && windFrames / cnt >= 0.3 ? 1 : 0;
+    }
+
+    for (let w = 1; w < winCount - 1; w++) {
+      if (winHasWind[w] === 0) {
+        let gap = 0;
+        while (w + gap < winCount && winHasWind[w + gap] === 0) gap++;
+        if (gap <= 6 && w > 0 && w + gap < winCount && winHasWind[w - 1] === 1 && winHasWind[w + gap] === 1) {
+          for (let g = 0; g < gap; g++) winHasWind[w + g] = 1;
+        }
+        w += Math.max(0, gap - 1);
+      }
+    }
+
+    const runs: Array<{ startW: number; endW: number; isWind: boolean }> = [];
+    let curStart = 0;
+    let curVal = winHasWind[0];
+    for (let w = 1; w < winCount; w++) {
+      if (winHasWind[w] !== curVal) {
+        runs.push({ startW: curStart, endW: w, isWind: curVal === 1 });
+        curStart = w;
+        curVal = winHasWind[w];
+      }
+    }
+    runs.push({ startW: curStart, endW: winCount, isWind: curVal === 1 });
+
+    const merged: typeof runs = [];
+    for (const r of runs) {
+      if (merged.length > 0 && (r.endW - r.startW) * winSec < 4.0) {
+        merged[merged.length - 1].endW = r.endW;
+      } else {
+        merged.push({ ...r });
+      }
+    }
+
+    let leadIdx = 0;
+    return merged.map((r, i) => {
+      const startSec = Number((r.startW * winSec).toFixed(1));
+      const endSec = Number(Math.min(musicEndSec, r.endW * winSec).toFixed(1));
+      if (!r.isWind) {
+        const lbl =
+          i === 0
+            ? "Intro (Guitar/Back)"
+            : i === merged.length - 1
+            ? "Outro (Backing)"
+            : "Interlude (Backing)";
+        return {
+          id: `sec-${i + 1}`,
+          index: i,
+          startSec,
+          endSec,
+          label: lbl,
+          character: "backing",
+          avgLeadMidi: null,
+          hasLead: false,
+        };
+      }
+      leadIdx++;
+      return {
+        id: `sec-${i + 1}`,
+        index: i,
+        startSec,
+        endSec,
+        label: merged.filter((x) => x.isWind).length > 1 ? `Ocarina/Wind Part ${leadIdx}` : "Ocarina / Wind Lead",
+        character: "wind",
+        avgLeadMidi: 76,
+        hasLead: true,
+      };
+    });
+  }
+
+  const winSec = 0.5;
+  const winCount = Math.max(1, Math.floor(musicEndSec / winSec));
+  const feats: Array<number[]> = [];
+
+  for (let w = 0; w < winCount; w++) {
+    const f0 = Math.floor((w * winSec) / frameDt);
+    const f1 = Math.min(activeFrames.length, Math.ceil(((w + 1) * winSec) / frameDt));
+    let midiSum = 0;
+    let midiCnt = 0;
+    let upperRatioSum = 0;
+    let fluxRatioSum = 0;
+    let puritySum = 0;
+    let windSum = 0;
+    let rmsSum = 0;
+    let cnt = 0;
+
+    for (let fi = f0; fi < f1; fi++) {
+      const fr = activeFrames[fi];
+      cnt++;
+      rmsSum += fr.totalRms;
+      upperRatioSum += fr.upperRms / (fr.upperRms + fr.lowRms + 1e-5);
+      fluxRatioSum += fr.onsetFlux / (fr.totalRms * 40 + 0.3);
+      windSum += fr.windConfidence;
+      const topV = fr.voices.find((v) => v.midi >= 50) ?? fr.voices[0];
+      if (topV) {
+        midiSum += topV.midi;
+        puritySum += topV.fundamentalPurity;
+        midiCnt++;
+      }
+    }
+
+    const avgMidi = midiCnt > 0 ? midiSum / midiCnt : 60;
+    feats.push([
+      (avgMidi - 48) / 48,
+      cnt > 0 ? upperRatioSum / cnt : 0.5,
+      Math.min(1, cnt > 0 ? fluxRatioSum / cnt / 3.5 : 0.3),
+      midiCnt > 0 ? puritySum / midiCnt : 0.5,
+      cnt > 0 ? windSum / cnt : 0,
+      cnt > 0 ? Math.min(1, rmsSum / cnt / 0.12) : 0,
+    ]);
+  }
+
+  const rad = 10;
+  const novelty = new Float32Array(winCount);
+  for (let w = rad; w < winCount - rad; w++) {
+    const meanA = [0, 0, 0, 0, 0, 0];
+    const meanB = [0, 0, 0, 0, 0, 0];
+    for (let d = 1; d <= rad; d++) {
+      for (let k = 0; k < 6; k++) {
+        meanA[k] += feats[w - d][k] / rad;
+        meanB[k] += feats[w + d][k] / rad;
+      }
+    }
+    const weights = [1.5, 1.3, 1.3, 1.1, 1.4, 0.8];
+    let dist = 0;
+    for (let k = 0; k < 6; k++) {
+      const diff = meanA[k] - meanB[k];
+      dist += diff * diff * weights[k];
+    }
+    novelty[w] = Math.sqrt(dist);
+  }
+
+  const sortedNov = Array.from(novelty).filter((v) => v > 0).sort((a, b) => a - b);
+  const threshold = Math.max(
+    0.26,
+    (sortedNov[Math.floor(sortedNov.length * 0.78)] ?? 0.3) * 1.05
+  );
+
+  const boundaries: number[] = [0];
+  const minGapWins = Math.round(10 / winSec);
+  const candidates: Array<{ w: number; val: number }> = [];
+  for (let w = rad; w < winCount - rad; w++) {
+    if (
+      novelty[w] >= threshold &&
+      novelty[w] >= novelty[w - 1] &&
+      novelty[w] >= novelty[w + 1]
+    ) {
+      candidates.push({ w, val: novelty[w] });
+    }
+  }
+  candidates.sort((a, b) => b.val - a.val);
+
+  const chosenWins: number[] = [];
+  for (const c of candidates) {
+    if (chosenWins.length >= 7) break;
+    if (
+      c.w >= minGapWins &&
+      winCount - c.w >= minGapWins &&
+      chosenWins.every((cw) => Math.abs(cw - c.w) >= minGapWins)
+    ) {
+      chosenWins.push(c.w);
+    }
+  }
+  chosenWins.sort((a, b) => a - b);
+  for (const cw of chosenWins) boundaries.push(cw * winSec);
+  boundaries.push(musicEndSec);
+
+  const sections: DetectedSection[] = [];
+  for (let i = 0; i < boundaries.length - 1; i++) {
+    const startSec = Number(boundaries[i].toFixed(1));
+    const endSec = Number(boundaries[i + 1].toFixed(1));
+    const f0 = Math.floor(startSec / frameDt);
+    const f1 = Math.min(activeFrames.length, Math.ceil(endSec / frameDt));
+
+    const leadMidis: number[] = [];
+    let windAvg = 0;
+    let fluxSum = 0;
+    let rmsSum = 0;
+    let puritySum = 0;
+    let upperSum = 0;
+    let lowSum = 0;
+    let cnt = 0;
+
+    for (let fi = f0; fi < f1; fi++) {
+      const fr = activeFrames[fi];
+      cnt++;
+      windAvg += fr.windConfidence;
+      fluxSum += fr.onsetFlux;
+      rmsSum += fr.totalRms;
+      upperSum += fr.upperRms;
+      lowSum += fr.lowRms;
+      const top = fr.voices.find((v) => v.midi >= 52);
+      if (top) {
+        leadMidis.push(top.midi);
+        puritySum += top.fundamentalPurity;
+      }
+    }
+
+    leadMidis.sort((a, b) => a - b);
+    const medMidi = leadMidis.length > 0 ? leadMidis[Math.floor(leadMidis.length * 0.5)] : null;
+    const avgPurity = leadMidis.length > 0 ? puritySum / leadMidis.length : 0.4;
+    const avgWind = cnt > 0 ? windAvg / cnt : 0;
+    const avgFluxNorm = cnt > 0 ? fluxSum / cnt / ((rmsSum / cnt) * 35 + 0.25) : 0.4;
+    const upperShare = upperSum / (upperSum + lowSum + 1e-5);
+    const hasLead = leadMidis.length >= Math.max(8, cnt * 0.18);
+
+    let character: DetectedSection["character"] = "vocal";
+    let label = `Part ${i + 1}`;
+
+    if (!hasLead || upperShare < 0.26) {
+      character = "backing";
+      label = i === 0 ? "Intro (Backing)" : i === boundaries.length - 2 ? "Outro" : "Interlude";
+    } else if (avgWind >= 0.42 || (medMidi !== null && medMidi >= 75 && avgPurity >= 0.52)) {
+      character = "wind";
+      label = "Flute / Wind Solo";
+    } else if (avgFluxNorm >= 0.92 && i === 0) {
+      character = "plucked";
+      label = "Intro (Plucked)";
+    } else if (avgFluxNorm < 0.62 && avgPurity < 0.52 && medMidi !== null && medMidi >= 62) {
+      character = "bowed";
+      label = "Solo / Strings";
+    } else if (avgFluxNorm >= 0.95) {
+      character = "plucked";
+      label = "Plucked Section";
+    } else {
+      character = "vocal";
+      label = "Vocal / Melody";
+    }
+
+    sections.push({
+      id: `sec-${i + 1}`,
+      index: i,
+      startSec,
+      endSec,
+      label,
+      character,
+      avgLeadMidi: medMidi,
+      hasLead,
+    });
+  }
+
+  return sections;
+}
+
+function buildEnvelopeBuckets(values: number[], bucketCount: number): number[] {
+  if (values.length === 0) return new Array(bucketCount).fill(0);
+  const out = new Array(bucketCount).fill(0);
+  let maxVal = 1e-6;
+  for (let b = 0; b < bucketCount; b++) {
+    const start = Math.floor((b * values.length) / bucketCount);
+    const end = Math.max(start + 1, Math.floor(((b + 1) * values.length) / bucketCount));
+    let sum = 0;
+    for (let i = start; i < end && i < values.length; i++) sum += values[i];
+    const avg = sum / Math.max(1, end - start);
+    out[b] = avg;
+    if (avg > maxVal) maxVal = avg;
+  }
+  return out.map((v) => Math.min(1, v / maxVal));
+}
+
+export async function analyzeAudioPcm(params: {
+  left: Float32Array;
+  right?: Float32Array | null;
+  sampleRate: number;
+  fileName: string;
+  maxDurationSec?: number;
+  onProgress?: (pct: number, stage: string) => void;
+}): Promise<AudioAnalysisData> {
+  const {
+    left,
+    right,
+    sampleRate,
+    fileName,
+    maxDurationSec = 260,
+    onProgress,
+  } = params;
+
+  onProgress?.(4, "Preparing audio buffer...");
+
+  const origDurationSec = left.length / Math.max(1, sampleRate);
+  const leftDs = downsampleToTarget(left, sampleRate, maxDurationSec);
+  const rightDs = right ? downsampleToTarget(right, sampleRate, maxDurationSec) : null;
+
+  const numSamples = leftDs.length;
+  const mid = new Float32Array(numSamples);
+  let side: Float32Array | null = null;
+  let isStereoMix = false;
+
+  if (rightDs && rightDs.length === numSamples) {
+    let midSq = 0;
+    let sideSq = 0;
+    const tempSide = new Float32Array(numSamples);
+    for (let i = 0; i < numSamples; i++) {
+      const m = 0.5 * (leftDs[i] + rightDs[i]);
+      const s = 0.5 * (leftDs[i] - rightDs[i]);
+      mid[i] = m;
+      tempSide[i] = s;
+      midSq += m * m;
+      sideSq += s * s;
+    }
+    const sideRatio = Math.sqrt(sideSq / (midSq + 1e-10));
+    if (sideRatio > 0.08) {
+      isStereoMix = true;
+      side = tempSide;
+    }
+  } else {
+    mid.set(leftDs);
+  }
+
+  onProgress?.(10, "Analyzing Ocarina/Wind lead & Multi-F0 harmony...");
+
+  const halfN = FFT_SIZE >> 1;
+  const binHz = TARGET_SR / FFT_SIZE; // ~5.383 Hz/bin
+  const frameDt = HOP_SIZE / TARGET_SR; // ~0.02322 s
+  const totalFrames = Math.max(1, Math.floor((numSamples - FFT_SIZE) / HOP_SIZE) + 1);
+
+  const bin65 = Math.max(1, Math.floor(65 / binHz));
+  const bin80 = Math.max(1, Math.floor(80 / binHz));
+  const bin220 = Math.floor(220 / binHz);
+  const bin920 = Math.min(halfN, Math.ceil(920 / binHz));
+  const bin3200 = Math.min(halfN, Math.ceil(3200 / binHz));
+  const bin4800 = Math.min(halfN, Math.ceil(4800 / binHz));
+  const binMaxSpec = Math.min(halfN, Math.ceil(6400 / binHz));
+
+  const midiHarmBins: Array<Array<{ lo: number; hi: number; w: number }>> = [];
+  for (let m = MIN_MIDI; m <= MAX_MIDI; m++) {
+    const f0 = midiToHz(m);
+    const harms: Array<{ lo: number; hi: number; w: number }> = [];
+    for (let h = 1; h <= 6; h++) {
+      const fh = f0 * h;
+      if (fh > 6200) break;
+      const tol = Math.max(binHz * 0.85, fh * 0.023);
+      const lo = Math.max(1, Math.floor((fh - tol) / binHz));
+      const hi = Math.min(binMaxSpec, Math.ceil((fh + tol) / binHz));
+      const w = (f0 + 52) / (h * f0 + 320);
+      harms.push({ lo, hi, w });
+    }
+    midiHarmBins.push(harms);
+  }
+
+  const windBinInfo: Array<{
+    midi: number;
+    h1Lo: number;
+    h1Hi: number;
+    h2Lo: number;
+    h2Hi: number;
+    h3Lo: number;
+    h3Hi: number;
+    sub2Lo: number;
+    sub2Hi: number;
+    sub3Lo: number;
+    sub3Hi: number;
+    sub4Lo: number;
+    sub4Hi: number;
+  }> = [];
+  for (let m = WIND_MIN_MIDI; m <= WIND_MAX_MIDI; m++) {
+    const f0 = midiToHz(m);
+    const win = (hz: number, pct = 0.024) => {
+      const tol = Math.max(binHz * 0.9, hz * pct);
+      return [
+        Math.max(1, Math.floor((hz - tol) / binHz)),
+        Math.min(binMaxSpec, Math.ceil((hz + tol) / binHz)),
+      ];
+    };
+    const [h1Lo, h1Hi] = win(f0, 0.024);
+    const [h2Lo, h2Hi] = f0 * 2 <= 6200 ? win(f0 * 2, 0.026) : [0, 0];
+    const [h3Lo, h3Hi] = f0 * 3 <= 6200 ? win(f0 * 3, 0.026) : [0, 0];
+    const [sub2Lo, sub2Hi] = win(f0 / 2, 0.028);
+    const [sub3Lo, sub3Hi] = f0 / 3 >= 65 ? win(f0 / 3, 0.028) : [0, 0];
+    const [sub4Lo, sub4Hi] = f0 / 4 >= 65 ? win(f0 / 4, 0.028) : [0, 0];
+    windBinInfo.push({
+      midi: m,
+      h1Lo,
+      h1Hi,
+      h2Lo,
+      h2Hi,
+      h3Lo,
+      h3Hi,
+      sub2Lo,
+      sub2Hi,
+      sub3Lo,
+      sub3Hi,
+      sub4Lo,
+      sub4Hi,
+    });
+  }
+
+  const binPc = new Int8Array(bin920 + 1).fill(-1);
+  const binChromaWt = new Float32Array(bin920 + 1);
+  for (let k = bin65; k <= bin920; k++) {
+    const hz = k * binHz;
+    const mf = hzToMidi(hz);
+    const nearest = Math.round(mf);
+    const dist = Math.abs(mf - nearest);
+    if (dist <= 0.42) {
+      binPc[k] = ((nearest % 12) + 12) % 12;
+      const bw = hz < 110 ? 0.85 : hz <= 550 ? 1.0 : 0.62;
+      binChromaWt[k] = bw * (1 - dist * 0.85);
+    }
+  }
+
+  const re = new Float32Array(FFT_SIZE);
+  const im = new Float32Array(FFT_SIZE);
+  const midMag = new Float32Array(halfN + 1);
+  const sideMag = new Float32Array(halfN + 1);
+  const mixMag = new Float32Array(binMaxSpec + 1);
+  const centerRatioArr = new Float32Array(binMaxSpec + 1);
+  const peakMag = new Float32Array(binMaxSpec + 1);
+  const residMag = new Float32Array(binMaxSpec + 1);
+  const backChromaMag = new Float32Array(bin920 + 1);
+  const prefixMag = new Float32Array(binMaxSpec + 2);
+  const prevLogMag = new Float32Array(bin4800 + 1);
+  const prevChroma = new Float32Array(12);
+
+  const frames: AnalysisFrame[] = new Array(totalFrames);
+  const windEnvArr: number[] = new Array(totalFrames);
+  const upperRmsArr: number[] = new Array(totalFrames);
+  const lowRmsArr: number[] = new Array(totalFrames);
+  const globalPitchHist = new Float32Array(12);
+  const rawMidiScores = new Float32Array(NUM_MIDI);
+  const rawOddIntegrity = new Float32Array(NUM_MIDI);
+
+  let strumFluxSum = 0;
+  let activeFrameCount = 0;
+
+  for (let fi = 0; fi < totalFrames; fi++) {
+    const offset = fi * HOP_SIZE;
+    computeWindowedMagnitude(mid, offset, re, im, midMag);
+    if (isStereoMix && side) {
+      computeWindowedMagnitude(side, offset, re, im, sideMag);
+    }
+
+    let upperE = 0;
+    let lowE = 0;
+    let onsetFlux = 0;
+    let maxSpecBin = 0;
+    let specSum = 0;
+
+    for (let k = 0; k <= binMaxSpec; k++) {
+      const mVal = midMag[k];
+      const sVal = isStereoMix ? sideMag[k] : 0;
+      const tot = isStereoMix ? Math.hypot(mVal, sVal) : mVal;
+      mixMag[k] = tot;
+      centerRatioArr[k] = isStereoMix ? (mVal * mVal) / (mVal * mVal + sVal * sVal + 1e-10) : 1;
+
+      if (k >= bin220 && k <= bin3200) {
+        upperE += tot * tot;
+        specSum += tot;
+        if (tot > maxSpecBin) maxSpecBin = tot;
+      }
+      if (k >= bin65 && k <= bin920) lowE += tot * tot;
+
+      if (k >= bin80 && k <= bin4800) {
+        const logM = Math.log1p(tot * 140);
+        const diff = logM - prevLogMag[k];
+        if (diff > 0) onsetFlux += diff;
+        prevLogMag[k] = logM;
+      }
+    }
+
+    const upperRms = Math.sqrt(upperE);
+    const lowRms = Math.sqrt(lowE);
+    const totalRms = Math.hypot(upperRms, lowRms);
+    upperRmsArr[fi] = upperRms;
+    lowRmsArr[fi] = lowRms;
+
+    const meanUpperBin = specSum / Math.max(1, bin3200 - bin220 + 1);
+    const tonality = meanUpperBin > 1e-7 ? Math.min(1, maxSpecBin / (meanUpperBin * 18)) : 0;
+
+    if (totalRms > 0.004) {
+      activeFrameCount++;
+      strumFluxSum += onsetFlux;
+    }
+
+    prefixMag[0] = 0;
+    for (let k = 0; k <= binMaxSpec; k++) {
+      prefixMag[k + 1] = prefixMag[k] + mixMag[k];
+    }
+    const floorRad = 10;
+    for (let k = 0; k <= binMaxSpec; k++) {
+      const a = Math.max(0, k - floorRad);
+      const b = Math.min(binMaxSpec, k + floorRad);
+      const avg = (prefixMag[b + 1] - prefixMag[a]) / (b - a + 1);
+      peakMag[k] = Math.max(0, mixMag[k] - avg * 0.85);
+      residMag[k] = peakMag[k];
+    }
+
+    // PASS A: DEDICATED UN-PEELED PURE-TONE WIND / OCARINA DETECTOR (MIDI 60..96)
+    const windCandidates: WindCandidate[] = [];
+    let bestWindScore = 0;
+    let windScoreSum = 0;
+    let bestWindPurity = 0;
+    let bestWindPeak = 0;
+    let bestWindBin = 0;
+    let bestWindMidi = -1;
+
+    if (upperRms > 0.0015) {
+      let top1: WindCandidate | null = null;
+      let top2: WindCandidate | null = null;
+
+      for (let wi = 0; wi < windBinInfo.length; wi++) {
+        const info = windBinInfo[wi];
+        let h1 = 0;
+        let h1Bin = info.h1Lo;
+        for (let k = info.h1Lo; k <= info.h1Hi; k++) {
+          if (peakMag[k] > h1) {
+            h1 = peakMag[k];
+            h1Bin = k;
+          }
+        }
+        if (h1 <= 1e-5) continue;
+
+        let h2 = 0;
+        if (info.h2Hi > 0) {
+          for (let k = info.h2Lo; k <= info.h2Hi; k++) if (peakMag[k] > h2) h2 = peakMag[k];
+        }
+        let h3 = 0;
+        if (info.h3Hi > 0) {
+          for (let k = info.h3Lo; k <= info.h3Hi; k++) if (peakMag[k] > h3) h3 = peakMag[k];
+        }
+        let sub2 = 0;
+        for (let k = info.sub2Lo; k <= info.sub2Hi; k++) if (peakMag[k] > sub2) sub2 = peakMag[k];
+        let sub3 = 0;
+        if (info.sub3Hi > 0) {
+          for (let k = info.sub3Lo; k <= info.sub3Hi; k++) if (peakMag[k] > sub3) sub3 = peakMag[k];
+        }
+        let sub4 = 0;
+        if (info.sub4Hi > 0) {
+          for (let k = info.sub4Lo; k <= info.sub4Hi; k++) if (peakMag[k] > sub4) sub4 = peakMag[k];
+        }
+
+        const concentration = h1 / (upperRms + 1e-6);
+        if (concentration < 0.34 || h1 < maxSpecBin * 0.42) continue;
+
+        const purity = h1 / (h1 + h2 * 1.15 + h3 * 1.45 + 1e-6);
+        const maxSub = Math.max(sub2, sub3 * 0.9, sub4 * 0.78);
+        if (h1 < maxSub * 1.12) continue;
+
+        const overtoneFloor = sub2 * 0.55 + sub3 * 0.35 + sub4 * 0.2;
+        const excess = Math.max(0, h1 - overtoneFloor);
+        const excessRatio = excess / (h1 + 1e-6);
+
+        if (purity < 0.58 || excessRatio < 0.3) continue;
+
+        const purityWeight = Math.pow(purity, 1.9);
+        const regBoost = info.midi >= 67 && info.midi <= 92 ? 1.15 : 0.85;
+        const wScore = excess * purityWeight * regBoost * Math.min(1.4, concentration * 1.6);
+        windScoreSum += wScore;
+
+        let refHz = h1Bin * binHz;
+        if (h1Bin > 1 && h1Bin < binMaxSpec) {
+          const a = peakMag[h1Bin - 1];
+          const b = peakMag[h1Bin];
+          const c = peakMag[h1Bin + 1];
+          const den = a - 2 * b + c;
+          if (Math.abs(den) > 1e-9) {
+            refHz = (h1Bin + Math.max(-0.5, Math.min(0.5, (0.5 * (a - c)) / den))) * binHz;
+          }
+        }
+        const mf = Math.abs(hzToMidi(refHz) - info.midi) <= 0.6 ? hzToMidi(refHz) : info.midi;
+
+        const cand: WindCandidate = {
+          midi: info.midi,
+          midiFloat: mf,
+          score: wScore,
+          purity,
+          excessRatio,
+        };
+
+        if (!top1 || wScore > top1.score) {
+          top2 = top1;
+          top1 = cand;
+          bestWindScore = wScore;
+          bestWindPurity = purity;
+          bestWindPeak = h1;
+          bestWindBin = h1Bin;
+          bestWindMidi = info.midi;
+        } else if (!top2 || wScore > top2.score) {
+          top2 = cand;
+        }
+      }
+
+      if (top1) {
+        windCandidates.push(top1);
+        if (top2 && top2.score > top1.score * 0.45) windCandidates.push(top2);
+      }
+    }
+
+    const windMean = windScoreSum / Math.max(1, windBinInfo.length);
+    const windP2M = windMean > 1e-8 ? bestWindScore / windMean : 0;
+    const peakConcentration = bestWindPeak / (upperRms + 1e-5);
+    const windConfidence =
+      bestWindMidi >= 0 && peakConcentration >= 0.36
+        ? Math.max(
+            0,
+            Math.min(
+              1,
+              Math.min(1, (windP2M - 2.0) / 7.0) *
+                Math.min(1, (peakConcentration - 0.3) / 0.38) *
+                Math.min(1, (bestWindPurity - 0.54) / 0.34)
+            )
+          )
+        : 0;
+    windEnvArr[fi] = bestWindPeak * windConfidence;
+
+    for (let k = bin65; k <= bin920; k++) backChromaMag[k] = mixMag[k];
+    if (bestWindMidi >= 0 && windConfidence >= 0.32 && bestWindBin <= bin920) {
+      const fW = midiToHz(bestWindMidi);
+      for (let h = 1; h <= 2; h++) {
+        const fh = fW * h;
+        if (fh > bin920 * binHz) break;
+        const lo = Math.max(bin65, Math.floor((fh * 0.96) / binHz));
+        const hi = Math.min(bin920, Math.ceil((fh * 1.04) / binHz));
+        const atten = Math.max(0.08, 1 - windConfidence * 0.9);
+        for (let k = lo; k <= hi; k++) backChromaMag[k] *= atten;
+      }
+    }
+
+    const backingChroma = new Float32Array(12);
+    for (let k = bin65; k <= bin920; k++) {
+      const pc = binPc[k];
+      if (pc >= 0) {
+        backingChroma[pc] += Math.pow(backChromaMag[k], 1.35) * binChromaWt[k];
+      }
+    }
+
+    let cNorm = 0;
+    for (let pc = 0; pc < 12; pc++) cNorm += backingChroma[pc] * backingChroma[pc];
+    cNorm = Math.sqrt(cNorm) + 1e-6;
+    let chromaFlux = 0;
+    for (let pc = 0; pc < 12; pc++) {
+      const nc = backingChroma[pc] / cNorm;
+      const d = nc - prevChroma[pc];
+      if (d > 0) chromaFlux += d;
+      prevChroma[pc] = nc;
+    }
+
+    // PASS B: ITERATIVE MULTI-F0 SPECTRAL PEELING
+    const voices: DetectedVoice[] = [];
+    let firstPassScore = 0;
+
+    if (bestWindMidi >= 0 && windConfidence >= 0.36 && windCandidates[0]) {
+      const wc = windCandidates[0];
+      voices.push({
+        midi: wc.midi,
+        midiFloat: wc.midiFloat,
+        strength: bestWindPeak * 1.45,
+        harmonicity: Math.max(0.6, windConfidence),
+        centerness: centerRatioArr[Math.min(binMaxSpec, bestWindBin)] ?? 0.85,
+        fundamentalPurity: wc.purity,
+      });
+      globalPitchHist[((wc.midi % 12) + 12) % 12] += bestWindPeak * 1.4;
+
+      const fW = midiToHz(wc.midiFloat);
+      for (let h = 1; h <= 2; h++) {
+        const fh = fW * h;
+        if (fh > 6200) break;
+        const tol = Math.max(binHz * 1.0, fh * 0.028);
+        const lo = Math.max(1, Math.floor((fh - tol) / binHz));
+        const hi = Math.min(binMaxSpec, Math.ceil((fh + tol) / binHz));
+        for (let k = lo; k <= hi; k++) residMag[k] *= 0.1;
+      }
+    }
+
+    const remainingPasses = 3 - voices.length;
+    if (totalRms > 0.0012 && remainingPasses > 0) {
+      for (let pass = 0; pass < remainingPasses; pass++) {
+        let scoreSum = 0;
+        for (let idx = 0; idx < NUM_MIDI; idx++) {
+          const harms = midiHarmBins[idx];
+          let h1 = 0;
+          let h2 = 0;
+          let h3 = 0;
+          let h4 = 0;
+          let maxH = 0;
+          let sum = 0;
+          let wSum = 0;
+
+          for (let h = 0; h < harms.length; h++) {
+            const { lo, hi, w } = harms[h];
+            let p = 0;
+            for (let k = lo; k <= hi; k++) {
+              if (residMag[k] > p) p = residMag[k];
+            }
+            if (h === 0) h1 = p;
+            else if (h === 1) h2 = p;
+            else if (h === 2) h3 = p;
+            else if (h === 3) h4 = p;
+            if (p > maxH) maxH = p;
+            sum += p * w;
+            wSum += w;
+          }
+
+          let score = wSum > 0 ? sum / Math.pow(wSum, 0.45) : 0;
+          const oddSum = h1 + h3;
+          const evenSum = h2 + h4 + 1e-8;
+          rawOddIntegrity[idx] = h1 > maxH * 0.14 ? oddSum / (oddSum + evenSum) : 0;
+
+          if (h1 < maxH * 0.11 && oddSum < evenSum * 0.24) {
+            score *= 0.18;
+          } else if (h1 > maxH * 0.32 && h3 > maxH * 0.1) {
+            score *= 1.15;
+          }
+          if (MIN_MIDI + idx >= 72 && h1 > 0 && h1 >= maxH * 0.72) {
+            score *= 1.14;
+          }
+
+          rawMidiScores[idx] = score;
+          scoreSum += score;
+        }
+
+        for (let idx = 12; idx < NUM_MIDI; idx++) {
+          if (
+            rawOddIntegrity[idx - 12] > 0.3 &&
+            rawMidiScores[idx - 12] > rawMidiScores[idx] * 0.76
+          ) {
+            rawMidiScores[idx] *= 0.78;
+          }
+        }
+
+        let bestIdx = -1;
+        let bestScore = 0;
+        for (let idx = 0; idx < NUM_MIDI; idx++) {
+          if (rawMidiScores[idx] > bestScore) {
+            bestScore = rawMidiScores[idx];
+            bestIdx = idx;
+          }
+        }
+
+        const meanScore = scoreSum / NUM_MIDI;
+        const p2m = meanScore > 1e-8 ? bestScore / meanScore : 0;
+
+        if (bestIdx < 0 || bestScore <= 1e-4 || p2m < (pass === 0 ? 2.4 : 2.9)) break;
+        if (pass === 0) firstPassScore = bestScore;
+        else if (bestScore < firstPassScore * 0.22) break;
+
+        const bestMidi = MIN_MIDI + bestIdx;
+        if (voices.some((v) => Math.abs(v.midi - bestMidi) <= 1)) break;
+
+        const harms = midiHarmBins[bestIdx];
+        let h1Peak = 0;
+        let h1Bin = harms[0].lo;
+        let upperHarmSum = 0;
+        for (let h = 0; h < harms.length; h++) {
+          const { lo, hi } = harms[h];
+          let p = 0;
+          let pBin = lo;
+          for (let k = lo; k <= hi; k++) {
+            if (residMag[k] > p) {
+              p = residMag[k];
+              pBin = k;
+            }
+          }
+          if (h === 0) {
+            h1Peak = p;
+            h1Bin = pBin;
+          } else {
+            upperHarmSum += p;
+          }
+        }
+
+        let refinedHz = h1Bin * binHz;
+        if (h1Bin > 1 && h1Bin < binMaxSpec && h1Peak > 0) {
+          const a = residMag[h1Bin - 1];
+          const b = residMag[h1Bin];
+          const c = residMag[h1Bin + 1];
+          const den = a - 2 * b + c;
+          if (Math.abs(den) > 1e-9) {
+            refinedHz = (h1Bin + Math.max(-0.5, Math.min(0.5, (0.5 * (a - c)) / den))) * binHz;
+          }
+        }
+        const midiFloat =
+          h1Peak > 0 && Math.abs(hzToMidi(refinedHz) - bestMidi) <= 0.6
+            ? hzToMidi(refinedHz)
+            : bestMidi;
+
+        voices.push({
+          midi: bestMidi,
+          midiFloat,
+          strength: bestScore,
+          harmonicity: Math.max(0, Math.min(1, (p2m - 2.2) / 7.5)),
+          centerness: centerRatioArr[Math.min(binMaxSpec, h1Bin)] ?? 0.5,
+          fundamentalPurity: h1Peak / (h1Peak + upperHarmSum * 0.55 + 1e-6),
+        });
+
+        globalPitchHist[((bestMidi % 12) + 12) % 12] += bestScore * (pass === 0 ? 1.0 : 0.65);
+
+        const fPeel = midiToHz(midiFloat);
+        for (let h = 1; h <= 7; h++) {
+          const fh = fPeel * h;
+          if (fh > 6200) break;
+          const tol = Math.max(binHz * 1.0, fh * 0.028);
+          const lo = Math.max(1, Math.floor((fh - tol) / binHz));
+          const hi = Math.min(binMaxSpec, Math.ceil((fh + tol) / binHz));
+          for (let k = lo; k <= hi; k++) residMag[k] *= 0.14;
+        }
+      }
+    }
+
+    let bassMidi: number | null = null;
+    let bassStrength = 0;
+    for (const v of voices) {
+      if (v.midi <= BASS_MAX_MIDI && (bassMidi === null || v.midi < bassMidi)) {
+        bassMidi = v.midi;
+        bassStrength = v.strength;
+      }
+    }
+
+    frames[fi] = {
+      timeSec: fi * frameDt,
+      totalRms,
+      upperRms,
+      lowRms,
+      onsetFlux,
+      chromaFlux,
+      windCandidates,
+      windConfidence,
+      voices,
+      backingChroma,
+      bassMidi,
+      bassStrength,
+      tonality,
+    };
+
+    if (fi > 0 && fi % 380 === 0) {
+      onProgress?.(
+        10 + Math.round((fi / totalFrames) * 72),
+        "Extracting Ocarina/Wind lead & Multi-F0 backing..."
+      );
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+
+  onProgress?.(85, "Detecting tempo, key, backing instrument & sections...");
+
+  const rmsList = frames.map((f) => f.totalRms).sort((a, b) => a - b);
+  const medianRms = rmsList[Math.floor(rmsList.length * 0.5)] || 0.01;
+  const upperSorted = [...upperRmsArr].sort((a, b) => a - b);
+  const p85UpperRms =
+    upperSorted[Math.min(upperSorted.length - 1, Math.floor(upperSorted.length * 0.85))] || 0.005;
+
+  const analyzedDurationSec = numSamples / TARGET_SR;
+  const musicEndSec = detectMusicEndSec(frames, frameDt, medianRms, analyzedDurationSec);
+
+  const musicFrames = frames.filter((f) => f.timeSec <= musicEndSec);
+  const activeMusicFrames = musicFrames.filter((f) => f.totalRms >= medianRms * 0.2);
+  const windActiveFrames = activeMusicFrames.filter((f) => f.windConfidence >= 0.36);
+  const windPresenceRatio =
+    activeMusicFrames.length > 0 ? windActiveFrames.length / activeMusicFrames.length : 0;
+
+  const isWindTrack = windPresenceRatio >= 0.38;
+  const { bpm, confidence, firstMusicSec, firstBeatSec } = estimateTempoAndBeat(musicFrames, frameDt);
+  const keyInfo = detectGlobalKeyFromPitchClasses(globalPitchHist);
+  const sections = detectMusicalSections(frames, frameDt, musicEndSec, isWindTrack);
+
+  const avgStrumFlux = activeFrameCount > 0 ? strumFluxSum / activeFrameCount : 0;
+  let detectedBackingInstrument: BackingInstrument = "piano";
+  let detectedBackingStyle: BackingStyle = "ballad";
+
+  if (isWindTrack && avgStrumFlux >= 4.2) {
+    detectedBackingInstrument = "guitar";
+    detectedBackingStyle = "strum";
+  } else if (keyInfo.isPentatonic && avgStrumFlux < 10) {
+    detectedBackingInstrument = "guzheng";
+    detectedBackingStyle = "ballad";
+  } else if (avgStrumFlux >= 10) {
+    detectedBackingInstrument = "guitar";
+    detectedBackingStyle = "strum";
+  } else {
+    detectedBackingInstrument = "piano";
+    detectedBackingStyle = "ballad";
+  }
+
+  const recommendedLeadTarget: LeadTargetMode = isWindTrack ? "wind-ocarina" : "auto";
+
+  onProgress?.(100, "Analysis complete!");
+
+  return {
+    fileName,
+    durationSec: origDurationSec,
+    analyzedDurationSec,
+    sampleRate: TARGET_SR,
+    isStereoMix,
+    frameDt,
+    frames,
+    detectedBpm: bpm,
+    bpmConfidence: confidence,
+    detectedKeyFifths: keyInfo.fifths,
+    detectedKeyLabel: keyInfo.label,
+    detectedMode: keyInfo.mode,
+    isPentatonic: keyInfo.isPentatonic,
+    recommendedLeadTarget,
+    detectedBackingInstrument,
+    detectedBackingStyle,
+    windPresenceRatio,
+    firstMusicSec,
+    firstBeatSec,
+    musicEndSec,
+    medianRms,
+    p85UpperRms,
+    sections,
+    leadEnvelope: buildEnvelopeBuckets(isWindTrack ? windEnvArr : upperRmsArr, 140),
+    backingEnvelope: buildEnvelopeBuckets(lowRmsArr, 140),
+  };
+}
+
+export async function analyzeAudioFile(
+  file: File,
+  options?: { maxDurationSec?: number; onProgress?: (pct: number, stage: string) => void }
+): Promise<AudioAnalysisData> {
+  options?.onProgress?.(2, `Decoding "${file.name}"...`);
+  const arrayBuffer = await file.arrayBuffer();
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  const ctx = new AudioCtx();
+  try {
+    const audioBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+    const left = audioBuffer.getChannelData(0);
+    const right = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : null;
+    return await analyzeAudioPcm({
+      left,
+      right,
+      sampleRate: audioBuffer.sampleRate,
+      fileName: file.name,
+      maxDurationSec: options?.maxDurationSec ?? 260,
+      onProgress: options?.onProgress,
+    });
+  } finally {
+    try {
+      await ctx.close();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+interface RawNoteSegment {
+  startSec: number;
+  endSec: number;
+  midi: number;
+}
+
+function snapMidiToScale(midi: number, scalePcs: Set<number>): number {
+  const pc = ((midi % 12) + 12) % 12;
+  if (scalePcs.has(pc)) return midi;
+  const downIn = scalePcs.has(((midi - 1) % 12 + 12) % 12);
+  const upIn = scalePcs.has(((midi + 1) % 12 + 12) % 12);
+  if (downIn && !upIn) return midi - 1;
+  if (upIn && !downIn) return midi + 1;
+  return midi - 1;
+}
+
+function decodeLeadFromMultiF0(params: {
+  frames: AnalysisFrame[];
+  frameDt: number;
+  medianRms: number;
+  p85UpperRms: number;
+  keyFifths: number;
+  isPentatonic: boolean;
+  leadTarget: LeadTargetMode;
+  leadSensitivity: number;
+  snapToScale: boolean;
+}): { leadSegments: RawNoteSegment[]; frameLeadMidi: Int16Array } {
+  const {
+    frames,
+    frameDt,
+    medianRms,
+    p85UpperRms,
+    keyFifths,
+    isPentatonic,
+    leadTarget,
+    leadSensitivity,
+    snapToScale,
+  } = params;
+  const n = frames.length;
+  const frameLeadMidi = new Int16Array(n).fill(-1);
+  if (n === 0) return { leadSegments: [], frameLeadMidi };
+
+  const scalePcs = getMajorScalePcs(keyFifths);
+  const pentPcs = getPentatonicPcs(keyFifths);
+
+  const totalStates = LEAD_NUM_STATES + 1;
+  const backptr = new Uint8Array(n * totalStates);
+  let prevDp = new Float32Array(totalStates).fill(-1e9);
+  let currDp = new Float32Array(totalStates).fill(-1e9);
+  prevDp[REST_STATE] = 0;
+
+  const sens = Math.max(0.15, Math.min(0.9, leadSensitivity));
+  const isWindOnly = leadTarget === "wind-ocarina";
+
+  const restBaseline = (isWindOnly ? 0.52 : 0.5) - (sens - 0.5) * 0.52;
+  const rmsFloor = Math.max(0.0018, medianRms * (0.24 - (sens - 0.5) * 0.18));
+  const upperRmsGate = Math.max(rmsFloor * 0.35, p85UpperRms * (0.14 - (sens - 0.5) * 0.1));
+  const windConfFloor = Math.max(0.16, 0.36 - (sens - 0.5) * 0.34);
+
+  const emitBuf = new Float32Array(totalStates);
+  const fluxSorted = frames.map((f) => f.onsetFlux).sort((a, b) => a - b);
+  const p80Flux = fluxSorted[Math.floor(n * 0.8)] || 0.8;
+  const splitFluxThresh = Math.max(1.2, p80Flux * 1.9);
+
+  const windPeakArr = new Float32Array(n);
+  for (let t = 0; t < n; t++) {
+    windPeakArr[t] = frames[t].windCandidates[0]?.score ?? 0;
+  }
+
+  const getTargetWeight = (v: DetectedVoice, maxStrength: number, isHighest: boolean): number => {
+    const m = v.midi;
+    const relStr = v.strength / (maxStrength + 1e-8);
+    const centerFactor = 0.88 + 0.24 * v.centerness;
+    const skylineBonus = isHighest && m >= 55 && relStr >= 0.32 ? 1.24 : 1.0;
+
+    if (leadTarget === "vocal") {
+      const reg = m <= 77 ? (m < 52 ? 0.85 : 1.05) : m <= 82 ? 0.72 : 0.22;
+      return relStr * reg * centerFactor * skylineBonus;
+    }
+    if (leadTarget === "high-lead") {
+      const reg = m < 58 ? 0.25 : m < 62 ? 0.65 : 1.08;
+      return relStr * reg * centerFactor * skylineBonus;
+    }
+    const reg = m < 52 ? 0.32 : m < 57 ? 0.72 : 1.05;
+    return relStr * reg * centerFactor * skylineBonus;
+  };
+
+  for (let t = 0; t < n; t++) {
+    const f = frames[t];
+    emitBuf.fill(-0.24);
+
+    let isQuiet = f.totalRms < rmsFloor || f.upperRms < upperRmsGate;
+    let bestVoiceHarm = 0;
+
+    if (isWindOnly) {
+      if (!isQuiet && f.windConfidence >= windConfFloor && f.windCandidates.length > 0) {
+        const topScore = f.windCandidates[0].score;
+        for (const wc of f.windCandidates) {
+          const idx = wc.midi - LEAD_MIN_MIDI;
+          if (idx < 0 || idx >= LEAD_NUM_STATES) continue;
+          const rel = wc.score / (topScore + 1e-8);
+          const pc = ((wc.midi % 12) + 12) % 12;
+          const scaleBonus = scalePcs.has(pc) ? 0.11 : -0.05;
+          emitBuf[idx] = rel * (0.4 + 0.85 * f.windConfidence) + scaleBonus;
+        }
+        bestVoiceHarm = f.windConfidence;
+      } else {
+        isQuiet = true;
+      }
+    } else {
+      const eligible = f.voices.filter((v) => v.midi >= LEAD_MIN_MIDI && v.midi <= LEAD_MAX_MIDI);
+      if (!isQuiet && eligible.length > 0) {
+        let maxStr = 0;
+        let highestMidi = -1;
+        for (const v of eligible) if (v.strength > maxStr) maxStr = v.strength;
+        for (const v of eligible) {
+          if (v.strength >= maxStr * 0.3 && v.midi > highestMidi) highestMidi = v.midi;
+        }
+
+        for (const v of eligible) {
+          const idx = v.midi - LEAD_MIN_MIDI;
+          const w = getTargetWeight(v, maxStr, v.midi === highestMidi);
+          const pc = ((v.midi % 12) + 12) % 12;
+          const scaleBonus = isPentatonic
+            ? pentPcs.has(pc)
+              ? 0.14
+              : scalePcs.has(pc)
+              ? 0.05
+              : -0.06
+            : scalePcs.has(pc)
+            ? 0.1
+            : -0.04;
+          const score = w * (0.42 + 0.72 * v.harmonicity) + scaleBonus;
+          if (score > emitBuf[idx]) {
+            emitBuf[idx] = score;
+            if (v.harmonicity > bestVoiceHarm) bestVoiceHarm = v.harmonicity;
+          }
+        }
+      } else {
+        isQuiet = true;
+      }
+    }
+
+    emitBuf[REST_STATE] = isQuiet ? 1.18 : restBaseline + (1 - bestVoiceHarm) * 0.38;
+
+    let bestOverallVal = -1e9;
+    let bestOverallState = REST_STATE;
+    for (let p = 0; p < totalStates; p++) {
+      if (prevDp[p] > bestOverallVal) {
+        bestOverallVal = prevDp[p];
+        bestOverallState = p;
+      }
+    }
+
+    const jumpScale = leadTarget === "vocal" ? 1.25 : 1.0;
+
+    for (let s = 0; s < totalStates; s++) {
+      const emit = emitBuf[s];
+      let bestVal = -1e9;
+      let bestPrev = REST_STATE;
+
+      if (s === REST_STATE) {
+        bestVal = prevDp[REST_STATE];
+        bestPrev = REST_STATE;
+        const fromPitch = bestOverallVal - 0.22;
+        if (bestOverallState !== REST_STATE && fromPitch > bestVal) {
+          bestVal = fromPitch;
+          bestPrev = bestOverallState;
+        }
+      } else {
+        bestVal = prevDp[REST_STATE] - (isWindOnly ? 0.3 : 0.26);
+        bestPrev = REST_STATE;
+
+        const lo = Math.max(0, s - 14);
+        const hi = Math.min(LEAD_NUM_STATES - 1, s + 14);
+        for (let p = lo; p <= hi; p++) {
+          const diff = Math.abs(s - p);
+          const pen =
+            diff === 0
+              ? 0
+              : diff <= 5
+              ? 0.08 + diff * 0.015
+              : diff <= 12
+              ? 0.18 + (diff - 5) * 0.025
+              : 0.45 + (diff - 12) * 0.04;
+          const v = prevDp[p] - pen * jumpScale;
+          if (v > bestVal) {
+            bestVal = v;
+            bestPrev = p;
+          }
+        }
+        if (bestOverallState !== REST_STATE && Math.abs(s - bestOverallState) > 14) {
+          const v = bestOverallVal - 0.68 * jumpScale;
+          if (v > bestVal) {
+            bestVal = v;
+            bestPrev = bestOverallState;
+          }
+        }
+      }
+
+      currDp[s] = bestVal + emit;
+      backptr[t * totalStates + s] = bestPrev;
+    }
+
+    const tmp = prevDp;
+    prevDp = currDp;
+    currDp = tmp;
+  }
+
+  let curState = REST_STATE;
+  let bestEnd = -1e9;
+  for (let s = 0; s < totalStates; s++) {
+    if (prevDp[s] > bestEnd) {
+      bestEnd = prevDp[s];
+      curState = s;
+    }
+  }
+  for (let t = n - 1; t >= 0; t--) {
+    frameLeadMidi[t] = curState === REST_STATE ? -1 : LEAD_MIN_MIDI + curState;
+    curState = backptr[t * totalStates + curState];
+  }
+
+  const smoothed = new Int16Array(frameLeadMidi);
+  for (let t = 2; t < n - 2; t++) {
+    if (frameLeadMidi[t - 1] === frameLeadMidi[t + 1] && frameLeadMidi[t] !== frameLeadMidi[t - 1]) {
+      smoothed[t] = frameLeadMidi[t - 1];
+    } else if (
+      frameLeadMidi[t - 2] === frameLeadMidi[t + 2] &&
+      frameLeadMidi[t - 1] === frameLeadMidi[t - 2] &&
+      frameLeadMidi[t] !== frameLeadMidi[t - 2]
+    ) {
+      smoothed[t] = frameLeadMidi[t - 2];
+    }
+  }
+  frameLeadMidi.set(smoothed);
+
+  const rawSegs: RawNoteSegment[] = [];
+  let segMidi = -1;
+  let segStart = 0;
+
+  const flushSeg = (endIdx: number) => {
+    if (segMidi < 0) return;
+    const durSec = (endIdx - segStart) * frameDt;
+    if (durSec >= 0.085) {
+      const floats: number[] = [];
+      for (let k = segStart; k < endIdx; k++) {
+        const wMatch = frames[k].windCandidates.find((w) => w.midi === segMidi);
+        if (wMatch) {
+          floats.push(wMatch.midiFloat);
+        } else {
+          const vMatch = frames[k].voices.find((v) => v.midi === segMidi);
+          if (vMatch) floats.push(vMatch.midiFloat);
+        }
+      }
+      let finalMidi = segMidi;
+      if (floats.length >= 3) {
+        floats.sort((a, b) => a - b);
+        finalMidi = Math.round(floats[Math.floor(floats.length * 0.5)]);
+      }
+      if (snapToScale) {
+        finalMidi = snapMidiToScale(finalMidi, scalePcs);
+      }
+      rawSegs.push({
+        startSec: frames[segStart].timeSec,
+        endSec: frames[Math.min(n - 1, endIdx)].timeSec,
+        midi: finalMidi,
+      });
+    }
+    segMidi = -1;
+  };
+
+  for (let t = 0; t < n; t++) {
+    const m = smoothed[t];
+    if (m !== segMidi) {
+      flushSeg(t);
+      if (m >= 0) {
+        segMidi = m;
+        segStart = t;
+      }
+    } else if (m >= 0) {
+      const elapsed = (t - segStart) * frameDt;
+      if (isWindOnly) {
+        const dip =
+          t >= 2 &&
+          t + 1 < n &&
+          windPeakArr[t - 1] < windPeakArr[t - 2] * 0.62 &&
+          windPeakArr[t] > windPeakArr[t - 1] * 1.45;
+        if (elapsed >= 0.16 && dip) {
+          flushSeg(t);
+          segMidi = m;
+          segStart = t;
+        }
+      } else if (
+        elapsed >= 0.19 &&
+        frames[t].onsetFlux >= splitFluxThresh &&
+        (t === 0 || frames[t].onsetFlux >= frames[t - 1].onsetFlux) &&
+        (t + 1 >= n || frames[t].onsetFlux > frames[t + 1].onsetFlux)
+      ) {
+        flushSeg(t);
+        segMidi = m;
+        segStart = t;
+      }
+    }
+  }
+  flushSeg(n);
+
+  const cleaned: RawNoteSegment[] = [];
+  for (let i = 0; i < rawSegs.length; i++) {
+    const cur = rawSegs[i];
+    const prev = cleaned[cleaned.length - 1];
+    const next = rawSegs[i + 1];
+    if (
+      prev &&
+      next &&
+      prev.midi === next.midi &&
+      cur.endSec - cur.startSec < 0.11 &&
+      Math.abs(cur.midi - prev.midi) <= 2 &&
+      cur.startSec - prev.endSec < 0.06
+    ) {
+      prev.endSec = next.endSec;
+      i++;
+      continue;
+    }
+    cleaned.push({ ...cur });
+  }
+
+  return { leadSegments: cleaned, frameLeadMidi };
+}
+
+interface ChordTemplate {
+  suffix: string;
+  intervals: number[];
+  bias: number;
+}
+
+const CHORD_TEMPLATES: ChordTemplate[] = [
+  { suffix: "", intervals: [0, 4, 7], bias: 0.075 },
+  { suffix: "m", intervals: [0, 3, 7], bias: 0.075 },
+  { suffix: "7", intervals: [0, 4, 7, 10], bias: -0.01 },
+  { suffix: "maj7", intervals: [0, 4, 7, 11], bias: -0.015 },
+  { suffix: "m7", intervals: [0, 3, 7, 10], bias: 0.005 },
+  { suffix: "sus4", intervals: [0, 5, 7], bias: -0.035 },
+];
+
+const SHARP_ROOTS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const FLAT_ROOTS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+
+interface ChordCandidate {
+  symbol: string;
+  rootPc: number;
+  intervals: number[];
+  diatonic: boolean;
+}
+
+function buildChordBank(keyFifths: number): ChordCandidate[] {
+  const preferFlats = getKeySignatureInfo(keyFifths).preferFlats;
+  const rootNames = preferFlats ? FLAT_ROOTS : SHARP_ROOTS;
+  const scalePcs = getMajorScalePcs(keyFifths);
+  const bank: ChordCandidate[] = [];
+  for (let root = 0; root < 12; root++) {
+    for (const tpl of CHORD_TEMPLATES) {
+      const diatonic = tpl.intervals.every((iv) => scalePcs.has((root + iv) % 12));
+      bank.push({
+        symbol: `${rootNames[root]}${tpl.suffix}`,
+        rootPc: root,
+        intervals: tpl.intervals,
+        diatonic,
+      });
+    }
+  }
+  return bank;
+}
+
+function scoreChordEmission(
+  cand: ChordCandidate,
+  chroma: Float32Array,
+  chromaNorm: number,
+  dominantBassPc: number,
+  bassMax: number
+): number {
+  let dot = 0;
+  let tplNormSq = 0;
+  const inChord = new Uint8Array(12);
+  for (let idx = 0; idx < cand.intervals.length; idx++) {
+    const pc = (cand.rootPc + cand.intervals[idx]) % 12;
+    inChord[pc] = 1;
+    const w = idx === 0 ? 1.25 : idx === 1 ? 1.0 : idx === 2 ? 0.94 : 0.75;
+    dot += chroma[pc] * w;
+    tplNormSq += w * w;
+  }
+  let outE = 0;
+  for (let pc = 0; pc < 12; pc++) {
+    if (!inChord[pc]) outE += chroma[pc];
+  }
+  const cosine = dot / (chromaNorm * Math.sqrt(tplNormSq));
+  const outPen = (outE / (chromaNorm * 3.0)) * 0.14;
+  const diatonicBonus = cand.diatonic ? 0.16 : -0.05;
+  const bassBonus =
+    dominantBassPc === cand.rootPc && bassMax > 0.12
+      ? 0.25
+      : dominantBassPc >= 0 && inChord[dominantBassPc] && bassMax > 0.12
+      ? 0.08
+      : 0;
+  const triadBonus = cand.intervals.length === 3 ? 0.07 : 0;
+  return cosine - outPen + diatonicBonus + bassBonus + triadBonus;
+}
+
+function decodeChordProgressionHMM(
+  barStats: Array<{
+    hasBacking: boolean;
+    chroma: Float32Array;
+    bassPcVotes: Float32Array;
+  }>,
+  keyFifths: number
+): string[] {
+  const mCount = barStats.length;
+  if (mCount === 0) return [];
+  const bank = buildChordBank(keyFifths);
+  const C = bank.length;
+
+  const dp = new Float32Array(C).fill(0);
+  const nextDp = new Float32Array(C);
+  const backptr = new Int16Array(mCount * C);
+  const activeBar = new Uint8Array(mCount);
+
+  for (let mi = 0; mi < mCount; mi++) {
+    const st = barStats[mi];
+    let norm = 0;
+    for (let i = 0; i < 12; i++) norm += st.chroma[i] * st.chroma[i];
+    norm = Math.sqrt(norm);
+    if (!st.hasBacking || norm < 1e-6) {
+      for (let c = 0; c < C; c++) {
+        nextDp[c] = dp[c];
+        backptr[mi * C + c] = c;
+      }
+      dp.set(nextDp);
+      continue;
+    }
+
+    activeBar[mi] = 1;
+    let bassMax = 0;
+    let domBass = -1;
+    for (let i = 0; i < 12; i++) {
+      if (st.bassPcVotes[i] > bassMax) {
+        bassMax = st.bassPcVotes[i];
+        domBass = i;
+      }
+    }
+
+    let bestPrevVal = -1e9;
+    let bestPrevIdx = 0;
+    for (let p = 0; p < C; p++) {
+      if (dp[p] > bestPrevVal) {
+        bestPrevVal = dp[p];
+        bestPrevIdx = p;
+      }
+    }
+
+    for (let c = 0; c < C; c++) {
+      const emit = scoreChordEmission(bank[c], st.chroma, norm, domBass, bassMax);
+      if (mi === 0) {
+        nextDp[c] = emit;
+        backptr[mi * C + c] = c;
+        continue;
+      }
+
+      let bestVal = dp[c];
+      let bestP = c;
+      const switchVal = bestPrevVal - 0.11;
+      if (bestPrevIdx !== c && switchVal > bestVal) {
+        bestVal = switchVal;
+        bestP = bestPrevIdx;
+      }
+      if (bestPrevIdx !== c) {
+        const rootDiff = ((bank[c].rootPc - bank[bestPrevIdx].rootPc) % 12 + 12) % 12;
+        if (rootDiff === 5 || rootDiff === 7 || rootDiff === 2 || rootDiff === 10) {
+          const smoothVal = bestPrevVal - 0.065;
+          if (smoothVal > bestVal) {
+            bestVal = smoothVal;
+            bestP = bestPrevIdx;
+          }
+        }
+      }
+
+      nextDp[c] = bestVal + emit;
+      backptr[mi * C + c] = bestP;
+    }
+    dp.set(nextDp);
+  }
+
+  let curC = 0;
+  let bestEnd = -1e9;
+  for (let c = 0; c < C; c++) {
+    if (dp[c] > bestEnd) {
+      bestEnd = dp[c];
+      curC = c;
+    }
+  }
+  const result = new Array<string>(mCount).fill("");
+  for (let mi = mCount - 1; mi >= 0; mi--) {
+    result[mi] = activeBar[mi] ? bank[curC].symbol : "";
+    curC = backptr[mi * C + curC];
+  }
+  return result;
+}
+
+function decomposeBeatsToEvents(
+  totalBeats: number,
+  midi: number | null,
+  isRest: boolean,
+  tieFinalToNextMeasure: boolean
+): NoteEvent[] {
+  const ATOMIC: Array<{ beats: number; duration: NoteDuration; dotted?: boolean }> = [
+    { beats: 4, duration: "whole" },
+    { beats: 3, duration: "half", dotted: true },
+    { beats: 2, duration: "half" },
+    { beats: 1.5, duration: "quarter", dotted: true },
+    { beats: 1, duration: "quarter" },
+    { beats: 0.75, duration: "eighth", dotted: true },
+    { beats: 0.5, duration: "eighth" },
+    { beats: 0.25, duration: "sixteenth" },
+  ];
+
+  const events: NoteEvent[] = [];
+  let rem = Math.round(totalBeats * 4) / 4;
+
+  while (rem >= 0.25 - 1e-6) {
+    const piece = ATOMIC.find((a) => a.beats <= rem + 1e-6) ?? ATOMIC[ATOMIC.length - 1];
+    rem = Math.round((rem - piece.beats) * 4) / 4;
+    const moreInSameNote = !isRest && rem >= 0.25 - 1e-6;
+    events.push({
+      id: createId(),
+      midi: isRest ? null : midi,
+      isRest,
+      duration: piece.duration,
+      ...(piece.dotted ? { dotted: true } : {}),
+      ...(moreInSameNote || (!isRest && tieFinalToNextMeasure) ? { tied: true } : {}),
+    });
+  }
+  return events;
+}
+
+function buildBackingNotesForMeasure(params: {
+  mode: BackingTrack2Mode;
+  chordStr: string;
+  measureCapBeats: number;
+  beatBackingPitches: Array<number[]>;
+  bassMidiHalf1: number | null;
+  bassMidiHalf2: number | null;
+}): NoteEvent[] {
+  const { mode, chordStr, measureCapBeats, beatBackingPitches, bassMidiHalf1, bassMidiHalf2 } = params;
+  if (mode === "chords-only") return [];
+
+  const chordTokens = chordStr.trim().split(/\s+/).filter(Boolean);
+  const parsedList = chordTokens
+    .map((tok) => parseChordSymbol(tok))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+  const toBassRegister = (pc: number, detectedBass: number | null): number => {
+    if (detectedBass !== null && ((detectedBass % 12) + 12) % 12 === pc) {
+      return Math.max(38, Math.min(58, detectedBass));
+    }
+    return pc >= 9 ? 36 + pc : 48 + pc;
+  };
+
+  if (mode === "transcribed-backing") {
+    const numBeats = Math.max(1, Math.round(measureCapBeats));
+    const events: NoteEvent[] = [];
+    for (let b = 0; b < numBeats; b++) {
+      const detected = beatBackingPitches[b] ?? [];
+      if (detected.length > 0) {
+        const sorted = [...detected].sort((a, b2) => a - b2);
+        const low = Math.max(36, Math.min(64, sorted[0]));
+        const harm = sorted.slice(1, 3).filter((m) => m > low && m <= low + 19);
+        events.push({
+          id: createId(),
+          midi: low,
+          isRest: false,
+          duration: "quarter",
+          ...(harm.length > 0 ? { harmonyMidis: harm } : {}),
+        });
+      } else if (b === 0 && parsedList[0]) {
+        const bass = toBassRegister(parsedList[0].bassPc, bassMidiHalf1);
+        events.push({
+          id: createId(),
+          midi: bass,
+          isRest: false,
+          duration: "quarter",
+        });
+      } else {
+        events.push({
+          id: createId(),
+          midi: null,
+          isRest: true,
+          duration: "quarter",
+        });
+      }
+    }
+    const compact: NoteEvent[] = [];
+    let i = 0;
+    while (i < events.length) {
+      if (events[i].isRest) {
+        let rCount = 1;
+        while (i + rCount < events.length && events[i + rCount].isRest) rCount++;
+        compact.push(...decomposeBeatsToEvents(rCount, null, true, false));
+        i += rCount;
+      } else {
+        compact.push(events[i]);
+        i++;
+      }
+    }
+    return compact;
+  }
+
+  if (parsedList.length === 0) return [];
+
+  if (mode === "ballad-arpeggio") {
+    const totalSteps = Math.max(2, Math.round(measureCapBeats / 0.5));
+    const events: NoteEvent[] = [];
+    const arpOrder = [0, 2, 3, 1, 0, 2, 3, 2];
+    for (let i = 0; i < totalSteps; i++) {
+      const ch =
+        parsedList.length > 1 && i >= Math.floor(totalSteps / 2) ? parsedList[1] : parsedList[0];
+      const pool = ch.midiNotes.slice(0, 4);
+      const noteMidi = pool[arpOrder[i % arpOrder.length] % pool.length] ?? ch.midiNotes[0];
+      events.push({
+        id: createId(),
+        midi: Math.max(38, Math.min(72, noteMidi)),
+        isRest: false,
+        duration: "eighth",
+      });
+    }
+    return events;
+  }
+
+  const c1 = parsedList[0];
+  if (parsedList.length === 2 && measureCapBeats >= 2) {
+    const halfBeats = Math.round((measureCapBeats / 2) * 4) / 4;
+    const remBeats = Math.round((measureCapBeats - halfBeats) * 4) / 4;
+    const c2 = parsedList[1];
+    const b1 = toBassRegister(c1.bassPc, bassMidiHalf1);
+    const b2 = toBassRegister(c2.bassPc, bassMidiHalf2);
+    const h1 = c1.midiNotes.filter((m) => m > b1 && m <= b1 + 16).slice(0, 2);
+    const h2 = c2.midiNotes.filter((m) => m > b2 && m <= b2 + 16).slice(0, 2);
+
+    const e1 = decomposeBeatsToEvents(halfBeats, b1, false, false);
+    if (e1[0] && h1.length > 0) e1[0].harmonyMidis = h1;
+    const e2 = decomposeBeatsToEvents(remBeats, b2, false, false);
+    if (e2[0] && h2.length > 0) e2[0].harmonyMidis = h2;
+    return [...e1, ...e2];
+  }
+
+  const bassRoot = toBassRegister(c1.bassPc, bassMidiHalf1);
+  const harmony = c1.midiNotes.filter((m) => m > bassRoot && m <= bassRoot + 16).slice(0, 2);
+  if (measureCapBeats >= 4) {
+    const secondBass =
+      bassMidiHalf2 !== null && bassMidiHalf2 !== bassRoot
+        ? Math.max(38, Math.min(58, bassMidiHalf2))
+        : bassRoot + 7 <= 60
+        ? bassRoot + 7
+        : bassRoot;
+    const e1 = decomposeBeatsToEvents(2, bassRoot, false, false);
+    if (e1[0] && harmony.length > 0) e1[0].harmonyMidis = harmony;
+    const e2 = decomposeBeatsToEvents(measureCapBeats - 2, secondBass, false, false);
+    if (e2[0] && harmony.length > 0 && secondBass === bassRoot) e2[0].harmonyMidis = harmony;
+    return [...e1, ...e2];
+  }
+
+  const full = decomposeBeatsToEvents(measureCapBeats, bassRoot, false, false);
+  if (full[0] && harmony.length > 0) full[0].harmonyMidis = harmony;
+  return full;
+}
+
+export function buildScoreFromAnalysis(
+  analysis: AudioAnalysisData,
+  baseScore: ScoreDocument,
+  options: TranscriptionOptions
+): TranscriptionPreviewResult {
+  const bpm = Math.max(40, Math.min(220, Math.round(options.bpm || analysis.detectedBpm)));
+  const secPerBeat = 60 / bpm;
+  const ts = options.timeSignature;
+  const measureCapBeats = getMeasureCapacityBeats(ts);
+  const measureDurSec = measureCapBeats * secPerBeat;
+  const stepBeats = options.gridStepBeats;
+  const stepsPerMeasure = Math.max(2, Math.round(measureCapBeats / stepBeats));
+
+  const rangeStart = Math.max(0, options.rangeStartSec ?? options.firstBeatSec);
+  const rangeEnd = Math.min(
+    analysis.analyzedDurationSec,
+    options.rangeEndSec ?? analysis.musicEndSec
+  );
+
+  const startFrameIdx = Math.max(0, Math.floor(rangeStart / analysis.frameDt));
+  const endFrameIdx = Math.min(analysis.frames.length, Math.ceil(rangeEnd / analysis.frameDt));
+  const regionFrames = analysis.frames.slice(startFrameIdx, endFrameIdx);
+
+  const { leadSegments, frameLeadMidi } = decodeLeadFromMultiF0({
+    frames: regionFrames,
+    frameDt: analysis.frameDt,
+    medianRms: analysis.medianRms,
+    p85UpperRms: analysis.p85UpperRms,
+    keyFifths: options.keyFifths,
+    isPentatonic: analysis.isPentatonic,
+    leadTarget: options.leadTarget,
+    leadSensitivity: options.leadSensitivity,
+    snapToScale: options.snapToScale,
+  });
+
+  const effectiveStartSec =
+    options.rangeStartSec !== undefined && options.rangeStartSec > options.firstBeatSec + 0.1
+      ? options.rangeStartSec
+      : Math.max(0, options.firstBeatSec);
+
+  const silenceRms = Math.max(0.0018, analysis.medianRms * 0.14);
+  let lastActiveSec = effectiveStartSec + measureDurSec;
+  for (let i = regionFrames.length - 1; i >= 0; i--) {
+    if (regionFrames[i].totalRms >= silenceRms) {
+      lastActiveSec = Math.max(lastActiveSec, regionFrames[i].timeSec + analysis.frameDt);
+      break;
+    }
+  }
+  const maxMeasures = options.maxMeasures ?? 128;
+  const totalMeasures = Math.max(
+    1,
+    Math.min(
+      maxMeasures,
+      Math.ceil(Math.max(measureDurSec, lastActiveSec - effectiveStartSec) / measureDurSec)
+    )
+  );
+
+  const totalSteps = totalMeasures * stepsPerMeasure;
+  const gridMidi = new Int16Array(totalSteps).fill(-1);
+  const gridIsNewAttack = new Uint8Array(totalSteps);
+
+  for (const seg of leadSegments) {
+    const relStartBeats = (seg.startSec - effectiveStartSec) / secPerBeat;
+    const relEndBeats = (seg.endSec - effectiveStartSec) / secPerBeat;
+    if (relEndBeats <= 0) continue;
+    const s0 = Math.max(0, Math.round(relStartBeats / stepBeats));
+    const s1 = Math.min(totalSteps, Math.max(s0 + 1, Math.round(relEndBeats / stepBeats)));
+    if (s0 >= totalSteps) continue;
+    gridIsNewAttack[s0] = 1;
+    for (let s = s0; s < s1; s++) gridMidi[s] = seg.midi;
+  }
+
+  // Optional 1-step short-rest cleanup (OFF by default so behavior matches the exact first Ocarina/Wind version)
+  if (options.reduceShortRests) {
+    const maxAbsorbSteps = Math.max(1, Math.round(0.5 / stepBeats));
+    let s = 0;
+    while (s < totalSteps) {
+      if (gridMidi[s] < 0) {
+        let rEnd = s;
+        while (rEnd < totalSteps && gridMidi[rEnd] < 0) rEnd++;
+        if (
+          rEnd - s <= maxAbsorbSteps &&
+          s > 0 &&
+          gridMidi[s - 1] >= 0 &&
+          rEnd < totalSteps &&
+          gridMidi[rEnd] >= 0
+        ) {
+          const prevPitch = gridMidi[s - 1];
+          for (let k = s; k < rEnd; k++) {
+            gridMidi[k] = prevPitch;
+            gridIsNewAttack[k] = 0;
+          }
+        }
+        s = rEnd;
+      } else {
+        s++;
+      }
+    }
+  }
+
+  const aggregateBackingSpan = (t0: number, t1: number) => {
+    const chroma = new Float32Array(12);
+    const bassPcVotes = new Float32Array(12);
+    const bassMidiCounts = new Map<number, number>();
+    const residualPitchCounts = new Map<number, number>();
+    let lowRmsSum = 0;
+    let totalRmsSum = 0;
+    let residualVoiceCount = 0;
+    let count = 0;
+
+    for (let i = 0; i < regionFrames.length; i++) {
+      const fr = regionFrames[i];
+      if (fr.timeSec < t0) continue;
+      if (fr.timeSec >= t1) break;
+      count++;
+      lowRmsSum += fr.lowRms;
+      totalRmsSum += fr.totalRms;
+
+      const leadM = frameLeadMidi[i];
+      for (let pc = 0; pc < 12; pc++) chroma[pc] += fr.backingChroma[pc] * 0.85;
+
+      for (const v of fr.voices) {
+        const isLeadVoice = leadM >= 0 && Math.abs(v.midi - leadM) <= 1;
+        if (!isLeadVoice) {
+          residualVoiceCount++;
+          const pc = ((v.midi % 12) + 12) % 12;
+          chroma[pc] += v.strength * 1.85;
+          if (v.midi <= 68) {
+            residualPitchCounts.set(v.midi, (residualPitchCounts.get(v.midi) ?? 0) + v.strength);
+          }
+          if (v.midi <= BASS_MAX_MIDI) {
+            bassPcVotes[pc] += v.strength;
+            bassMidiCounts.set(v.midi, (bassMidiCounts.get(v.midi) ?? 0) + v.strength);
+          }
+        }
+      }
+      if (fr.bassMidi !== null && (leadM < 0 || Math.abs(fr.bassMidi - leadM) > 1)) {
+        const pc = ((fr.bassMidi % 12) + 12) % 12;
+        bassPcVotes[pc] += fr.bassStrength * 0.85;
+        bassMidiCounts.set(
+          fr.bassMidi,
+          (bassMidiCounts.get(fr.bassMidi) ?? 0) + fr.bassStrength * 0.85
+        );
+      }
+    }
+
+    let bestBassMidi: number | null = null;
+    let bestBassWt = 0;
+    for (const [m, wt] of bassMidiCounts.entries()) {
+      if (wt > bestBassWt) {
+        bestBassWt = wt;
+        bestBassMidi = m;
+      }
+    }
+
+    const topBackingPitches = Array.from(residualPitchCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([m]) => m);
+
+    return {
+      chroma,
+      bassPcVotes,
+      bestBassMidi,
+      topBackingPitches,
+      avgLowRms: count > 0 ? lowRmsSum / count : 0,
+      avgTotalRms: count > 0 ? totalRmsSum / count : 0,
+      residualDensity: count > 0 ? residualVoiceCount / count : 0,
+    };
+  };
+
+  const measureSpans = Array.from({ length: totalMeasures }, (_, mi) => {
+    const mStart = effectiveStartSec + mi * measureDurSec;
+    const mEnd = mStart + measureDurSec;
+    const agg = aggregateBackingSpan(mStart, mEnd);
+    const lowRatio = agg.avgLowRms / (agg.avgTotalRms + 1e-6);
+    const hasBacking =
+      agg.avgTotalRms >= silenceRms && (agg.residualDensity >= 0.16 || lowRatio >= 0.24);
+    return { mStart, mEnd, agg, hasBacking };
+  });
+
+  const hmmChords = decodeChordProgressionHMM(
+    measureSpans.map((ms) => ({
+      hasBacking: ms.hasBacking,
+      chroma: ms.agg.chroma,
+      bassPcVotes: ms.agg.bassPcVotes,
+    })),
+    options.keyFifths
+  );
+
+  const measures: Measure[] = [];
+  const bars: BarRecognitionSummary[] = [];
+  const chordSet = new Set<string>();
+  let leadBarsCount = 0;
+  let backingBarsCount = 0;
+  let backingOnlyBarsCount = 0;
+  let totalLeadNotes = 0;
+  let totalBackingNotes = 0;
+
+  for (let mi = 0; mi < totalMeasures; mi++) {
+    const { mStart, mEnd, agg, hasBacking } = measureSpans[mi];
+    const mMid = mStart + measureDurSec * 0.5;
+    const stepBase = mi * stepsPerMeasure;
+
+    const leadNotes: NoteEvent[] = [];
+    let leadVoicedSteps = 0;
+    let cursor = 0;
+    while (cursor < stepsPerMeasure) {
+      const mVal = gridMidi[stepBase + cursor];
+      let runLen = 1;
+      while (
+        cursor + runLen < stepsPerMeasure &&
+        gridMidi[stepBase + cursor + runLen] === mVal &&
+        !(mVal >= 0 && gridIsNewAttack[stepBase + cursor + runLen] === 1)
+      ) {
+        runLen++;
+      }
+      const runBeats = runLen * stepBeats;
+      if (mVal < 0) {
+        leadNotes.push(...decomposeBeatsToEvents(runBeats, null, true, false));
+      } else {
+        leadVoicedSteps += runLen;
+        const nextStepIdx = stepBase + cursor + runLen;
+        const tiesAcrossBar =
+          cursor + runLen === stepsPerMeasure &&
+          nextStepIdx < totalSteps &&
+          gridMidi[nextStepIdx] === mVal &&
+          gridIsNewAttack[nextStepIdx] === 0;
+        leadNotes.push(...decomposeBeatsToEvents(runBeats, mVal, false, tiesAcrossBar));
+      }
+      cursor += runLen;
+    }
+
+    const hasLead = leadVoicedSteps * stepBeats >= 0.45;
+    let chordStr = hmmChords[mi] || "";
+    let bassHalf1 = agg.bestBassMidi;
+    let bassHalf2 = agg.bestBassMidi;
+
+    if (hasBacking && options.allowSplitBarChords && measureCapBeats >= 3 && chordStr) {
+      const h1 = aggregateBackingSpan(mStart, mMid);
+      const h2 = aggregateBackingSpan(mMid, mEnd);
+      bassHalf1 = h1.bestBassMidi ?? agg.bestBassMidi;
+      bassHalf2 = h2.bestBassMidi ?? agg.bestBassMidi;
+      const splitChords = decodeChordProgressionHMM(
+        [
+          { hasBacking: true, chroma: h1.chroma, bassPcVotes: h1.bassPcVotes },
+          { hasBacking: true, chroma: h2.chroma, bassPcVotes: h2.bassPcVotes },
+        ],
+        options.keyFifths
+      );
+      if (splitChords[0] && splitChords[1] && splitChords[0] !== splitChords[1]) {
+        chordStr = `${splitChords[0]} ${splitChords[1]}`;
+      }
+    }
+
+    if (chordStr) chordStr.split(/\s+/).forEach((c) => chordSet.add(c));
+
+    const numBeats = Math.max(1, Math.round(measureCapBeats));
+    const beatBackingPitches: Array<number[]> = [];
+    if (options.backingMode === "transcribed-backing" && hasBacking) {
+      for (let b = 0; b < numBeats; b++) {
+        const bAgg = aggregateBackingSpan(mStart + b * secPerBeat, mStart + (b + 1) * secPerBeat);
+        beatBackingPitches.push(bAgg.topBackingPitches);
+      }
+    }
+
+    const backingNotes = hasBacking
+      ? buildBackingNotesForMeasure({
+          mode: options.backingMode,
+          chordStr,
+          measureCapBeats,
+          beatBackingPitches,
+          bassMidiHalf1: bassHalf1,
+          bassMidiHalf2: bassHalf2,
+        })
+      : [];
+
+    const role: BarRecognitionSummary["role"] =
+      hasLead && hasBacking
+        ? "lead-and-backing"
+        : hasLead
+        ? "lead-only"
+        : hasBacking
+        ? "backing-only"
+        : "silence";
+
+    if (hasLead) leadBarsCount++;
+    if (hasBacking) backingBarsCount++;
+    if (role === "backing-only") backingOnlyBarsCount++;
+
+    const playableLeadCount = leadNotes.filter((n) => !n.isRest).length;
+    totalLeadNotes += playableLeadCount;
+    totalBackingNotes += backingNotes.length;
+
+    const isBackingOnlyBar = role === "backing-only" && options.markBackingOnlyBars;
+
+    const matchingSection = analysis.sections.find(
+      (sec) => sec.startSec >= mStart - measureDurSec * 0.25 && sec.startSec < mEnd - measureDurSec * 0.25
+    );
+
+    measures.push({
+      id: createId(),
+      notes: leadNotes,
+      ...(backingNotes.length > 0 ? { backingNotes } : {}),
+      ...(chordStr ? { chord: chordStr } : {}),
+      ...(isBackingOnlyBar ? { isBackingOnly: true } : {}),
+      ...(matchingSection ? { sectionLabel: matchingSection.label } : {}),
+    });
+
+    bars.push({
+      barNumber: mi + 1,
+      startSec: mStart,
+      endSec: mEnd,
+      role,
+      chord: chordStr,
+      leadNoteCount: playableLeadCount,
+      backingNoteCount: backingNotes.length,
+      sectionLabel: matchingSection?.label,
+    });
+  }
+
+  while (bars.length > 1 && bars[bars.length - 1].role === "silence") {
+    bars.pop();
+    measures.pop();
+  }
+
+  let seenLead = false;
+  for (let i = 0; i < bars.length; i++) {
+    if (bars[i].role === "backing-only") {
+      if (!seenLead && i === 0 && !measures[i].sectionLabel) {
+        measures[i].sectionLabel = "Intro";
+        bars[i].sectionLabel = "Intro";
+      } else if (seenLead && i > 0 && bars[i - 1].role !== "backing-only" && !measures[i].sectionLabel) {
+        const moreLead = bars.slice(i + 1).some((x) => x.role === "lead-and-backing" || x.role === "lead-only");
+        const lbl = moreLead ? "Interlude" : "Outro";
+        measures[i].sectionLabel = lbl;
+        bars[i].sectionLabel = lbl;
+      }
+    } else if (bars[i].role === "lead-and-backing" || bars[i].role === "lead-only") {
+      if (!seenLead && i > 0 && !measures[i].sectionLabel) {
+        measures[i].sectionLabel = options.leadTarget === "wind-ocarina" ? "Ocarina" : "Lead";
+        bars[i].sectionLabel = measures[i].sectionLabel;
+      }
+      seenLead = true;
+    }
+  }
+
+  const activeBars = Math.max(1, bars.filter((b) => b.role !== "silence").length);
+  const leadRatio = leadBarsCount / activeBars;
+  const backingRatio = backingBarsCount / activeBars;
+  const mixType: MixClassification =
+    leadRatio >= 0.2 && backingRatio >= 0.3
+      ? "lead-and-backing"
+      : leadRatio >= 0.2
+      ? "lead-only"
+      : "backing-only";
+
+  const cleanTitle = analysis.fileName
+    .replace(/\.[^.]+$/, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  let builtScore: ScoreDocument = {
+    ...baseScore,
+    id: createId(),
+    title: cleanTitle || "Recognized Audio Score",
+    subtitle: `Auto-recognized (${analysis.detectedKeyLabel} · ${bpm} BPM)`,
+    composer: baseScore.composer || "Audio Transcription",
+    arranger: "FNote Audio Recognizer",
+    tempo: bpm,
+    timeSignature: ts,
+    keyFifths: options.keyFifths,
+    measures,
+    showChords: true,
+    showGuitarChords: options.backingInstrument === "guitar",
+    showBackingTrack: options.backingMode !== "chords-only" && totalBackingNotes > 0,
+    hideBackingOnSheet: false,
+    track2Clef: "bass",
+    backingTrackVoice: options.backingInstrument,
+    backing: {
+      ...DEFAULT_BACKING_CONFIG,
+      ...(baseScore.backing ?? {}),
+      instrument: options.backingInstrument,
+      style: options.backingMode === "chords-only" ? analysis.detectedBackingStyle : "off",
+      muteLead: false,
+      muteBacking: false,
+    },
+  };
+
+  let autoFitShift = 0;
+  if (options.autoFitToInstrument && totalLeadNotes > 0) {
+    const fit = findBestAutoFitShift(builtScore, builtScore.instrument, builtScore.instrumentKey);
+    if (fit.shift !== 0) {
+      autoFitShift = fit.shift;
+      builtScore = transposeScore(builtScore, fit.shift, true);
+      builtScore.measures.forEach((m, idx) => {
+        if (bars[idx]) bars[idx].chord = m.chord ?? "";
+      });
+    }
+  }
+
+  return {
+    score: builtScore,
+    mixType,
+    leadBarsCount,
+    backingBarsCount,
+    backingOnlyBarsCount,
+    totalBars: measures.length,
+    totalLeadNotes,
+    totalBackingNotes,
+    uniqueChords: Array.from(chordSet),
+    autoFitShift,
+    effectiveOffsetSec: Number(effectiveStartSec.toFixed(3)),
+    bars,
+  };
+}
+
+export function getDefaultTranscriptionOptions(
+  analysis: AudioAnalysisData,
+  _currentScore: ScoreDocument
+): TranscriptionOptions {
+  return {
+    bpm: analysis.detectedBpm,
+    timeSignature: { beats: 4, beatValue: 4 },
+    keyFifths: analysis.detectedKeyFifths,
+    firstBeatSec: analysis.firstBeatSec,
+    leadTarget: analysis.recommendedLeadTarget,
+    gridStepBeats: 0.5,
+    leadSensitivity: 0.52,
+    snapToScale: true,
+    reduceShortRests: false,
+    backingMode:
+      analysis.detectedBackingInstrument === "guitar" ? "chords-only" : "transcribed-backing",
+    backingInstrument: analysis.detectedBackingInstrument,
+    markBackingOnlyBars: true,
+    autoFitToInstrument: true,
+    allowSplitBarChords: false,
+    maxMeasures: 128,
+  };
+}
