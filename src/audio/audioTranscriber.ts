@@ -91,6 +91,7 @@ export interface AudioAnalysisData {
   detectedBpm: number;
   /** Sub-BPM tempo precision (e.g., 83.5 BPM) to prevent cumulative beat drift on long songs */
   detectedBpmFloat: number;
+  detectedTimeSignature: TimeSignature;
   bpmConfidence: number;
   detectedKeyFifths: number;
   detectedKeyLabel: string;
@@ -160,6 +161,7 @@ export interface TranscriptionPreviewResult {
   uniqueChords: string[];
   autoFitShift: number;
   effectiveOffsetSec: number;
+  firstLeadDiag?: string;
   bars: BarRecognitionSummary[];
 }
 
@@ -644,6 +646,113 @@ function refineTempoWithNeuralNotes(
   };
 }
 
+/**
+ * Auto-detects 6/8 (compound triplet ballads like Hallelujah), 3/4 (waltz), vs 4/4
+ * directly from Basic Pitch neural note onsets.
+ * When 6/8 is detected from a dotted-quarter pulse (<= 92 BPM), converts tempo to FNote's quarter-note BPM (* 1.5).
+ */
+function detectTimeSignatureFromNotes(
+  notes: BasicPitchNoteEvent[],
+  bpmFloat: number,
+  firstBeatSec: number,
+  musicEndSec: number
+): { timeSignature: TimeSignature; bpmFloat: number; bpm: number } {
+  const valid = notes.filter(
+    (ev) =>
+      ev.startTimeSeconds >= firstBeatSec &&
+      ev.startTimeSeconds <= Math.min(musicEndSec, firstBeatSec + 80) &&
+      ev.amplitude >= 0.22
+  );
+  if (valid.length < 24) {
+    return {
+      timeSignature: { beats: 4, beatValue: 4 },
+      bpmFloat: Number(bpmFloat.toFixed(2)),
+      bpm: Math.round(bpmFloat),
+    };
+  }
+
+  const beatSec = 60 / bpmFloat;
+
+  // 1. Check for compound 6/8 triplet subdivisions (onsets landing on 1/3 & 2/3 of the beat vs 1/2)
+  if (bpmFloat <= 92) {
+    let dupletHit = 0;
+    let tripletHit = 0;
+    for (const ev of valid) {
+      const rel = (ev.startTimeSeconds - firstBeatSec) / beatSec;
+      const frac = ((rel % 1) + 1) % 1;
+      const w = ev.amplitude * (0.65 + Math.min(0.7, ev.durationSeconds));
+      if (Math.abs(frac - 0.5) <= 0.085) {
+        dupletHit += w;
+      }
+      if (Math.abs(frac - 1 / 3) <= 0.085 || Math.abs(frac - 2 / 3) <= 0.085) {
+        // Normalize 2 triplet windows against 1 duplet window
+        tripletHit += w * 0.56;
+      }
+    }
+    if (tripletHit > dupletHit * 1.28 && tripletHit >= 6) {
+      const quarterBpm = Math.min(180, bpmFloat * 1.5);
+      return {
+        timeSignature: { beats: 6, beatValue: 8 },
+        bpmFloat: Number(quarterBpm.toFixed(2)),
+        bpm: Math.round(quarterBpm),
+      };
+    }
+  }
+
+  // 2. Check bar-accent grouping for 3/4 waltz vs 4/4
+  const maxBeats = Math.min(96, Math.floor((Math.min(musicEndSec, firstBeatSec + 80) - firstBeatSec) / beatSec));
+  if (maxBeats >= 16) {
+    const beatAccent = new Float32Array(maxBeats);
+    for (const ev of valid) {
+      const bIdx = Math.round((ev.startTimeSeconds - firstBeatSec) / beatSec);
+      const dist = Math.abs((ev.startTimeSeconds - firstBeatSec) / beatSec - bIdx);
+      if (bIdx >= 0 && bIdx < maxBeats && dist <= 0.18) {
+        // Weight low bass roots & strong attacks higher for downbeat detection
+        const bassW = ev.pitchMidi <= 56 ? 1.6 : 0.85;
+        beatAccent[bIdx] += ev.amplitude * bassW;
+      }
+    }
+    let total = 0;
+    for (let b = 0; b < maxBeats; b++) total += beatAccent[b];
+    const mean = total / maxBeats;
+    if (mean > 1e-5) {
+      let best3 = 0;
+      for (let p = 0; p < 3; p++) {
+        let s = 0;
+        let c = 0;
+        for (let b = p; b < maxBeats; b += 3) {
+          s += beatAccent[b];
+          c++;
+        }
+        if (c > 0) best3 = Math.max(best3, s / c / mean);
+      }
+      let best4 = 0;
+      for (let p = 0; p < 4; p++) {
+        let s = 0;
+        let c = 0;
+        for (let b = p; b < maxBeats; b += 4) {
+          s += beatAccent[b];
+          c++;
+        }
+        if (c > 0) best4 = Math.max(best4, s / c / mean);
+      }
+      if (best3 > best4 * 1.18 && best3 >= 1.15) {
+        return {
+          timeSignature: { beats: 3, beatValue: 4 },
+          bpmFloat: Number(bpmFloat.toFixed(2)),
+          bpm: Math.round(bpmFloat),
+        };
+      }
+    }
+  }
+
+  return {
+    timeSignature: { beats: 4, beatValue: 4 },
+    bpmFloat: Number(bpmFloat.toFixed(2)),
+    bpm: Math.round(bpmFloat),
+  };
+}
+
 function detectMusicEndSec(
   frames: AnalysisFrame[],
   frameDt: number,
@@ -727,6 +836,52 @@ function detectMusicalSections(
       winHasWind[w] = cnt > 0 && windFrames / cnt >= 0.3 ? 1 : 0;
     }
 
+    // Filter isolated short piano/guitar bell blips BEFORE bridging gaps so they don't chain into real wind entries
+    for (let w = 0; w < winCount; ) {
+      if (winHasWind[w] === 1) {
+        const runStart = w;
+        while (w < winCount && winHasWind[w] === 1) w++;
+        const runEnd = w;
+        const runLen = runEnd - runStart;
+        if (runLen <= 3) {
+          const f0 = Math.floor((runStart * winSec) / frameDt);
+          const f1 = Math.min(activeFrames.length, Math.ceil((runEnd * winSec) / frameDt));
+          const frameCount = Math.max(0, f1 - f0);
+          let windConfSum = 0;
+          let earlyMax = 0;
+          let lateSum = 0;
+          let lateCnt = 0;
+          const split = f0 + Math.max(2, Math.floor(frameCount * 0.35));
+          for (let fi = f0; fi < f1; fi++) {
+            windConfSum += activeFrames[fi].windConfidence;
+            if (fi < split) {
+              if (activeFrames[fi].upperRms > earlyMax) earlyMax = activeFrames[fi].upperRms;
+            } else {
+              lateSum += activeFrames[fi].upperRms;
+              lateCnt++;
+            }
+          }
+          const avgWindConf = frameCount > 0 ? windConfSum / frameCount : 0;
+          const lateAvg = lateCnt > 0 ? lateSum / lateCnt : 0;
+          const isDecayingBell = earlyMax > 1e-5 && lateAvg / earlyMax < 0.56;
+          let zerosBefore = 0;
+          for (let k = runStart - 1; k >= 0 && winHasWind[k] === 0; k--) zerosBefore++;
+          let zerosAfter = 0;
+          for (let k = runEnd; k < winCount && winHasWind[k] === 0; k++) zerosAfter++;
+          const isIsolatedPostIntroBlip = zerosBefore >= 6 && zerosAfter >= 1;
+          if (
+            (runLen <= 2 && avgWindConf < 0.62) ||
+            (runLen <= 3 && isDecayingBell) ||
+            isIsolatedPostIntroBlip
+          ) {
+            for (let k = runStart; k < runEnd; k++) winHasWind[k] = 0;
+          }
+        }
+      } else {
+        w++;
+      }
+    }
+
     for (let w = 1; w < winCount - 1; w++) {
       if (winHasWind[w] === 0) {
         let gap = 0;
@@ -752,11 +907,19 @@ function detectMusicalSections(
 
     const merged: typeof runs = [];
     for (const r of runs) {
-      if (merged.length > 0 && (r.endW - r.startW) * winSec < 4.0) {
+      const minSec = r.isWind ? 5.5 : 4.0;
+      if (
+        merged.length > 0 &&
+        ((r.endW - r.startW) * winSec < minSec || merged[merged.length - 1].isWind === r.isWind)
+      ) {
         merged[merged.length - 1].endW = r.endW;
       } else {
         merged.push({ ...r });
       }
+    }
+    if (merged.length >= 2 && merged[0].isWind && (merged[0].endW - merged[0].startW) * winSec < 5.5) {
+      merged[1].startW = merged[0].startW;
+      merged.shift();
     }
 
     let leadIdx = 0;
@@ -766,7 +929,7 @@ function detectMusicalSections(
       if (!r.isWind) {
         const lbl =
           i === 0
-            ? "Intro (Guitar/Back)"
+            ? "Intro (Backing)"
             : i === merged.length - 1
             ? "Outro (Backing)"
             : "Interlude (Backing)";
@@ -1641,6 +1804,7 @@ export async function analyzeAudioPcm(params: {
     frames,
     detectedBpm: bpm,
     detectedBpmFloat: bpmFloat,
+    detectedTimeSignature: { beats: 4, beatValue: 4 },
     bpmConfidence: confidence,
     detectedKeyFifths: keyInfo.fifths,
     detectedKeyLabel: keyInfo.label,
@@ -1788,6 +1952,51 @@ export async function analyzeAudioFile(
       baseData.musicEndSec
     );
 
+    const detectedMeter = detectTimeSignatureFromNotes(
+      baselineNotes,
+      refinedTempo.bpmFloat,
+      refinedTempo.firstBeatSec,
+      baseData.musicEndSec
+    );
+
+    // Auto-recommend "vocal" when stepwise sustained singing notes in D3..D5 dominate over high stepwise wind/flute solos
+    // (ignores wide-leap high Guzheng/Piano sparkle arpeggios above the singer!)
+    let recommendedLeadTarget: LeadTargetMode = baseData.recommendedLeadTarget;
+    if (recommendedLeadTarget !== "wind-ocarina" && baselineNotes.length >= 24) {
+      const sustained = baselineNotes.filter(
+        (ev) =>
+          ev.startTimeSeconds <= baseData.musicEndSec &&
+          ev.durationSeconds >= 0.18 &&
+          ev.amplitude >= 0.28 &&
+          ev.pitchMidi >= 50 &&
+          ev.pitchMidi <= 94
+      );
+      let vocalStepwise = 0;
+      let highStepwise = 0;
+      for (let i = 0; i < sustained.length; i++) {
+        const a = sustained[i];
+        let hasStepNeighbor = false;
+        for (let j = Math.max(0, i - 6); j < Math.min(sustained.length, i + 7); j++) {
+          if (i === j) continue;
+          const b = sustained[j];
+          if (
+            Math.abs(b.startTimeSeconds - a.startTimeSeconds) <= 1.25 &&
+            Math.abs(b.pitchMidi - a.pitchMidi) <= 5
+          ) {
+            hasStepNeighbor = true;
+            break;
+          }
+        }
+        if (!hasStepNeighbor) continue;
+        if (a.pitchMidi >= 50 && a.pitchMidi <= 74) vocalStepwise++;
+        else if (a.pitchMidi >= 76) highStepwise++;
+      }
+      const share = vocalStepwise / Math.max(1, vocalStepwise + highStepwise);
+      if (vocalStepwise >= 14 && share >= 0.7) {
+        recommendedLeadTarget = "vocal";
+      }
+    }
+
     // Enrich visual leadEnvelope with Basic Pitch note activity so softer low lead notes are clearly visible
     let leadEnvelope = baseData.leadEnvelope;
     if (baselineNotes.length > 0 && baseData.frames.length > 0) {
@@ -1821,13 +2030,15 @@ export async function analyzeAudioFile(
 
     return {
       ...baseData,
-      detectedBpm: refinedTempo.bpm,
-      detectedBpmFloat: refinedTempo.bpmFloat,
+      detectedBpm: detectedMeter.bpm,
+      detectedBpmFloat: detectedMeter.bpmFloat,
+      detectedTimeSignature: detectedMeter.timeSignature,
       firstBeatSec: refinedTempo.firstBeatSec,
       detectedKeyFifths,
       detectedKeyLabel,
       detectedMode,
       isPentatonic,
+      recommendedLeadTarget,
       leadEnvelope,
       basicPitch: bpRaw,
       engineUsed: "basic-pitch",
@@ -2856,11 +3067,13 @@ function decodeLeadAndBackingFromBasicPitch(params: {
   leadTarget: LeadTargetMode;
   leadSensitivity: number;
   snapToScale: boolean;
+  sections: DetectedSection[];
 }): {
   leadSegments: RawNoteSegment[];
   backingNotesPool: BasicPitchNoteEvent[];
   frameLeadMidi: Int16Array;
   startFrameIdx: number;
+  firstLeadDiag: string;
 } {
   const {
     basicPitch,
@@ -2872,6 +3085,7 @@ function decodeLeadAndBackingFromBasicPitch(params: {
     leadTarget,
     leadSensitivity,
     snapToScale,
+    sections,
   } = params;
 
   const startFrameIdx = Math.max(0, Math.floor(rangeStart / frameDt));
@@ -2905,7 +3119,13 @@ function decodeLeadAndBackingFromBasicPitch(params: {
   );
 
   if (regionNotes.length === 0) {
-    return { leadSegments: [], backingNotesPool: [], frameLeadMidi, startFrameIdx };
+    return {
+      leadSegments: [],
+      backingNotesPool: [],
+      frameLeadMidi,
+      startFrameIdx,
+      firstLeadDiag: "lead0=none",
+    };
   }
 
   const scalePcs = getMajorScalePcs(keyFifths);
@@ -2974,7 +3194,8 @@ function decodeLeadAndBackingFromBasicPitch(params: {
     }
   }
 
-  // Build local wind-phrase activity bins (0.25s resolution) for wind-ocarina mode
+  // Build local wind-phrase activity bins (0.25s resolution) strictly from acoustic pure-tone wind detection
+  // (never poisoned by solo picked Guitar or Piano intro notes that have windConfidence === 0!)
   const binDur = 0.25;
   const binCount = Math.max(1, Math.ceil((rangeEnd - rangeStart + 0.5) / binDur));
   const windBinActive = new Uint8Array(binCount);
@@ -2990,35 +3211,43 @@ function decodeLeadAndBackingFromBasicPitch(params: {
         cnt++;
         if (allFrames[fi].windConfidence >= 0.36) windHits++;
       }
-      if (cnt > 0 && windHits / cnt >= 0.32) {
+      if (cnt > 0 && windHits / cnt >= 0.35) {
         windBinActive[b] = 1;
       }
     }
-    for (const en of enriched) {
-      if (
-        en.ev.pitchMidi >= 62 &&
-        en.ev.pitchMidi <= 96 &&
-        en.purity >= 0.58 &&
-        en.ev.amplitude >= 0.3 &&
-        en.ev.durationSeconds >= 0.08
-      ) {
-        const b0 = Math.max(0, Math.floor((en.ev.startTimeSeconds - rangeStart) / binDur));
-        const b1 = Math.min(binCount - 1, Math.floor((en.ev.endTimeSeconds - rangeStart) / binDur));
-        for (let b = b0; b <= b1; b++) windBinActive[b] = 1;
+    // 1-bin spike filter: clear isolated single active bins (< 0.25s) inside solo guitar/piano intros
+    for (let b = 1; b < binCount - 1; b++) {
+      if (windBinActive[b] === 1 && windBinActive[b - 1] === 0 && windBinActive[b + 1] === 0) {
+        windBinActive[b] = 0;
       }
     }
   }
 
-  const getLocalWindActivity = (tSec: number): number => {
-    const center = Math.floor((tSec - rangeStart) / binDur);
-    const rad = 6; // ±1.5 seconds
-    let active = 0;
-    let total = 0;
-    for (let b = Math.max(0, center - rad); b <= Math.min(binCount - 1, center + rad); b++) {
-      total++;
-      if (windBinActive[b]) active++;
+  // Asymmetric boundary-safe check: bridges soft low Ocarina notes mid-phrase
+  // without bleeding backward into a Guitar/Piano Intro or forward into an Interlude.
+  const isInsideActiveWindPhrase = (tStart: number, tEnd: number): boolean => {
+    const bStart = Math.max(0, Math.floor((tStart - rangeStart) / binDur));
+    const bEnd = Math.min(binCount - 1, Math.floor((tEnd - rangeStart) / binDur));
+    for (let b = bStart; b <= bEnd; b++) {
+      if (windBinActive[b]) return true;
     }
-    return total > 0 ? active / total : 0;
+    const center = Math.floor((0.5 * (tStart + tEnd) - rangeStart) / binDur);
+    const rad = 6; // 1.5s each side
+    let leftHits = 0;
+    let leftTot = 0;
+    for (let b = Math.max(0, center - rad); b < Math.max(0, center); b++) {
+      leftTot++;
+      if (windBinActive[b]) leftHits++;
+    }
+    let rightHits = 0;
+    let rightTot = 0;
+    for (let b = Math.min(binCount, center + 1); b <= Math.min(binCount - 1, center + rad); b++) {
+      rightTot++;
+      if (windBinActive[b]) rightHits++;
+    }
+    const leftRatio = leftTot > 0 ? leftHits / leftTot : 0;
+    const rightRatio = rightTot > 0 ? rightHits / rightTot : 0;
+    return leftRatio >= 0.25 && rightRatio >= 0.25;
   };
 
   // Estimate the robust pitch floor of the actual Wind/Ocarina instrument in this section
@@ -3041,13 +3270,59 @@ function decodeLeadAndBackingFromBasicPitch(params: {
     }
     if (coreWindMidis.length >= 10) {
       coreWindMidis.sort((a, b) => a - b);
-      const p08 = coreWindMidis[Math.floor(coreWindMidis.length * 0.08)];
+      const p05 = coreWindMidis[Math.floor(coreWindMidis.length * 0.05)];
       const med = coreWindMidis[Math.floor(coreWindMidis.length * 0.5)];
-      // Allow up to 4 semitones below p08 (captures the lowest real ocarina notes like A4/B4),
-      // while rejecting guitar strings sitting 6-12 semitones below the melody core!
-      windCoreFloorMidi = Math.max(WIND_MIN_MIDI, Math.min(med - 9, p08 - 4));
+      // 12-hole ocarinas span ~20 semitones (e.g. A4..F6 or D5..F6), so allow 12 semitones below median
+      // (or 4 below p05) to preserve soft low melody pickups like D5/A4 while still rejecting lower guitar/piano chords.
+      windCoreFloorMidi = Math.max(WIND_MIN_MIDI, Math.min(med - 12, p05 - 4));
     }
   }
+
+  // Estimate robust Vocal pitch core when leadTarget === "vocal"
+  // (prevents sparkly high Guzheng/Piano arpeggios above the singer from hijacking Track 1!)
+  let vocalFloorMidi = 48;
+  let vocalMedMidi = 62;
+  let vocalCeilingMidi = 76;
+  if (leadTarget === "vocal") {
+    const weightedMidis: number[] = [];
+    for (const en of enriched) {
+      if (
+        en.ev.pitchMidi >= 48 &&
+        en.ev.pitchMidi <= 74 &&
+        en.ev.durationSeconds >= 0.2 &&
+        en.ev.amplitude >= 0.28
+      ) {
+        const reps = Math.max(1, Math.min(8, Math.round(en.ev.durationSeconds * en.ev.amplitude * 10)));
+        for (let r = 0; r < reps; r++) weightedMidis.push(en.ev.pitchMidi);
+      }
+    }
+    if (weightedMidis.length >= 12) {
+      weightedMidis.sort((a, b) => a - b);
+      const p12 = weightedMidis[Math.floor(weightedMidis.length * 0.12)];
+      const med = weightedMidis[Math.floor(weightedMidis.length * 0.5)];
+      const p88 = weightedMidis[Math.floor(weightedMidis.length * 0.88)];
+      vocalMedMidi = med;
+      vocalFloorMidi = Math.max(52, p12 - 2);
+      // Vocal melodies stay within ~10 semitones above their sustained median;
+      // Guzheng/Piano sparkle arpeggios sit 10-24 semitones above vocalMedMidi!
+      vocalCeilingMidi = Math.min(76, Math.min(p88 + 3, med + 10));
+    }
+  }
+
+  // Respect verified backing-only sections (Intro/Interlude/Outro) in wind-ocarina mode
+  // so sustained Guitar lead or Piano sustain-pedal chords never leak into Track 1
+  const hasWindSection = sections.some((s) => s.character === "wind");
+  const isInsideBackingOnlySection = (midT: number): boolean => {
+    if (leadTarget !== "wind-ocarina" || !hasWindSection) return false;
+    const inBackingSec = sections.some(
+      (s) => s.character === "backing" && midT >= s.startSec && midT <= s.endSec
+    );
+    if (!inBackingSec) return false;
+    const nearWindSec = sections.some(
+      (w) => w.character === "wind" && midT >= w.startSec - 0.65 && midT <= w.endSec + 0.35
+    );
+    return !nearWindSec;
+  };
 
   // Partition Basic Pitch notes into Lead Candidates vs Backing Pool
   const leadCandidates: EnrichedBpNote[] = [];
@@ -3056,33 +3331,62 @@ function decodeLeadAndBackingFromBasicPitch(params: {
   for (const en of enriched) {
     const { ev, purity, windMatchRatio, isSkyline } = en;
     const m = ev.pitchMidi;
+    const midT = 0.5 * (ev.startTimeSeconds + ev.endTimeSeconds);
     let isLeadCand = false;
 
     if (leadTarget === "wind-ocarina") {
-      if (m >= WIND_MIN_MIDI && m <= WIND_MAX_MIDI) {
-        const localWind = getLocalWindActivity(0.5 * (ev.startTimeSeconds + ev.endTimeSeconds));
+      if (isInsideBackingOnlySection(midT)) {
+        isLeadCand = false;
+      } else if (m >= WIND_MIN_MIDI && m <= WIND_MAX_MIDI) {
+        const inActiveWindPhrase = isInsideActiveWindPhrase(ev.startTimeSeconds, ev.endTimeSeconds);
         const belowWindCore = m < windCoreFloorMidi;
-        if (localWind < 0.2) {
-          // Inside a backing-only intro/interlude: require unambiguous pure-tone wind solo signature
+
+        // Check if note decays sharply like a hammer-struck Piano/Guitar chord vs sustained Wind breath
+        const nf0 = Math.max(0, Math.floor(ev.startTimeSeconds / frameDt));
+        const nf1 = Math.min(allFrames.length - 1, Math.ceil(ev.endTimeSeconds / frameDt));
+        const nfLen = nf1 - nf0 + 1;
+        let isHammerDecay = false;
+        if (nfLen >= 6) {
+          const split = nf0 + Math.max(2, Math.floor(nfLen * 0.3));
+          let earlyMax = 0;
+          let lateSum = 0;
+          let lateCnt = 0;
+          for (let fi = nf0; fi < split; fi++) {
+            if (allFrames[fi].upperRms > earlyMax) earlyMax = allFrames[fi].upperRms;
+          }
+          for (let fi = split; fi <= nf1; fi++) {
+            lateSum += allFrames[fi].upperRms;
+            lateCnt++;
+          }
+          const lateAvg = lateCnt > 0 ? lateSum / lateCnt : 0;
+          isHammerDecay = earlyMax > 1e-5 && lateAvg / earlyMax < 0.54;
+        }
+
+        if (!inActiveWindPhrase) {
+          // Outside an active acoustic wind phrase (Guitar Lead Intro, Piano Intro, Guitar Interlude):
+          // Require unambiguous sustained pure-tone acoustic wind match (never accepts Guitar/Piano leads!)
           isLeadCand =
             isSkyline &&
             !belowWindCore &&
+            !isHammerDecay &&
             m >= 64 &&
-            purity >= 0.62 &&
-            windMatchRatio >= 0.35 &&
-            ev.amplitude >= 0.34 &&
-            ev.durationSeconds >= 0.1;
+            en.windConf >= 0.38 &&
+            purity >= 0.72 &&
+            windMatchRatio >= 0.55 &&
+            ev.amplitude >= 0.38 &&
+            ev.durationSeconds >= 0.14;
         } else if (belowWindCore) {
           // Far below the instrument's active wind pitch core -> only allow if unmistakable pure wind solo
           isLeadCand =
             isSkyline &&
+            !isHammerDecay &&
             purity >= 0.7 &&
             windMatchRatio >= 0.65 &&
             ev.amplitude >= 0.38 &&
             ev.durationSeconds >= 0.14;
         } else {
           // Inside the validated Ocarina/Wind pitch core & active phrase:
-          // Preserve soft low notes (e.g. A4/B4/C#5) & fast high ornaments while excluding lower guitar strings!
+          // Preserve soft low notes (e.g. A4/B4/C#5) & fast high ornaments while excluding lower guitar/piano chords!
           isLeadCand =
             (isSkyline &&
               ev.amplitude >= 0.2 &&
@@ -3093,7 +3397,12 @@ function decodeLeadAndBackingFromBasicPitch(params: {
         }
       }
     } else if (leadTarget === "vocal") {
-      isLeadCand = m >= 48 && m <= 82 && (isSkyline || ev.amplitude >= 0.35);
+      // Do NOT require isSkyline in vocal mode: high Guzheng/Piano arpeggios sit ABOVE the singer!
+      // Instead stay cleanly inside the validated vocal pitch core!
+      isLeadCand =
+        m >= vocalFloorMidi &&
+        m <= vocalCeilingMidi &&
+        (ev.amplitude >= 0.26 || (isSkyline && ev.amplitude >= 0.22));
     } else if (leadTarget === "high-lead") {
       isLeadCand = m >= 58 && m <= 96 && (isSkyline || ev.amplitude >= 0.34);
     } else {
@@ -3138,19 +3447,28 @@ function decodeLeadAndBackingFromBasicPitch(params: {
       const { ev, purity, windMatchRatio, isSkyline } = item;
       const pc = ((ev.pitchMidi % 12) + 12) % 12;
       const scaleW = scalePcs.has(pc) ? 1.12 : 0.92;
-      const skyW = isSkyline ? 1.24 : 0.78;
-      const durW = 0.75 + Math.min(0.45, ev.durationSeconds * 0.9);
+      const skyW = leadTarget === "vocal" ? (isSkyline ? 1.04 : 0.98) : isSkyline ? 1.24 : 0.78;
+      const durW =
+        leadTarget === "vocal"
+          ? 0.7 + Math.min(0.85, ev.durationSeconds * 1.4)
+          : 0.75 + Math.min(0.45, ev.durationSeconds * 0.9);
       let contW = 1.0;
       if (prevLeadMidi >= 0) {
         const diff = Math.abs(ev.pitchMidi - prevLeadMidi);
-        contW = diff <= 5 ? 1.15 : diff <= 12 ? 1.0 : 0.82;
+        if (leadTarget === "vocal") {
+          contW = diff <= 4 ? 1.5 : diff <= 7 ? 1.15 : diff <= 10 ? 0.78 : 0.32;
+        } else {
+          contW = diff <= 5 ? 1.15 : diff <= 12 ? 1.0 : 0.82;
+        }
       }
 
       let s = ev.amplitude * scaleW * skyW * durW * contW;
       if (leadTarget === "wind-ocarina") {
         s *= (0.45 + 0.85 * purity) * (windMatchRatio >= 0.3 ? 1.18 : 1.0);
       } else if (leadTarget === "vocal") {
-        s *= ev.pitchMidi <= 76 ? 1.12 : 0.82;
+        const distFromMed = Math.abs(ev.pitchMidi - vocalMedMidi);
+        const regW = distFromMed <= 6 ? 1.22 : distFromMed <= 9 ? 1.0 : 0.62;
+        s *= regW;
       }
 
       if (s > bestScore) {
@@ -3210,6 +3528,16 @@ function decodeLeadAndBackingFromBasicPitch(params: {
         backingNotesPool.push(cur.ev);
         continue;
       }
+      // In vocal mode, do NOT let a sudden high plucked Guzheng/Piano arpeggio ping chop a sustained vocal note!
+      if (
+        leadTarget === "vocal" &&
+        cur.midi >= prev.midi + 7 &&
+        prevRemaining > 0.12 &&
+        (curDur < 0.42 || cur.amplitude < prevM.amplitude * 1.1)
+      ) {
+        backingNotesPool.push(cur.ev);
+        continue;
+      }
       // Reject a faint octave-up harmonic popping up inside a sustained fundamental
       if (
         cur.midi === prev.midi + 12 &&
@@ -3236,7 +3564,7 @@ function decodeLeadAndBackingFromBasicPitch(params: {
     });
   }
 
-  // Post-pass 1: Remove isolated brief downward guitar/backing bleed blips AND stray 1-note intro/interlude islands
+  // Post-pass 1: Remove isolated bleed blips (guitar strings in wind mode, high Guzheng/Piano arpeggios in vocal mode)
   const filteredSegs: RawNoteSegment[] = [];
   for (let i = 0; i < leadSegments.length; i++) {
     const seg = leadSegments[i];
@@ -3263,11 +3591,99 @@ function decodeLeadAndBackingFromBasicPitch(params: {
       ) {
         continue;
       }
+    } else if (leadTarget === "vocal") {
+      // Remove 1-to-3 note upward Guzheng/Piano arpeggio interjections jumping >= 8 semitones above the vocal line
+      if (prev && seg.midi - prev.midi >= 8 && dur < 0.5) {
+        let clusterEnd = i;
+        while (
+          clusterEnd + 1 < leadSegments.length &&
+          clusterEnd - i < 3 &&
+          leadSegments[clusterEnd + 1].midi - prev.midi >= 8 &&
+          leadSegments[clusterEnd + 1].endSec - leadSegments[clusterEnd + 1].startSec < 0.55
+        ) {
+          clusterEnd++;
+        }
+        const afterCluster = leadSegments[clusterEnd + 1];
+        if (afterCluster && seg.midi - afterCluster.midi >= 8) {
+          i = clusterEnd;
+          continue;
+        }
+      }
     }
     filteredSegs.push({ ...seg });
   }
 
-  // Post-pass 2: Re-merge vibrato-split sustained notes (same pitch, touching/near-touching, weak raw neural onset)
+  // Upgrade isolated-island filter to phrase-cluster level for wind-ocarina:
+  // drop stray Guitar/Piano intro/interlude bursts separated by >= 1.8s gaps with low windConfidence
+  if (leadTarget === "wind-ocarina" && filteredSegs.length > 0) {
+    const phrases: RawNoteSegment[][] = [[filteredSegs[0]]];
+    for (let i = 1; i < filteredSegs.length; i++) {
+      const prevSeg = filteredSegs[i - 1];
+      const curSeg = filteredSegs[i];
+      if (curSeg.startSec - prevSeg.endSec >= 1.8) {
+        phrases.push([curSeg]);
+      } else {
+        phrases[phrases.length - 1].push(curSeg);
+      }
+    }
+    let maxPhraseNotes = 0;
+    for (const phrase of phrases) {
+      if (phrase.length > maxPhraseNotes) maxPhraseNotes = phrase.length;
+    }
+    const keptSegs: RawNoteSegment[] = [];
+    for (const phrase of phrases) {
+      let voicedDur = 0;
+      for (const s of phrase) voicedDur += s.endSec - s.startSec;
+      const isShortIsland =
+        maxPhraseNotes >= 12
+          ? phrase.length <= 4 && voicedDur < 4.2
+          : phrase.length <= 3 && voicedDur < 1.1;
+      const minWindConf = maxPhraseNotes >= 12 ? 0.65 : 0.52;
+      if (isShortIsland) {
+        let windSum = 0;
+        let windCnt = 0;
+        for (const s of phrase) {
+          const f0 = Math.max(0, Math.floor(s.startSec / frameDt));
+          const f1 = Math.min(allFrames.length - 1, Math.ceil(s.endSec / frameDt));
+          for (let fi = f0; fi <= f1; fi++) {
+            windSum += allFrames[fi].windConfidence;
+            windCnt++;
+          }
+        }
+        const avgWindConf = windCnt > 0 ? windSum / windCnt : 0;
+        if (avgWindConf < minWindConf) {
+          continue;
+        }
+      }
+      keptSegs.push(...phrase);
+    }
+    filteredSegs.length = 0;
+    filteredSegs.push(...keptSegs);
+  }
+
+  // In vocal mode, detect solo wide-leap plucked intros (e.g. Guzheng Intro before singer enters)
+  // so they cleanly render as Backing-Only Intro Cue bars instead of fake vocal bars!
+  if (leadTarget === "vocal" && filteredSegs.length >= 12) {
+    let vocalStartIdx = 0;
+    for (let i = 0; i < Math.min(filteredSegs.length - 5, 45); i++) {
+      if (filteredSegs[i].startSec > rangeStart + 22) break;
+      // Check if a 5-note window starting at i looks like stepwise singing (small intervals, avg leap <= 3.4 st)
+      let leapSum = 0;
+      for (let k = 0; k < 4; k++) {
+        leapSum += Math.abs(filteredSegs[i + k + 1].midi - filteredSegs[i + k].midi);
+      }
+      const avgLeap = leapSum / 4;
+      if (avgLeap <= 3.2) {
+        vocalStartIdx = i;
+        break;
+      }
+    }
+    if (vocalStartIdx >= 6 && filteredSegs[vocalStartIdx].startSec - rangeStart >= 3.5) {
+      filteredSegs.splice(0, vocalStartIdx);
+    }
+  }
+
+  // Post-pass 2: Smooth un-tongued 1-semitone vibrato wobbles and re-merge vibrato-split sustained notes
   const mergedSegs: RawNoteSegment[] = [];
   const getRawNeuralOnset = (tSec: number, midi: number): number => {
     const b = midi - 21;
@@ -3281,19 +3697,306 @@ function decodeLeadAndBackingFromBasicPitch(params: {
     return maxO;
   };
 
-  for (const seg of filteredSegs) {
+  // Detect whether a real acoustic re-tongue dip happened in the wind/ocarina energy across [prevEndSec..nextStartSec]
+  // (tolerates wide +-75-cent Water Ocarina vibrato via +-2 semitone band and 2nd-lowest frame energy!)
+  const hasAcousticTongueDip = (prevEndSec: number, nextStartSec: number, midi: number): boolean => {
+    const fStart = Math.max(0, Math.round(prevEndSec / frameDt) - 1);
+    const fEnd = Math.min(allFrames.length - 1, Math.round(nextStartSec / frameDt) + 1);
+    if (fStart < 2 || fEnd >= allFrames.length - 2 || fEnd < fStart) return true;
+    const getWindEnergyAt = (fi: number): number => {
+      const fr = allFrames[fi];
+      let best = 0;
+      for (const wc of fr.windCandidates) {
+        if (Math.abs(wc.midi - midi) <= 2 && wc.score > best) best = wc.score;
+      }
+      return best;
+    };
+    const midVals: number[] = [];
+    for (let f = fStart; f <= fEnd; f++) {
+      midVals.push(getWindEnergyAt(f));
+    }
+    midVals.sort((a, b) => a - b);
+    const trough = midVals.length >= 3 ? midVals[1] : (midVals[0] ?? 0);
+
+    let neighborSum = 0;
+    let neighborCnt = 0;
+    for (let f = Math.max(0, fStart - 4); f <= fStart - 1; f++) {
+      neighborSum += getWindEnergyAt(f);
+      neighborCnt++;
+    }
+    for (let f = fEnd + 1; f <= Math.min(allFrames.length - 1, fEnd + 4); f++) {
+      neighborSum += getWindEnergyAt(f);
+      neighborCnt++;
+    }
+    const avgNeighbor = neighborCnt > 0 ? neighborSum / neighborCnt : 0;
+    if (avgNeighbor <= 1e-5) return true;
+    return trough < avgNeighbor * 0.46;
+  };
+
+  // Check if Basic Pitch's raw frame activation stays continuously active within +-1 semitone across the boundary
+  const hasContinuousNeuralPitchBand = (
+    prevEndSec: number,
+    nextStartSec: number,
+    midi: number,
+    minThreshold = 0.28
+  ): boolean => {
+    const b = midi - 21;
+    if (b < 0 || b >= basicPitch.numBins) return false;
+    const f0 = Math.max(0, bpTimeSecToFrame(prevEndSec, basicPitch.numFrames) - 1);
+    const f1 = Math.min(basicPitch.numFrames - 1, bpTimeSecToFrame(nextStartSec, basicPitch.numFrames) + 1);
+    if (f1 < f0) return false;
+    const bLo = Math.max(0, b - 1);
+    const bHi = Math.min(basicPitch.numBins - 1, b + 1);
+    let minBandAct = Infinity;
+    for (let f = f0; f <= f1; f++) {
+      let frameMax = 0;
+      const row = f * basicPitch.numBins;
+      for (let bb = bLo; bb <= bHi; bb++) {
+        const v = basicPitch.framesFlat[row + bb];
+        if (v > frameMax) frameMax = v;
+      }
+      if (frameMax < minBandAct) minBandAct = frameMax;
+    }
+    return minBandAct >= minThreshold;
+  };
+
+  // Return the median acoustic windCandidate midiFloat across seg (matching seg.midi or refMidi within +-1 st)
+  const getSegmentMedianWindMidiFloat = (seg: RawNoteSegment, refMidi: number): number | null => {
+    const f0 = Math.max(0, Math.floor(seg.startSec / frameDt));
+    const f1 = Math.min(allFrames.length - 1, Math.ceil(seg.endSec / frameDt));
+    const vals: number[] = [];
+    for (let fi = f0; fi <= f1; fi++) {
+      const fr = allFrames[fi];
+      let bestDist = Infinity;
+      let bestMf: number | null = null;
+      for (const wc of fr.windCandidates) {
+        if (Math.abs(wc.midi - seg.midi) <= 1 || Math.abs(wc.midi - refMidi) <= 1) {
+          const d = Math.abs(wc.midi - seg.midi);
+          if (d < bestDist) {
+            bestDist = d;
+            bestMf = wc.midiFloat;
+          }
+        }
+      }
+      if (bestMf !== null) vals.push(bestMf);
+    }
+    if (vals.length < 2) return null;
+    vals.sort((a, b) => a - b);
+    return vals[Math.floor(vals.length * 0.5)];
+  };
+
+  // Conservative 1-semitone un-tongued vibrato wobble smoother for wind-ocarina
+  let deWobbledSegs: RawNoteSegment[] = filteredSegs;
+  if (leadTarget === "wind-ocarina" && filteredSegs.length >= 3) {
+    deWobbledSegs = [];
+    for (let i = 0; i < filteredSegs.length; i++) {
+      const seg = filteredSegs[i];
+      const prev = deWobbledSegs[deWobbledSegs.length - 1];
+      const next = filteredSegs[i + 1];
+      const dur = seg.endSec - seg.startSec;
+
+      if (prev && next) {
+        const gapBefore = seg.startSec - prev.endSec;
+        const gapAfter = next.startSec - seg.endSec;
+        const semitoneDiff = Math.abs(seg.midi - prev.midi);
+        const rawSegO = getRawNeuralOnset(seg.startSec, seg.midi);
+        const medMf = semitoneDiff === 1 ? getSegmentMedianWindMidiFloat(seg, prev.midi) : null;
+        const isUnreachedPitchBend =
+          medMf !== null &&
+          rawSegO < 0.72 &&
+          ((seg.midi === prev.midi + 1 && medMf < prev.midi + 0.72) ||
+            (seg.midi === prev.midi - 1 && medMf > prev.midi - 0.72));
+
+        const isSandwichWobble =
+          prev.midi === next.midi &&
+          semitoneDiff === 1 &&
+          gapBefore <= 0.06 &&
+          gapAfter <= 0.06 &&
+          ((dur < 0.34 && rawSegO < 0.5 && !hasAcousticTongueDip(prev.endSec, seg.startSec, prev.midi)) ||
+            (dur < 0.48 && isUnreachedPitchBend));
+
+        const isOppositeTailWobble =
+          semitoneDiff === 1 &&
+          (seg.midi - prev.midi) * (next.midi - prev.midi) < 0 &&
+          ((prev.endSec - prev.startSec >= 0.55 &&
+            dur < 0.3 &&
+            gapBefore <= 0.05 &&
+            rawSegO < 0.46 &&
+            !hasAcousticTongueDip(prev.endSec, seg.startSec, prev.midi)) ||
+            (prev.endSec - prev.startSec >= 0.45 &&
+              dur < 0.48 &&
+              gapBefore <= 0.06 &&
+              isUnreachedPitchBend));
+
+        if (isSandwichWobble || isOppositeTailWobble) {
+          prev.endSec = Math.max(prev.endSec, seg.endSec);
+          continue;
+        }
+      }
+      deWobbledSegs.push(seg);
+    }
+  }
+
+  for (const seg of deWobbledSegs) {
     const prev = mergedSegs[mergedSegs.length - 1];
-    if (
-      isSustainedLead &&
-      prev &&
-      prev.midi === seg.midi &&
-      seg.startSec - prev.endSec <= 0.065 &&
-      getRawNeuralOnset(seg.startSec, seg.midi) < 0.54
-    ) {
-      prev.endSec = Math.max(prev.endSec, seg.endSec);
-      continue;
+    if (isSustainedLead && prev && prev.midi === seg.midi) {
+      const gap = seg.startSec - prev.endSec;
+      const rawO = getRawNeuralOnset(seg.startSec, seg.midi);
+      const tongueDip = hasAcousticTongueDip(prev.endSec, seg.startSec, seg.midi);
+      const bandContinues = hasContinuousNeuralPitchBand(prev.endSec, seg.startSec, seg.midi);
+      const strongBandContinues = hasContinuousNeuralPitchBand(prev.endSec, seg.startSec, seg.midi, 0.34);
+      const shouldMerge =
+        (gap <= 0.065 && rawO < 0.54) ||
+        (leadTarget === "wind-ocarina" &&
+          ((gap <= 0.14 && rawO < 0.78 && !tongueDip) ||
+            (gap <= 0.12 && bandContinues && !tongueDip && rawO < 0.88) ||
+            (gap <= 0.045 && strongBandContinues && rawO < 0.72)));
+      if (shouldMerge) {
+        prev.endSec = Math.max(prev.endSec, seg.endSec);
+        continue;
+      }
     }
     mergedSegs.push(seg);
+  }
+
+  // Leading intro-tail check (run after vibrato merging so held piano sustain notes count as 1 segment):
+  // catches both low-windConfidence and soft/decaying high-windConfidence solo-piano arpeggio tails
+  // (e.g. a quiet rising C5-F5-C6 sustain fade right before the Ocarina enters)!
+  if (
+    leadTarget === "wind-ocarina" &&
+    mergedSegs.length >= 16 &&
+    mergedSegs[0].startSec >= rangeStart + 3.0
+  ) {
+    let splitIdx = -1;
+    for (let i = 0; i < Math.min(4, mergedSegs.length - 1); i++) {
+      if (mergedSegs[i + 1].startSec - mergedSegs[i].endSec >= 0.65) {
+        splitIdx = i + 1;
+        break;
+      }
+    }
+    if (splitIdx > 0) {
+      let voicedDur = 0;
+      for (let i = 0; i < splitIdx; i++) {
+        voicedDur += mergedSegs[i].endSec - mergedSegs[i].startSec;
+      }
+      if (voicedDur < 2.6) {
+        const calcAvgWind = (from: number, to: number) => {
+          let sum = 0;
+          let cnt = 0;
+          for (let i = from; i < to; i++) {
+            const s = mergedSegs[i];
+            const f0 = Math.max(0, Math.floor(s.startSec / frameDt));
+            const f1 = Math.min(allFrames.length - 1, Math.ceil(s.endSec / frameDt));
+            for (let fi = f0; fi <= f1; fi++) {
+              sum += allFrames[fi].windConfidence;
+              cnt++;
+            }
+          }
+          return cnt > 0 ? sum / cnt : 0;
+        };
+        const calcAvgUpperRms = (from: number, to: number) => {
+          let sum = 0;
+          let cnt = 0;
+          for (let i = from; i < to; i++) {
+            const s = mergedSegs[i];
+            const f0 = Math.max(0, Math.floor(s.startSec / frameDt));
+            const f1 = Math.min(allFrames.length - 1, Math.ceil(s.endSec / frameDt));
+            for (let fi = f0; fi <= f1; fi++) {
+              sum += allFrames[fi].upperRms;
+              cnt++;
+            }
+          }
+          return cnt > 0 ? sum / cnt : 0;
+        };
+        const firstNoteWind = calcAvgWind(0, 1);
+        const clusterAvgWind = calcAvgWind(0, splitIdx);
+        const clusterAvgUpperRms = calcAvgUpperRms(0, splitIdx);
+        const mainAvgUpperRms = calcAvgUpperRms(splitIdx, Math.min(mergedSegs.length, splitIdx + 24));
+        const lastSeg = mergedSegs[splitIdx - 1];
+        const lastDur = lastSeg.endSec - lastSeg.startSec;
+        let tailDecayRatio = 1;
+        if (lastDur >= 0.45) {
+          const f0 = Math.max(0, Math.floor(lastSeg.startSec / frameDt));
+          const f1 = Math.min(allFrames.length - 1, Math.ceil(lastSeg.endSec / frameDt));
+          const frameCount = f1 - f0 + 1;
+          const split = f0 + Math.max(2, Math.floor(frameCount * 0.3));
+          let earlyMax = 0;
+          let lateSum = 0;
+          let lateCnt = 0;
+          for (let fi = f0; fi <= f1; fi++) {
+            const rms = allFrames[fi].upperRms;
+            if (fi < split) {
+              if (rms > earlyMax) earlyMax = rms;
+            } else {
+              lateSum += rms;
+              lateCnt++;
+            }
+          }
+          const lateAvg = lateCnt > 0 ? lateSum / lateCnt : 0;
+          tailDecayRatio = earlyMax > 1e-5 ? lateAvg / earlyMax : 1;
+        }
+        const isLowWindTail =
+          clusterAvgWind < 0.65 || (firstNoteWind < 0.4 && clusterAvgWind < 0.75);
+        const isQuietIntroTail =
+          mainAvgUpperRms > 1e-5 && clusterAvgUpperRms < mainAvgUpperRms * 0.62;
+        const isDecayingSustainTail = lastDur >= 0.45 && tailDecayRatio < 0.55;
+        if (isLowWindTail || isQuietIntroTail || isDecayingSustainTail) {
+          mergedSegs.splice(0, splitIdx);
+        }
+      }
+    }
+  }
+
+  let firstLeadDiag = mergedSegs.length > 0 ? `lead0=${mergedSegs[0].startSec.toFixed(2)}s` : "lead0=none";
+  if (mergedSegs.length >= 2) {
+    let diagSplit = -1;
+    for (let i = 0; i < Math.min(4, mergedSegs.length - 1); i++) {
+      if (mergedSegs[i + 1].startSec - mergedSegs[i].endSec >= 0.45) {
+        diagSplit = i + 1;
+        break;
+      }
+    }
+    if (diagSplit > 0) {
+      const gap = mergedSegs[diagSplit].startSec - mergedSegs[diagSplit - 1].endSec;
+      const avgField = (from: number, to: number, pick: (fr: AnalysisFrame) => number) => {
+        let sum = 0;
+        let cnt = 0;
+        for (let i = from; i < to; i++) {
+          const s = mergedSegs[i];
+          const f0 = Math.max(0, Math.floor(s.startSec / frameDt));
+          const f1 = Math.min(allFrames.length - 1, Math.ceil(s.endSec / frameDt));
+          for (let fi = f0; fi <= f1; fi++) {
+            sum += pick(allFrames[fi]);
+            cnt++;
+          }
+        }
+        return cnt > 0 ? sum / cnt : 0;
+      };
+      const w0 = avgField(0, 1, (fr) => fr.windConfidence);
+      const wAvg = avgField(0, diagSplit, (fr) => fr.windConfidence);
+      const rmsCluster = avgField(0, diagSplit, (fr) => fr.upperRms);
+      const rmsMain = avgField(diagSplit, Math.min(mergedSegs.length, diagSplit + 24), (fr) => fr.upperRms);
+      const rmsRatio = rmsMain > 1e-5 ? rmsCluster / rmsMain : 1;
+      const lastSeg = mergedSegs[diagSplit - 1];
+      let dec = 1;
+      const f0 = Math.max(0, Math.floor(lastSeg.startSec / frameDt));
+      const f1 = Math.min(allFrames.length - 1, Math.ceil(lastSeg.endSec / frameDt));
+      const split = f0 + Math.max(2, Math.floor((f1 - f0 + 1) * 0.3));
+      let earlyMax = 0;
+      let lateSum = 0;
+      let lateCnt = 0;
+      for (let fi = f0; fi <= f1; fi++) {
+        const rms = allFrames[fi].upperRms;
+        if (fi < split) {
+          if (rms > earlyMax) earlyMax = rms;
+        } else {
+          lateSum += rms;
+          lateCnt++;
+        }
+      }
+      if (earlyMax > 1e-5 && lateCnt > 0) dec = (lateSum / lateCnt) / earlyMax;
+      firstLeadDiag += `(n=${diagSplit},gap=${gap.toFixed(2)},w0=${w0.toFixed(2)},w=${wAvg.toFixed(2)},rms=${rmsRatio.toFixed(2)},dec=${dec.toFixed(2)})`;
+    }
   }
 
   // Populate frameLeadMidi for backing subtraction
@@ -3307,7 +4010,7 @@ function decodeLeadAndBackingFromBasicPitch(params: {
 
   backingNotesPool.sort((a, b) => a.startTimeSeconds - b.startTimeSeconds);
 
-  return { leadSegments: mergedSegs, backingNotesPool, frameLeadMidi, startFrameIdx };
+  return { leadSegments: mergedSegs, backingNotesPool, frameLeadMidi, startFrameIdx, firstLeadDiag };
 }
 
 export function buildScoreFromAnalysis(
@@ -3343,6 +4046,7 @@ export function buildScoreFromAnalysis(
   let frameLeadMidi: Int16Array;
   let backingNotesPool: BasicPitchNoteEvent[] = [];
   let pluckedCuePool: BasicPitchNoteEvent[] = [];
+  let firstLeadDiag: string | undefined;
 
   if (usingBasicPitch && analysis.basicPitch) {
     const bpDecoded = decodeLeadAndBackingFromBasicPitch({
@@ -3355,10 +4059,12 @@ export function buildScoreFromAnalysis(
       leadTarget: options.leadTarget,
       leadSensitivity: options.leadSensitivity,
       snapToScale: options.snapToScale,
+      sections: analysis.sections,
     });
     leadSegments = bpDecoded.leadSegments;
     frameLeadMidi = bpDecoded.frameLeadMidi;
     backingNotesPool = bpDecoded.backingNotesPool;
+    firstLeadDiag = bpDecoded.firstLeadDiag;
 
     // Decode crisp plucked notes (with inferOnsets: true) for Guitar/Guzheng/Piano Intro & Interlude melodies
     const sens = Math.max(0.15, Math.min(0.9, options.leadSensitivity));
@@ -3418,6 +4124,7 @@ export function buildScoreFromAnalysis(
   const totalSteps = totalMeasures * stepsPerMeasure;
   const gridMidi = new Int16Array(totalSteps).fill(-1);
   const gridIsNewAttack = new Uint8Array(totalSteps);
+  const gridSegStartSec = new Float32Array(totalSteps).fill(-1);
 
   for (let idxSeg = 0; idxSeg < leadSegments.length; idxSeg++) {
     const seg = leadSegments[idxSeg];
@@ -3438,6 +4145,7 @@ export function buildScoreFromAnalysis(
     }
 
     gridIsNewAttack[s0] = 1;
+    gridSegStartSec[s0] = seg.startSec;
     for (let s = s0; s < s1; s++) gridMidi[s] = seg.midi;
   }
 
@@ -3460,6 +4168,33 @@ export function buildScoreFromAnalysis(
           for (let k = s; k < rEnd; k++) {
             gridMidi[k] = prevPitch;
             gridIsNewAttack[k] = 0;
+          }
+          if (
+            options.leadTarget === "wind-ocarina" &&
+            gridMidi[rEnd] === prevPitch &&
+            usingBasicPitch &&
+            analysis.basicPitch
+          ) {
+            const b = prevPitch - 21;
+            if (b >= 0 && b < analysis.basicPitch.numBins) {
+              const atkSec =
+                gridSegStartSec[rEnd] >= 0
+                  ? gridSegStartSec[rEnd]
+                  : effectiveStartSec + rEnd * stepBeats * secPerBeat;
+              const fC = bpTimeSecToFrame(atkSec, analysis.basicPitch.numFrames);
+              let maxO = 0;
+              for (
+                let f = Math.max(0, fC - 3);
+                f <= Math.min(analysis.basicPitch.numFrames - 1, fC + 3);
+                f++
+              ) {
+                const v = analysis.basicPitch.onsetsFlat[f * analysis.basicPitch.numBins + b];
+                if (v > maxO) maxO = v;
+              }
+              if (maxO < 0.62) {
+                gridIsNewAttack[rEnd] = 0;
+              }
+            }
           }
         }
         s = rEnd;
@@ -3870,18 +4605,39 @@ export function buildScoreFromAnalysis(
 
   let autoFitShift = 0;
   if (options.autoFitToInstrument && totalLeadNotes > 0) {
-    // Preserve the original recording's key whenever >= 94% of lead notes already fit natively
-    // (avoids transposing the entire song +2 semitones off-key from the MP3 over 1-2 outlier notes!)
+    // 1. Preserve the exact original key (shift = 0) whenever >= 94% of lead notes already fit natively.
     const outAtZero = countOutOfRangeNotes(builtScore);
     const nativeInRangeRatio = (totalLeadNotes - outAtZero) / totalLeadNotes;
     if (nativeInRangeRatio < 0.94) {
-      const fit = findBestAutoFitShift(builtScore, builtScore.instrument, builtScore.instrumentKey);
-      if (fit.shift !== 0 && fit.inRangeCount > totalLeadNotes - outAtZero) {
-        autoFitShift = fit.shift;
-        builtScore = transposeScore(builtScore, fit.shift, true);
+      // 2. Next prefer a pure octave shift (+12 / -12 / +24) whenever >= 92% fits —
+      // keeps Vocal tracks 100% in-key & in-tune with the attached MP3 instead of shifting +13 off-key!
+      let bestOctaveShift = 0;
+      let bestOctaveRatio = nativeInRangeRatio;
+      for (const oct of [12, -12, 24]) {
+        const candScore = transposeScore(builtScore, oct, false);
+        const outOct = countOutOfRangeNotes(candScore);
+        const ratio = (totalLeadNotes - outOct) / totalLeadNotes;
+        if (ratio >= 0.92 && ratio > bestOctaveRatio) {
+          bestOctaveRatio = ratio;
+          bestOctaveShift = oct;
+        }
+      }
+
+      if (bestOctaveShift !== 0) {
+        autoFitShift = bestOctaveShift;
+        builtScore = transposeScore(builtScore, bestOctaveShift, true);
         builtScore.measures.forEach((m, idx) => {
           if (bars[idx]) bars[idx].chord = m.chord ?? "";
         });
+      } else {
+        const fit = findBestAutoFitShift(builtScore, builtScore.instrument, builtScore.instrumentKey);
+        if (fit.shift !== 0 && fit.inRangeCount > totalLeadNotes - outAtZero) {
+          autoFitShift = fit.shift;
+          builtScore = transposeScore(builtScore, fit.shift, true);
+          builtScore.measures.forEach((m, idx) => {
+            if (bars[idx]) bars[idx].chord = m.chord ?? "";
+          });
+        }
       }
     }
   }
@@ -3898,6 +4654,7 @@ export function buildScoreFromAnalysis(
     uniqueChords: Array.from(chordSet),
     autoFitShift,
     effectiveOffsetSec: Number(effectiveStartSec.toFixed(3)),
+    ...(firstLeadDiag ? { firstLeadDiag } : {}),
     bars,
   };
 }
@@ -3908,7 +4665,7 @@ export function getDefaultTranscriptionOptions(
 ): TranscriptionOptions {
   return {
     bpm: analysis.detectedBpm,
-    timeSignature: { beats: 4, beatValue: 4 },
+    timeSignature: analysis.detectedTimeSignature ?? { beats: 4, beatValue: 4 },
     keyFifths: analysis.detectedKeyFifths,
     firstBeatSec: analysis.firstBeatSec,
     leadTarget: analysis.recommendedLeadTarget,

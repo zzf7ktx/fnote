@@ -184,6 +184,12 @@ export default function App() {
   const [uploadedAudioFile, setUploadedAudioFile] = useState<File | null>(null);
   const [autoRecognizeOnAudioUpload, setAutoRecognizeOnAudioUpload] = useState(true);
   const [showAudioRecognizeModal, setShowAudioRecognizeModal] = useState(false);
+  const [keepAudioRecognizeMounted, setKeepAudioRecognizeMounted] = useState(false);
+
+  const openAudioRecognizeModal = useCallback(() => {
+    setKeepAudioRecognizeMounted(true);
+    setShowAudioRecognizeModal(true);
+  }, []);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -704,10 +710,10 @@ export default function App() {
         synth.stop();
         setIsPlaying(false);
         setIsPaused(false);
-        setShowAudioRecognizeModal(true);
+        openAudioRecognizeModal();
       }
     },
-    [attachExternalAudioFile, autoRecognizeOnAudioUpload]
+    [attachExternalAudioFile, autoRecognizeOnAudioUpload, openAudioRecognizeModal]
   );
 
   const handleApplyRecognizedAudio = useCallback(
@@ -827,8 +833,9 @@ export default function App() {
     });
     setUploadedAudioFile(null);
     setLastRecordedTake(null);
+    if (!showAudioRecognizeModal) setKeepAudioRecognizeMounted(false);
     showToast("Removed external audio track");
-  }, [showToast]);
+  }, [showAudioRecognizeModal, showToast]);
 
   const handleDownloadRecording = useCallback(() => {
     if (!lastRecordedTake) return;
@@ -2323,7 +2330,7 @@ export default function App() {
                           type="button"
                           onClick={() => {
                             setShowMobileMoreMenu(false);
-                            setShowAudioRecognizeModal(true);
+                            openAudioRecognizeModal();
                           }}
                         >
                           <AudioWaveform size={15} /> Audio → Lead &amp; Backing
@@ -2808,7 +2815,7 @@ export default function App() {
           <button
             type="button"
             className="ribbon-btn"
-            onClick={() => setShowAudioRecognizeModal(true)}
+            onClick={openAudioRecognizeModal}
             title="Upload an MP3/WAV audio file to auto-recognize Lead melody & Backing chords"
           >
             <AudioWaveform size={14} /> Audio → Sheet
@@ -3566,7 +3573,7 @@ export default function App() {
                 synth.stop();
                 setIsPlaying(false);
                 setIsPaused(false);
-                setShowAudioRecognizeModal(true);
+                openAudioRecognizeModal();
               }}
               onUpdateNote={handleUpdateNote}
               onDeleteNote={handleDeleteNote}
@@ -3728,13 +3735,26 @@ export default function App() {
           onApply={handleQuickApply}
         />
       )}
-      {showAudioRecognizeModal && (
+      {(showAudioRecognizeModal || keepAudioRecognizeMounted) && (
         <AudioRecognizeModal
+          isOpen={showAudioRecognizeModal}
           file={uploadedAudioFile}
           currentScore={score}
-          onSelectFile={(f) => setUploadedAudioFile(f)}
+          onOpen={openAudioRecognizeModal}
+          onSelectFile={(f) => {
+            setUploadedAudioFile(f);
+            setKeepAudioRecognizeMounted(true);
+          }}
           onApply={handleApplyRecognizedAudio}
           onClose={() => setShowAudioRecognizeModal(false)}
+          onCancel={() => {
+            setShowAudioRecognizeModal(false);
+            setKeepAudioRecognizeMounted(false);
+            setUploadedAudioFile(null);
+          }}
+          onBackgroundReady={(fileName) =>
+            showToast(`Audio ready: "${fileName}" — click the badge to review`)
+          }
         />
       )}
       {showChartModal && (

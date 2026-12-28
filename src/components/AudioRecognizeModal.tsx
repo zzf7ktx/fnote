@@ -39,11 +39,15 @@ export interface ApplyRecognizedAudioPayload {
 }
 
 interface AudioRecognizeModalProps {
+  isOpen: boolean;
   file: File | null;
   currentScore: ScoreDocument;
+  onOpen: () => void;
   onSelectFile: (file: File) => void;
   onApply: (payload: ApplyRecognizedAudioPayload) => void;
   onClose: () => void;
+  onCancel: () => void;
+  onBackgroundReady?: (fileName: string) => void;
 }
 
 const TIME_SIG_OPTS = [
@@ -111,11 +115,15 @@ function fmtTime(sec: number): string {
 }
 
 export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
+  isOpen,
   file,
   currentScore,
+  onOpen,
   onSelectFile,
   onApply,
   onClose,
+  onCancel,
+  onBackgroundReady,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
@@ -130,8 +138,27 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
   const [previewMode, setPreviewMode] = useState<"off" | "synth" | "ab">("off");
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [copiedDebug, setCopiedDebug] = useState(false);
+  const [hasUnappliedResult, setHasUnappliedResult] = useState(false);
   const previewUrlRef = useRef<string | null>(null);
   const tapTimesRef = useRef<number[]>([]);
+  const isOpenRef = useRef(isOpen);
+  const abortCtrlRef = useRef<AbortController | null>(null);
+  const onBackgroundReadyRef = useRef(onBackgroundReady);
+
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  useEffect(() => {
+    onBackgroundReadyRef.current = onBackgroundReady;
+  }, [onBackgroundReady]);
+
+  useEffect(() => {
+    if (!isOpen && previewMode !== "off") {
+      synth.stop();
+      setPreviewMode("off");
+    }
+  }, [isOpen, previewMode]);
 
   useEffect(() => {
     if (previewUrlRef.current) {
@@ -157,19 +184,23 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
 
   useEffect(() => {
     if (!file) {
+      abortCtrlRef.current = null;
       setAnalysis(null);
       setOptions(null);
       setError(null);
       setAnalyzing(false);
+      setHasUnappliedResult(false);
       setSelectedSectionId("all");
       return;
     }
 
     let cancelled = false;
     const abortCtrl = new AbortController();
+    abortCtrlRef.current = abortCtrl;
     synth.stop();
     setPreviewMode("off");
     setAnalyzing(true);
+    setHasUnappliedResult(true);
     setError(null);
     setSelectedSectionId("all");
     setProgressPct(2);
@@ -190,6 +221,9 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
         setAnalysis(data);
         setOptions(getDefaultTranscriptionOptions(data, currentScore));
         setAnalyzing(false);
+        if (!isOpenRef.current) {
+          onBackgroundReadyRef.current?.(file.name);
+        }
       })
       .catch((err) => {
         if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
@@ -204,6 +238,9 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
     return () => {
       cancelled = true;
       abortCtrl.abort();
+      if (abortCtrlRef.current === abortCtrl) {
+        abortCtrlRef.current = null;
+      }
     };
   }, [file]);
 
@@ -292,7 +329,10 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
 
   const handleCopyDebugReport = () => {
     if (!analysis || !options || !preview) return;
-    const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const NOTE_NAMES =
+      options.keyFifths < 0
+        ? ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
+        : ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     const midiName = (m: number) => `${NOTE_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
     const durTag = (d: string, dotted?: boolean) =>
       `${d === "whole" ? "1" : d === "half" ? "2" : d === "quarter" ? "4" : d === "eighth" ? "8" : "16"}${dotted ? "." : ""}`;
@@ -301,7 +341,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
       `File: ${analysis.fileName} (${analysis.durationSec.toFixed(1)}s, musicEnd=${analysis.musicEndSec.toFixed(1)}s)`,
       `Engine: ${options.useBasicPitch && analysis.basicPitch ? "basic-pitch" : "dsp-fallback"}${analysis.basicPitchError ? ` (err=${analysis.basicPitchError})` : ""}`,
       `Tempo: ${options.bpm} BPM (float=${analysis.detectedBpmFloat}), Key: ${analysis.detectedKeyLabel} (fifths=${options.keyFifths}), Target: ${options.leadTarget}, Sens: ${options.leadSensitivity}, Grid: ${options.gridStepBeats}`,
-      `Range: ${options.rangeStartSec ?? "start"}..${options.rangeEndSec ?? "end"}, firstBeat=${options.firstBeatSec}s, effOffset=${preview.effectiveOffsetSec}s, autoFitShift=${preview.autoFitShift}`,
+      `Range: ${options.rangeStartSec ?? "start"}..${options.rangeEndSec ?? "end"}, firstBeat=${options.firstBeatSec}s, effOffset=${preview.effectiveOffsetSec}s, autoFitShift=${preview.autoFitShift}${preview.firstLeadDiag ? `, ${preview.firstLeadDiag}` : ""}`,
       `Sections: ${analysis.sections.map((s) => `${s.label}[${s.startSec}-${s.endSec}s]`).join(" | ")}`,
       `Bars (${preview.bars.length} total, showing first 28):`,
     ];
@@ -327,10 +367,35 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
     }).catch(() => {});
   };
 
+  const handleMinimize = () => {
+    synth.stop();
+    setPreviewMode("off");
+    onClose();
+  };
+
+  const handleCancelJob = () => {
+    synth.stop();
+    setPreviewMode("off");
+    if (analyzing) {
+      abortCtrlRef.current?.abort();
+      abortCtrlRef.current = null;
+      setAnalyzing(false);
+      setAnalysis(null);
+      setOptions(null);
+      setError(null);
+      setHasUnappliedResult(false);
+      onCancel();
+    } else {
+      setHasUnappliedResult(false);
+      onClose();
+    }
+  };
+
   const handleApplyClick = (mode: "full" | "backing-only") => {
     if (!preview || !file || !options || !analysis) return;
     synth.stop();
     setPreviewMode("off");
+    setHasUnappliedResult(false);
     onApply({
       result: preview,
       mode,
@@ -352,13 +417,77 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
       ? "Lead Melody Detected"
       : "Backing / Instrumental";
 
+  if (!isOpen) {
+    if (!analyzing && !(hasUnappliedResult && (analysis || error))) {
+      return null;
+    }
+    const shortName = file?.name ?? "Audio";
+    const isReady = !analyzing && Boolean(analysis);
+    const isFailed = !analyzing && Boolean(error);
+    return (
+      <div
+        className={`audio-bg-pill ${isReady ? "is-ready" : isFailed ? "is-error" : ""}`}
+        role="status"
+        aria-live="polite"
+        onClick={onOpen}
+        title="Click to reopen Auto-Recognize Lead & Backing"
+      >
+        <div className="audio-bg-pill-main">
+          {analyzing ? (
+            <Loader2 size={15} className="spin" />
+          ) : isReady ? (
+            <Sparkles size={15} />
+          ) : (
+            <AudioWaveform size={15} />
+          )}
+          <div className="audio-bg-pill-text">
+            <span className="audio-bg-pill-title">
+              {analyzing
+                ? `Recognizing ${shortName}`
+                : isReady
+                ? `Ready: ${shortName}`
+                : "Recognition failed"}
+            </span>
+            <span className="audio-bg-pill-sub">
+              {analyzing
+                ? `${progressPct}% · ${progressStage || "Analyzing..."}`
+                : isReady
+                ? "Click to review & apply"
+                : "Click to open details"}
+            </span>
+          </div>
+          <span className="audio-bg-pill-action">
+            {analyzing ? `${progressPct}%` : isReady ? "Review" : "Open"}
+          </span>
+          <button
+            type="button"
+            className="audio-bg-pill-close"
+            title={analyzing ? "Cancel recognition" : "Dismiss"}
+            aria-label={analyzing ? "Cancel recognition" : "Dismiss"}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCancelJob();
+            }}
+          >
+            <X size={14} />
+          </button>
+        </div>
+        {analyzing && (
+          <div className="audio-bg-pill-bar">
+            <div
+              className="audio-bg-pill-fill"
+              style={{ width: `${Math.max(4, Math.min(100, progressPct))}%` }}
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       className="modal-backdrop"
-      onClick={() => {
-        synth.stop();
-        onClose();
-      }}
+      onClick={handleMinimize}
     >
       <div
         className="modal-card audio-rec-modal"
@@ -379,11 +508,8 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
           <button
             type="button"
             className="icon-btn-sm"
-            onClick={() => {
-              synth.stop();
-              onClose();
-            }}
-            title="Close"
+            onClick={handleMinimize}
+            title={analyzing ? "Minimize & keep running in background" : "Close"}
           >
             <X size={16} />
           </button>
@@ -439,6 +565,9 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
               <span className="audio-progress-meta">
                 {file.name} · {progressPct}%
               </span>
+              <span className="audio-progress-hint">
+                Click outside or &ldquo;Run in Background&rdquo; to keep working while this loads.
+              </span>
             </div>
           ) : error ? (
             <div className="audio-rec-error">
@@ -484,7 +613,10 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                       </span>
                     )}
                     {analysis.recommendedLeadTarget === "wind-ocarina" && (
-                      <span className="audio-tech-badge">Ocarina / Wind Lead</span>
+                      <span className="audio-tech-badge">Auto: Ocarina / Wind</span>
+                    )}
+                    {analysis.recommendedLeadTarget === "vocal" && (
+                      <span className="audio-tech-badge">Auto: Vocal Focus</span>
                     )}
                     <span className="audio-tech-badge">
                       Backing: {analysis.detectedBackingInstrument} ({analysis.detectedBackingStyle})
@@ -518,8 +650,10 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                 {/* Key Metrics Grid */}
                 <div className="audio-stat-grid">
                   <div className="audio-stat-card">
-                    <span>Tempo</span>
-                    <strong>{options.bpm} BPM</strong>
+                    <span>Tempo &amp; Meter</span>
+                    <strong>
+                      {options.bpm} BPM · {options.timeSignature.beats}/{options.timeSignature.beatValue}
+                    </strong>
                   </div>
                   <div className="audio-stat-card">
                     <span>Detected Key</span>
@@ -679,150 +813,8 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                 </div>
               </div>
 
-              {/* Instant Tuning Controls */}
+              {/* Essential Auto-Picked Options + Collapsible Customize Drawer */}
               <div className="audio-rec-controls">
-                <div className="field-group">
-                  <label>Lead Melody Focus</label>
-                  <div className="btn-grid-4">
-                    {LEAD_TARGETS.map((lt) => (
-                      <button
-                        key={lt.id}
-                        type="button"
-                        className={`btn-chip ${options.leadTarget === lt.id ? "is-active" : ""}`}
-                        title={lt.desc}
-                        onClick={() => updateOpt({ leadTarget: lt.id })}
-                      >
-                        {lt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="audio-ctrl-row">
-                  <div className="field-group">
-                    <label>Tempo (BPM)</label>
-                    <div className="audio-bpm-ctrl">
-                      <input
-                        type="number"
-                        min={40}
-                        max={220}
-                        className="text-input"
-                        value={options.bpm}
-                        onChange={(e) =>
-                          updateOpt({
-                            bpm: Math.max(40, Math.min(220, Number(e.target.value) || 96)),
-                          })
-                        }
-                      />
-                      <button
-                        type="button"
-                        className="btn-chip"
-                        title="Tap along with the beat to set exact BPM"
-                        onClick={handleTapTempo}
-                      >
-                        Tap
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-chip"
-                        title="Half-time (÷2)"
-                        onClick={() =>
-                          updateOpt({ bpm: Math.max(40, Math.round(options.bpm / 2)) })
-                        }
-                      >
-                        ÷2
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-chip"
-                        title="Double-time (×2)"
-                        onClick={() =>
-                          updateOpt({ bpm: Math.min(220, Math.round(options.bpm * 2)) })
-                        }
-                      >
-                        ×2
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="field-group">
-                    <label>Time Signature</label>
-                    <div className="btn-grid-4">
-                      {TIME_SIG_OPTS.map((ts) => (
-                        <button
-                          key={ts.label}
-                          type="button"
-                          className={`btn-chip ${
-                            options.timeSignature.beats === ts.beats &&
-                            options.timeSignature.beatValue === ts.beatValue
-                              ? "is-active"
-                              : ""
-                          }`}
-                          onClick={() =>
-                            updateOpt({
-                              timeSignature: { beats: ts.beats, beatValue: ts.beatValue },
-                            })
-                          }
-                        >
-                          {ts.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="field-group">
-                    <label>Key Signature</label>
-                    <select
-                      className="select-input"
-                      value={options.keyFifths}
-                      onChange={(e) => updateOpt({ keyFifths: Number(e.target.value) })}
-                    >
-                      {KEY_SIGNATURES.map((k) => (
-                        <option key={k.fifths} value={k.fifths}>
-                          {k.name} ({k.minorName})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="audio-ctrl-row">
-                  <div className="field-group">
-                    <label>Backing Track 2 Arrangement</label>
-                    <div className="btn-grid-4">
-                      {BACKING_MODES.map((bm) => (
-                        <button
-                          key={bm.id}
-                          type="button"
-                          className={`btn-chip ${options.backingMode === bm.id ? "is-active" : ""}`}
-                          title={bm.desc}
-                          onClick={() => updateOpt({ backingMode: bm.id })}
-                        >
-                          {bm.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="field-group">
-                    <label>Backing Voice</label>
-                    <div className="btn-grid-3">
-                      {BACKING_VOICES.map((bv) => (
-                        <button
-                          key={bv.id}
-                          type="button"
-                          className={`btn-chip ${
-                            options.backingInstrument === bv.id ? "is-active" : ""
-                          }`}
-                          onClick={() => updateOpt({ backingInstrument: bv.id })}
-                        >
-                          {bv.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
                 <div className="audio-check-grid">
                   <label className="check-row">
                     <input
@@ -838,25 +830,6 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                         ? ` (${preview.autoFitShift > 0 ? "+" : ""}${preview.autoFitShift} st)`
                         : ""}
                     </span>
-                  </label>
-                  <label className="check-row">
-                    <input
-                      type="checkbox"
-                      checked={options.snapToScale}
-                      onChange={(e) => updateOpt({ snapToScale: e.target.checked })}
-                    />
-                    <span>Clean vibrato / snap to key scale</span>
-                  </label>
-                  <label
-                    className="check-row"
-                    title="Gently absorb isolated 1-step (eighth-note) rests between notes without stretching durations"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={options.reduceShortRests}
-                      onChange={(e) => updateOpt({ reduceShortRests: e.target.checked })}
-                    />
-                    <span>Reduce short 1-step rests</span>
                   </label>
                   <label className="check-row">
                     <input
@@ -883,17 +856,189 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                   </label>
                 </div>
 
-                <button
-                  type="button"
-                  className="audio-adv-toggle"
-                  onClick={() => setShowAdvanced((v) => !v)}
-                >
-                  <SlidersHorizontal size={13} />
-                  {showAdvanced ? "Hide Fine-Tuning" : "Fine-Tune Sensitivity, Grid & Start Offset"}
-                </button>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="audio-adv-toggle"
+                    onClick={() => setShowAdvanced((v) => !v)}
+                  >
+                    <SlidersHorizontal size={13} />
+                    {showAdvanced
+                      ? "Hide Custom Settings"
+                      : `Customize Settings (Auto: ${
+                          LEAD_TARGETS.find((l) => l.id === options.leadTarget)?.label ?? options.leadTarget
+                        } · ${options.timeSignature.beats}/${options.timeSignature.beatValue} · ${
+                          BACKING_VOICES.find((v) => v.id === options.backingInstrument)?.label ?? options.backingInstrument
+                        })`}
+                  </button>
+                  {showAdvanced && (
+                    <button
+                      type="button"
+                      className="btn-chip"
+                      title="Restore all auto-recommended settings for this audio"
+                      onClick={() => {
+                        setSelectedSectionId("all");
+                        setOptions(getDefaultTranscriptionOptions(analysis, currentScore));
+                      }}
+                    >
+                      Reset to Recommended
+                    </button>
+                  )}
+                </div>
 
                 {showAdvanced && (
-                  <div className="audio-adv-panel">
+                  <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    <div className="field-group">
+                      <label>Lead Melody Focus</label>
+                      <div className="btn-grid-4">
+                        {LEAD_TARGETS.map((lt) => (
+                          <button
+                            key={lt.id}
+                            type="button"
+                            className={`btn-chip ${options.leadTarget === lt.id ? "is-active" : ""}`}
+                            title={lt.desc}
+                            onClick={() => updateOpt({ leadTarget: lt.id })}
+                          >
+                            {lt.label}
+                            {analysis.recommendedLeadTarget === lt.id ? " ★" : ""}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="audio-ctrl-row">
+                      <div className="field-group">
+                        <label>Tempo (BPM)</label>
+                        <div className="audio-bpm-ctrl">
+                          <input
+                            type="number"
+                            min={40}
+                            max={220}
+                            className="text-input"
+                            value={options.bpm}
+                            onChange={(e) =>
+                              updateOpt({
+                                bpm: Math.max(40, Math.min(220, Number(e.target.value) || 96)),
+                              })
+                            }
+                          />
+                          <button
+                            type="button"
+                            className="btn-chip"
+                            title="Tap along with the beat to set exact BPM"
+                            onClick={handleTapTempo}
+                          >
+                            Tap
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-chip"
+                            title="Half-time (÷2)"
+                            onClick={() =>
+                              updateOpt({ bpm: Math.max(40, Math.round(options.bpm / 2)) })
+                            }
+                          >
+                            ÷2
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-chip"
+                            title="Double-time (×2)"
+                            onClick={() =>
+                              updateOpt({ bpm: Math.min(220, Math.round(options.bpm * 2)) })
+                            }
+                          >
+                            ×2
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="field-group">
+                        <label>Time Signature</label>
+                        <div className="btn-grid-4">
+                          {TIME_SIG_OPTS.map((ts) => {
+                            const isRec =
+                              analysis.detectedTimeSignature?.beats === ts.beats &&
+                              analysis.detectedTimeSignature?.beatValue === ts.beatValue;
+                            return (
+                              <button
+                                key={ts.label}
+                                type="button"
+                                className={`btn-chip ${
+                                  options.timeSignature.beats === ts.beats &&
+                                  options.timeSignature.beatValue === ts.beatValue
+                                    ? "is-active"
+                                    : ""
+                                }`}
+                                onClick={() =>
+                                  updateOpt({
+                                    timeSignature: { beats: ts.beats, beatValue: ts.beatValue },
+                                  })
+                                }
+                              >
+                                {ts.label}
+                                {isRec ? " ★" : ""}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="field-group">
+                        <label>Key Signature</label>
+                        <select
+                          className="select-input"
+                          value={options.keyFifths}
+                          onChange={(e) => updateOpt({ keyFifths: Number(e.target.value) })}
+                        >
+                          {KEY_SIGNATURES.map((k) => (
+                            <option key={k.fifths} value={k.fifths}>
+                              {k.name} ({k.minorName})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="audio-ctrl-row">
+                      <div className="field-group">
+                        <label>Backing Track 2 Arrangement</label>
+                        <div className="btn-grid-4">
+                          {BACKING_MODES.map((bm) => (
+                            <button
+                              key={bm.id}
+                              type="button"
+                              className={`btn-chip ${options.backingMode === bm.id ? "is-active" : ""}`}
+                              title={bm.desc}
+                              onClick={() => updateOpt({ backingMode: bm.id })}
+                            >
+                              {bm.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="field-group">
+                        <label>Backing Voice</label>
+                        <div className="btn-grid-3">
+                          {BACKING_VOICES.map((bv) => (
+                            <button
+                              key={bv.id}
+                              type="button"
+                              className={`btn-chip ${
+                                options.backingInstrument === bv.id ? "is-active" : ""
+                              }`}
+                              onClick={() => updateOpt({ backingInstrument: bv.id })}
+                            >
+                              {bv.label}
+                              {analysis.detectedBackingInstrument === bv.id ? " ★" : ""}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="audio-adv-panel">
                     {analysis.basicPitch && (
                       <div className="field-group">
                         <label>Recognition Engine</label>
@@ -903,7 +1048,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                             className={`btn-chip ${options.useBasicPitch ? "is-active" : ""}`}
                             onClick={() => updateOpt({ useBasicPitch: true })}
                           >
-                            Basic Pitch AI
+                            Basic Pitch AI ★
                           </button>
                           <button
                             type="button"
@@ -1013,6 +1158,25 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                       <label className="check-row">
                         <input
                           type="checkbox"
+                          checked={options.snapToScale}
+                          onChange={(e) => updateOpt({ snapToScale: e.target.checked })}
+                        />
+                        <span>Clean vibrato / snap to key scale</span>
+                      </label>
+                      <label
+                        className="check-row"
+                        title="Gently absorb isolated 1-step (eighth-note) rests between notes without stretching durations"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={options.reduceShortRests}
+                          onChange={(e) => updateOpt({ reduceShortRests: e.target.checked })}
+                        />
+                        <span>Reduce short 1-step rests</span>
+                      </label>
+                      <label className="check-row">
+                        <input
+                          type="checkbox"
                           checked={options.allowSplitBarChords}
                           onChange={(e) =>
                             updateOpt({ allowSplitBarChords: e.target.checked })
@@ -1031,6 +1195,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                         <span>Mark backing-only Intro bars</span>
                       </label>
                     </div>
+                  </div>
                   </div>
                 )}
               </div>
@@ -1064,13 +1229,19 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
             )}
           </div>
           <div className="audio-footer-right">
+            {analyzing && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleMinimize}
+              >
+                Run in Background
+              </button>
+            )}
             <button
               type="button"
               className="btn-secondary"
-              onClick={() => {
-                synth.stop();
-                onClose();
-              }}
+              onClick={handleCancelJob}
             >
               Cancel
             </button>
