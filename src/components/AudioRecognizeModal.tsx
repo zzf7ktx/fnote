@@ -57,7 +57,7 @@ const BACKING_MODES: { id: BackingTrack2Mode; label: string; desc: string }[] = 
   {
     id: "transcribed-backing",
     label: "Real Backing",
-    desc: "Actual transcribed bass & residual accompaniment notes on Track 2",
+    desc: "Actual transcribed Guitar / Guzheng / Piano intro, interlude & backing notes on Track 2",
   },
   {
     id: "ballad-arpeggio",
@@ -129,6 +129,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
   const [attachMixMode, setAttachMixMode] = useState<ExternalAudioMixMode>("karaoke");
   const [previewMode, setPreviewMode] = useState<"off" | "synth" | "ab">("off");
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [copiedDebug, setCopiedDebug] = useState(false);
   const previewUrlRef = useRef<string | null>(null);
   const tapTimesRef = useRef<number[]>([]);
 
@@ -165,6 +166,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
     }
 
     let cancelled = false;
+    const abortCtrl = new AbortController();
     synth.stop();
     setPreviewMode("off");
     setAnalyzing(true);
@@ -175,6 +177,8 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
 
     analyzeAudioFile(file, {
       maxDurationSec: 240,
+      useBasicPitch: true,
+      signal: abortCtrl.signal,
       onProgress: (pct, stage) => {
         if (cancelled) return;
         setProgressPct(pct);
@@ -188,7 +192,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
         setAnalyzing(false);
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
         setAnalyzing(false);
         setError(
           err instanceof Error
@@ -199,6 +203,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
 
     return () => {
       cancelled = true;
+      abortCtrl.abort();
     };
   }, [file]);
 
@@ -238,6 +243,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
       rangeStartSec: sec.startSec,
       rangeEndSec: sec.endSec,
       leadTarget: nextTarget,
+      ...(sec.character === "backing" ? { backingMode: "transcribed-backing" } : {}),
     });
   };
 
@@ -282,6 +288,36 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
           : null,
       onComplete: () => setPreviewMode("off"),
     });
+  };
+
+  const handleCopyDebugReport = () => {
+    if (!analysis || !options || !preview) return;
+    const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const midiName = (m: number) => `${NOTE_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
+    const durTag = (d: string, dotted?: boolean) =>
+      `${d === "whole" ? "1" : d === "half" ? "2" : d === "quarter" ? "4" : d === "eighth" ? "8" : "16"}${dotted ? "." : ""}`;
+
+    const lines: string[] = [
+      `File: ${analysis.fileName} (${analysis.durationSec.toFixed(1)}s, musicEnd=${analysis.musicEndSec.toFixed(1)}s)`,
+      `Engine: ${options.useBasicPitch && analysis.basicPitch ? "basic-pitch" : "dsp-fallback"}${analysis.basicPitchError ? ` (err=${analysis.basicPitchError})` : ""}`,
+      `Tempo: ${options.bpm} BPM (float=${analysis.detectedBpmFloat}), Key: ${analysis.detectedKeyLabel} (fifths=${options.keyFifths}), Target: ${options.leadTarget}, Sens: ${options.leadSensitivity}, Grid: ${options.gridStepBeats}`,
+      `Range: ${options.rangeStartSec ?? "start"}..${options.rangeEndSec ?? "end"}, firstBeat=${options.firstBeatSec}s, effOffset=${preview.effectiveOffsetSec}s, autoFitShift=${preview.autoFitShift}`,
+      `Sections: ${analysis.sections.map((s) => `${s.label}[${s.startSec}-${s.endSec}s]`).join(" | ")}`,
+      `Bars (${preview.bars.length} total, showing first 28):`,
+    ];
+
+    preview.score.measures.slice(0, 28).forEach((m, idx) => {
+      const b = preview.bars[idx];
+      const tokens = m.notes
+        .map((n) => (n.isRest || n.midi === null ? `R:${durTag(n.duration, n.dotted)}` : `${midiName(n.midi)}:${durTag(n.duration, n.dotted)}${n.tied ? "~" : ""}`))
+        .join(" ");
+      lines.push(`B${idx + 1} (${b?.startSec.toFixed(2)}s, ${b?.role}, ${b?.chord || "-"}): ${tokens}`);
+    });
+
+    navigator.clipboard?.writeText(lines.join("\n")).then(() => {
+      setCopiedDebug(true);
+      setTimeout(() => setCopiedDebug(false), 2000);
+    }).catch(() => {});
   };
 
   const handleApplyClick = (mode: "full" | "backing-only") => {
@@ -329,7 +365,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
             <div>
               <h2>Auto-Recognize Lead &amp; Backing</h2>
               <p className="modal-subtitle">
-                Multi-F0 spectral peeling · extracts melody (Track 1), real backing &amp; chords (Track 2), and song sections
+                Offline Basic Pitch AI + timbre separation · extracts melody (Track 1), backing chords &amp; notes (Track 2), and song sections
               </p>
             </div>
           </div>
@@ -425,10 +461,23 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                     <span className={`audio-mix-badge mix-${preview.mixType}`}>
                       <Sparkles size={12} /> {mixBadgeLabel}
                     </span>
-                    {analysis.recommendedLeadTarget === "wind-ocarina" ? (
-                      <span className="audio-tech-badge">Ocarina / Wind Lead</span>
+                    {options.useBasicPitch && analysis.basicPitch ? (
+                      <span
+                        className="audio-tech-badge"
+                        title="Powered by Spotify Basic Pitch neural transcription running 100% offline in your browser"
+                      >
+                        Basic Pitch AI (Offline)
+                      </span>
                     ) : (
-                      <span className="audio-tech-badge">Multi-F0 Peeling</span>
+                      <span
+                        className="audio-tech-badge"
+                        title={analysis.basicPitchError || "Classic offline FFT DSP engine"}
+                      >
+                        Classic DSP
+                      </span>
+                    )}
+                    {analysis.recommendedLeadTarget === "wind-ocarina" && (
+                      <span className="audio-tech-badge">Ocarina / Wind Lead</span>
                     )}
                     <span className="audio-tech-badge">
                       Backing: {analysis.detectedBackingInstrument} ({analysis.detectedBackingStyle})
@@ -441,6 +490,14 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                         Music ends {fmtTime(analysis.musicEndSec)}
                       </span>
                     )}
+                    <button
+                      type="button"
+                      className="btn-chip"
+                      title="Copy detected tempo, key, and bar-by-bar notes for debugging"
+                      onClick={handleCopyDebugReport}
+                    >
+                      {copiedDebug ? "Copied!" : "Copy Debug"}
+                    </button>
                     <button
                       type="button"
                       className="btn-chip"
@@ -830,6 +887,28 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
 
                 {showAdvanced && (
                   <div className="audio-adv-panel">
+                    {analysis.basicPitch && (
+                      <div className="field-group">
+                        <label>Recognition Engine</label>
+                        <div className="btn-grid-2">
+                          <button
+                            type="button"
+                            className={`btn-chip ${options.useBasicPitch ? "is-active" : ""}`}
+                            onClick={() => updateOpt({ useBasicPitch: true })}
+                          >
+                            Basic Pitch AI
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn-chip ${!options.useBasicPitch ? "is-active" : ""}`}
+                            onClick={() => updateOpt({ useBasicPitch: false })}
+                          >
+                            Classic DSP
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="field-group">
                       <label>
                         Lead Sensitivity ({Math.round(options.leadSensitivity * 100)}%)

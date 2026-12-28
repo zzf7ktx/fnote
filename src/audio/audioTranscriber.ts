@@ -10,6 +10,12 @@ import {
 import { DEFAULT_BACKING_CONFIG, parseChordSymbol } from "../music/chords";
 import { createId, getKeySignatureInfo, getMeasureCapacityBeats } from "../music/theory";
 import { findBestAutoFitShift, transposeScore } from "../music/transpose";
+import {
+  BasicPitchNoteEvent,
+  BasicPitchRawOutput,
+  decodeBasicPitchNotes,
+  runBasicPitchInference,
+} from "./basicPitchEngine";
 
 export type MixClassification = "lead-and-backing" | "lead-only" | "backing-only";
 
@@ -69,6 +75,8 @@ export interface AnalysisFrame {
   bassStrength: number;
   /** Spectral tonality (detects spoken voice / non-musical outro) */
   tonality: number;
+  /** Per-MIDI fundamental purity (0..255 = 0..1) for MIDI 48..96 — separates pure-tone Wind/Ocarina from Guitar/Guzheng harmonics */
+  midiPurity: Uint8Array;
 }
 
 export interface AudioAnalysisData {
@@ -80,6 +88,8 @@ export interface AudioAnalysisData {
   frameDt: number;
   frames: AnalysisFrame[];
   detectedBpm: number;
+  /** Sub-BPM tempo precision (e.g., 83.5 BPM) to prevent cumulative beat drift on long songs */
+  detectedBpmFloat: number;
   bpmConfidence: number;
   detectedKeyFifths: number;
   detectedKeyLabel: string;
@@ -97,6 +107,10 @@ export interface AudioAnalysisData {
   sections: DetectedSection[];
   leadEnvelope: number[];
   backingEnvelope: number[];
+  /** Cached Spotify Basic Pitch neural output (re-decodes in < 15ms when tuning sliders) */
+  basicPitch: BasicPitchRawOutput | null;
+  engineUsed: "basic-pitch" | "dsp-fallback";
+  basicPitchError?: string;
 }
 
 export interface TranscriptionOptions {
@@ -112,6 +126,8 @@ export interface TranscriptionOptions {
   snapToScale: boolean;
   /** Optional 1-step short-rest cleanup on the quantized grid */
   reduceShortRests: boolean;
+  /** Use Spotify Basic Pitch neural transcription when available */
+  useBasicPitch: boolean;
   backingMode: BackingTrack2Mode;
   backingInstrument: BackingInstrument;
   markBackingOnlyBars: boolean;
@@ -388,10 +404,10 @@ function detectGlobalKeyFromPitchClasses(pcHist: Float32Array): {
 function estimateTempoAndBeat(
   frames: AnalysisFrame[],
   frameDt: number
-): { bpm: number; confidence: number; firstMusicSec: number; firstBeatSec: number } {
+): { bpm: number; bpmFloat: number; confidence: number; firstMusicSec: number; firstBeatSec: number } {
   const n = frames.length;
   if (n < 32) {
-    return { bpm: 96, confidence: 0.2, firstMusicSec: 0, firstBeatSec: 0 };
+    return { bpm: 96, bpmFloat: 96, confidence: 0.2, firstMusicSec: 0, firstBeatSec: 0 };
   }
 
   const rmsSorted = frames.map((f) => f.totalRms).sort((a, b) => a - b);
@@ -448,7 +464,7 @@ function estimateTempoAndBeat(
   let energy0 = 0;
   for (let i = dsStart; i < dsLen; i++) energy0 += dsFlux[i] * dsFlux[i];
   if (energy0 < 1e-8) {
-    return { bpm: 96, confidence: 0.2, firstMusicSec, firstBeatSec: firstMusicSec };
+    return { bpm: 96, bpmFloat: 96, confidence: 0.2, firstMusicSec, firstBeatSec: firstMusicSec };
   }
 
   const maxEvalLag = Math.min(dsLen - dsStart - 2, maxLag * 2 + 2);
@@ -494,8 +510,9 @@ function estimateTempoAndBeat(
     }
   }
 
-  const bpm = Math.max(52, Math.min(176, Math.round(60 / (refinedLag * dsDt))));
-  const beatSec = 60 / bpm;
+  const bpmFloat = Math.max(52, Math.min(176, 60 / (refinedLag * dsDt)));
+  const bpm = Math.round(bpmFloat);
+  const beatSec = 60 / bpmFloat;
 
   let bestPhase = 0;
   let bestPhaseScore = -1;
@@ -527,8 +544,92 @@ function estimateTempoAndBeat(
   const confidence = Math.max(0.15, Math.min(0.99, bestScore * 2.1));
   return {
     bpm,
+    bpmFloat: Number(bpmFloat.toFixed(2)),
     confidence,
     firstMusicSec: Number(firstMusicSec.toFixed(3)),
+    firstBeatSec: Number(firstBeatSec.toFixed(3)),
+  };
+}
+
+/**
+ * Fine-tune sub-BPM tempo & Beat 1 phase using Basic Pitch's razor-sharp neural note onsets.
+ * Prevents cumulative half-beat drift after 30-60 seconds on human-played recordings.
+ */
+function refineTempoWithNeuralNotes(
+  notes: BasicPitchNoteEvent[],
+  baseBpmFloat: number,
+  firstMusicSec: number,
+  musicEndSec: number
+): { bpm: number; bpmFloat: number; firstBeatSec: number } {
+  const valid = notes.filter(
+    (ev) => ev.startTimeSeconds <= musicEndSec && ev.durationSeconds >= 0.06 && ev.amplitude >= 0.22
+  );
+  if (valid.length < 16) {
+    return {
+      bpm: Math.round(baseBpmFloat),
+      bpmFloat: Number(baseBpmFloat.toFixed(2)),
+      firstBeatSec: Number(firstMusicSec.toFixed(3)),
+    };
+  }
+
+  const gridDt = 0.01; // 10 ms resolution
+  const maxSec = Math.min(musicEndSec, firstMusicSec + 95);
+  const gridLen = Math.max(100, Math.ceil(maxSec / gridDt) + 4);
+  const onsetCurve = new Float32Array(gridLen);
+
+  for (const ev of valid) {
+    if (ev.startTimeSeconds >= maxSec) continue;
+    const idx = Math.round(ev.startTimeSeconds / gridDt);
+    const w = ev.amplitude * (0.65 + Math.min(1.0, ev.durationSeconds * 1.4));
+    for (let d = -2; d <= 2; d++) {
+      const k = idx + d;
+      if (k >= 0 && k < gridLen) {
+        const gauss = d === 0 ? 1.0 : Math.abs(d) === 1 ? 0.6 : 0.22;
+        onsetCurve[k] += w * gauss;
+      }
+    }
+  }
+
+  const minBpm = Math.max(52, baseBpmFloat - 2.6);
+  const maxBpm = Math.min(176, baseBpmFloat + 2.6);
+
+  let bestBpm = baseBpmFloat;
+  let bestPhase = 0;
+  let bestScore = -1;
+
+  for (let candBpm = minBpm; candBpm <= maxBpm + 1e-4; candBpm += 0.1) {
+    const beatSec = 60 / candBpm;
+    const prior = 1 - Math.abs(candBpm - baseBpmFloat) * 0.015;
+    const phaseStep = 0.015;
+
+    for (let ph = 0; ph < beatSec; ph += phaseStep) {
+      let score = 0;
+      let count = 0;
+      for (let t = firstMusicSec + ph; t < maxSec; t += beatSec) {
+        const bIdx = Math.round(t / gridDt);
+        if (bIdx >= 0 && bIdx < gridLen) score += onsetCurve[bIdx];
+        const halfIdx = Math.round((t + beatSec * 0.5) / gridDt);
+        if (halfIdx >= 0 && halfIdx < gridLen) score += onsetCurve[halfIdx] * 0.42;
+        count++;
+      }
+      const normScore = (count > 0 ? score / count : 0) * prior;
+      if (normScore > bestScore) {
+        bestScore = normScore;
+        bestBpm = candBpm;
+        bestPhase = ph;
+      }
+    }
+  }
+
+  const bestBeatSec = 60 / bestBpm;
+  const firstBeatSec =
+    bestPhase > bestBeatSec * 0.78
+      ? Math.max(0, firstMusicSec - (bestBeatSec - bestPhase))
+      : firstMusicSec + bestPhase;
+
+  return {
+    bpm: Math.round(bestBpm),
+    bpmFloat: Number(bestBpm.toFixed(2)),
     firstBeatSec: Number(firstBeatSec.toFixed(3)),
   };
 }
@@ -1251,6 +1352,31 @@ export async function analyzeAudioPcm(params: {
       prevChroma[pc] = nc;
     }
 
+    // Compute compact per-MIDI fundamental purity (MIDI 48..96) BEFORE peeling
+    // Used by the Basic Pitch hybrid lead/backing classifier to distinguish pure-tone Ocarina/Flute from rich-harmonic Guitar/Guzheng
+    const midiPurity = new Uint8Array(LEAD_NUM_STATES);
+    if (upperRms > 0.0012) {
+      for (let m = LEAD_MIN_MIDI; m <= LEAD_MAX_MIDI; m++) {
+        const harms = midiHarmBins[m - MIN_MIDI];
+        let h1 = 0;
+        let h2 = 0;
+        let h3 = 0;
+        if (harms[0]) {
+          for (let k = harms[0].lo; k <= harms[0].hi; k++) if (peakMag[k] > h1) h1 = peakMag[k];
+        }
+        if (h1 > 1e-5) {
+          if (harms[1]) {
+            for (let k = harms[1].lo; k <= harms[1].hi; k++) if (peakMag[k] > h2) h2 = peakMag[k];
+          }
+          if (harms[2]) {
+            for (let k = harms[2].lo; k <= harms[2].hi; k++) if (peakMag[k] > h3) h3 = peakMag[k];
+          }
+          const pur = h1 / (h1 + h2 * 1.15 + h3 * 1.4 + 1e-6);
+          midiPurity[m - LEAD_MIN_MIDI] = Math.max(0, Math.min(255, Math.round(pur * 255)));
+        }
+      }
+    }
+
     // PASS B: ITERATIVE MULTI-F0 SPECTRAL PEELING
     const voices: DetectedVoice[] = [];
     let firstPassScore = 0;
@@ -1436,6 +1562,7 @@ export async function analyzeAudioPcm(params: {
       bassMidi,
       bassStrength,
       tonality,
+      midiPurity,
     };
 
     if (fi > 0 && fi % 380 === 0) {
@@ -1465,7 +1592,10 @@ export async function analyzeAudioPcm(params: {
     activeMusicFrames.length > 0 ? windActiveFrames.length / activeMusicFrames.length : 0;
 
   const isWindTrack = windPresenceRatio >= 0.38;
-  const { bpm, confidence, firstMusicSec, firstBeatSec } = estimateTempoAndBeat(musicFrames, frameDt);
+  const { bpm, bpmFloat, confidence, firstMusicSec, firstBeatSec } = estimateTempoAndBeat(
+    musicFrames,
+    frameDt
+  );
   const keyInfo = detectGlobalKeyFromPitchClasses(globalPitchHist);
   const sections = detectMusicalSections(frames, frameDt, musicEndSec, isWindTrack);
 
@@ -1500,6 +1630,7 @@ export async function analyzeAudioPcm(params: {
     frameDt,
     frames,
     detectedBpm: bpm,
+    detectedBpmFloat: bpmFloat,
     bpmConfidence: confidence,
     detectedKeyFifths: keyInfo.fifths,
     detectedKeyLabel: keyInfo.label,
@@ -1517,37 +1648,192 @@ export async function analyzeAudioPcm(params: {
     sections,
     leadEnvelope: buildEnvelopeBuckets(isWindTrack ? windEnvArr : upperRmsArr, 140),
     backingEnvelope: buildEnvelopeBuckets(lowRmsArr, 140),
+    basicPitch: null,
+    engineUsed: "dsp-fallback",
   };
 }
 
 export async function analyzeAudioFile(
   file: File,
-  options?: { maxDurationSec?: number; onProgress?: (pct: number, stage: string) => void }
+  options?: {
+    maxDurationSec?: number;
+    useBasicPitch?: boolean;
+    signal?: AbortSignal;
+    onProgress?: (pct: number, stage: string) => void;
+  }
 ): Promise<AudioAnalysisData> {
+  const wantBasicPitch = options?.useBasicPitch ?? true;
+  const maxDurationSec = options?.maxDurationSec ?? 260;
+
   options?.onProgress?.(2, `Decoding "${file.name}"...`);
   const arrayBuffer = await file.arrayBuffer();
+  if (options?.signal?.aborted) {
+    throw new DOMException("Aborted", "AbortError");
+  }
+
   const AudioCtx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new AudioCtx();
+  let left: Float32Array;
+  let right: Float32Array | null;
+  let sampleRate: number;
   try {
     const audioBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
-    const left = audioBuffer.getChannelData(0);
-    const right = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : null;
-    return await analyzeAudioPcm({
-      left,
-      right,
-      sampleRate: audioBuffer.sampleRate,
-      fileName: file.name,
-      maxDurationSec: options?.maxDurationSec ?? 260,
-      onProgress: options?.onProgress,
-    });
+    left = new Float32Array(audioBuffer.getChannelData(0));
+    right =
+      audioBuffer.numberOfChannels > 1 ? new Float32Array(audioBuffer.getChannelData(1)) : null;
+    sampleRate = audioBuffer.sampleRate;
   } finally {
     try {
       await ctx.close();
     } catch {
       // ignore
     }
+  }
+
+  // Stage 1: Fast acoustic timbre, section, and stereo analysis
+  const baseData = await analyzeAudioPcm({
+    left,
+    right,
+    sampleRate,
+    fileName: file.name,
+    maxDurationSec,
+    onProgress: (pct, stage) => {
+      const mapped = wantBasicPitch ? 4 + Math.round(pct * 0.28) : pct;
+      options?.onProgress?.(mapped, stage);
+    },
+  });
+
+  if (!wantBasicPitch) {
+    return baseData;
+  }
+
+  if (options?.signal?.aborted) {
+    throw new DOMException("Aborted", "AbortError");
+  }
+
+  // Stage 2: Offline Spotify Basic Pitch neural polyphonic transcription (22,050 Hz mono)
+  options?.onProgress?.(34, "Loading offline Basic Pitch neural model...");
+
+  try {
+    const leftDs = downsampleToTarget(left, sampleRate, maxDurationSec);
+    const rightDs = right ? downsampleToTarget(right, sampleRate, maxDurationSec) : null;
+    const trimSamples = Math.min(
+      leftDs.length,
+      Math.max(TARGET_SR * 4, Math.ceil((baseData.musicEndSec + 1.5) * TARGET_SR))
+    );
+    const mono22k = new Float32Array(trimSamples);
+    if (rightDs && rightDs.length >= trimSamples) {
+      for (let i = 0; i < trimSamples; i++) mono22k[i] = 0.5 * (leftDs[i] + rightDs[i]);
+    } else {
+      mono22k.set(leftDs.subarray(0, trimSamples));
+    }
+
+    const bpRaw = await runBasicPitchInference(mono22k, {
+      signal: options?.signal,
+      onProgress: (frac) => {
+        const pct = 36 + Math.round(frac * 54);
+        options?.onProgress?.(
+          pct,
+          `Running offline Basic Pitch AI (${Math.round(frac * 100)}%)...`
+        );
+      },
+    });
+
+    options?.onProgress?.(92, "Refining key, beat grid & Lead/Backing separation...");
+
+    // Decode baseline neural notes to refine Key Signature and sub-BPM Tempo/Beat 1
+    const baselineNotes = decodeBasicPitchNotes(bpRaw, {
+      onsetThreshold: 0.46,
+      frameThreshold: 0.28,
+      minNoteLengthFrames: 4,
+      minMidi: 36,
+      maxMidi: 96,
+    });
+
+    let detectedKeyFifths = baseData.detectedKeyFifths;
+    let detectedKeyLabel = baseData.detectedKeyLabel;
+    let detectedMode = baseData.detectedMode;
+    let isPentatonic = baseData.isPentatonic;
+
+    if (baselineNotes.length >= 12) {
+      const bpPitchHist = new Float32Array(12);
+      for (const ev of baselineNotes) {
+        if (ev.startTimeSeconds > baseData.musicEndSec) continue;
+        const pc = ((ev.pitchMidi % 12) + 12) % 12;
+        bpPitchHist[pc] += ev.durationSeconds * ev.amplitude * (ev.pitchMidi >= 60 ? 1.2 : 0.85);
+      }
+      const refinedKey = detectGlobalKeyFromPitchClasses(bpPitchHist);
+      detectedKeyFifths = refinedKey.fifths;
+      detectedKeyLabel = refinedKey.label;
+      detectedMode = refinedKey.mode;
+      isPentatonic = refinedKey.isPentatonic;
+    }
+
+    const refinedTempo = refineTempoWithNeuralNotes(
+      baselineNotes,
+      baseData.detectedBpmFloat,
+      baseData.firstMusicSec,
+      baseData.musicEndSec
+    );
+
+    // Enrich visual leadEnvelope with Basic Pitch note activity so softer low lead notes are clearly visible
+    let leadEnvelope = baseData.leadEnvelope;
+    if (baselineNotes.length > 0 && baseData.frames.length > 0) {
+      const envArr = new Array<number>(baseData.frames.length).fill(0);
+      const isWind = baseData.recommendedLeadTarget === "wind-ocarina";
+      for (const ev of baselineNotes) {
+        if (ev.pitchMidi < (isWind ? 60 : 52)) continue;
+        const f0 = Math.max(0, Math.floor(ev.startTimeSeconds / baseData.frameDt));
+        const f1 = Math.min(baseData.frames.length - 1, Math.ceil(ev.endTimeSeconds / baseData.frameDt));
+        for (let fi = f0; fi <= f1; fi++) {
+          const fr = baseData.frames[fi];
+          const pur =
+            ev.pitchMidi >= LEAD_MIN_MIDI && ev.pitchMidi <= LEAD_MAX_MIDI
+              ? fr.midiPurity[ev.pitchMidi - LEAD_MIN_MIDI] / 255
+              : 0.4;
+          const wt = isWind
+            ? pur >= 0.44 || fr.windConfidence >= 0.3
+              ? ev.amplitude * (0.45 + 0.55 * pur)
+              : 0
+            : ev.amplitude;
+          if (wt > envArr[fi]) envArr[fi] = wt;
+        }
+      }
+      const bpBuckets = buildEnvelopeBuckets(envArr, 140);
+      leadEnvelope = baseData.leadEnvelope.map((v, idx) =>
+        Math.min(1, v * 0.45 + (bpBuckets[idx] ?? 0) * 0.65)
+      );
+    }
+
+    options?.onProgress?.(100, "Basic Pitch neural analysis complete!");
+
+    return {
+      ...baseData,
+      detectedBpm: refinedTempo.bpm,
+      detectedBpmFloat: refinedTempo.bpmFloat,
+      firstBeatSec: refinedTempo.firstBeatSec,
+      detectedKeyFifths,
+      detectedKeyLabel,
+      detectedMode,
+      isPentatonic,
+      leadEnvelope,
+      basicPitch: bpRaw,
+      engineUsed: "basic-pitch",
+    };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    console.warn("[FNote] Basic Pitch neural inference failed, falling back to DSP:", err);
+    options?.onProgress?.(100, "Analysis complete (DSP fallback)");
+    return {
+      ...baseData,
+      basicPitch: null,
+      engineUsed: "dsp-fallback",
+      basicPitchError: err instanceof Error ? err.message : String(err),
+    };
   }
 }
 
@@ -2224,13 +2510,535 @@ function buildBackingNotesForMeasure(params: {
   return full;
 }
 
+/**
+ * Builds polyphonic 8th-note Track 2 backing (Guitar Intro, Guitar Interlude, Fingerpicking & Chords)
+ * directly from Basic Pitch's neural backing notes pool.
+ */
+function buildNeuralBackingMeasureNotes(params: {
+  backingNotesPool: BasicPitchNoteEvent[];
+  mStart: number;
+  mEnd: number;
+  secPerBeat: number;
+  measureCapBeats: number;
+  keyFifths: number;
+  snapToScale: boolean;
+  backingInstrument: BackingInstrument;
+  isBackingOnlyBar: boolean;
+  chordStr: string;
+  bassMidiHalf1: number | null;
+}): NoteEvent[] {
+  const {
+    backingNotesPool,
+    mStart,
+    mEnd,
+    secPerBeat,
+    measureCapBeats,
+    keyFifths,
+    snapToScale,
+    backingInstrument,
+    isBackingOnlyBar,
+    chordStr,
+    bassMidiHalf1,
+  } = params;
+
+  const stepBeats = 0.5;
+  const stepSec = stepBeats * secPerBeat;
+  const numSteps = Math.max(2, Math.round(measureCapBeats / stepBeats));
+  const minMidi = backingInstrument === "guitar" ? 40 : 36;
+  const maxMidi = isBackingOnlyBar ? 84 : backingInstrument === "guitar" ? 76 : 74;
+  const minAmp = isBackingOnlyBar ? 0.21 : 0.27;
+  const maxPoly = isBackingOnlyBar ? 4 : 3;
+  const scalePcs = getMajorScalePcs(keyFifths);
+
+  interface StepCluster {
+    midis: number[];
+    endStep: number;
+  }
+
+  const rawByStep: Array<BasicPitchNoteEvent[]> = Array.from({ length: numSteps }, () => []);
+  const beat1Carry: BasicPitchNoteEvent[] = [];
+
+  for (const bn of backingNotesPool) {
+    if (bn.startTimeSeconds >= mEnd + stepSec * 0.45) break;
+    if (bn.endTimeSeconds <= mStart) continue;
+    if (bn.pitchMidi < minMidi || bn.pitchMidi > maxMidi || bn.amplitude < minAmp) continue;
+
+    const relStep = Math.round((bn.startTimeSeconds - mStart) / stepSec);
+    if (relStep >= 0 && relStep < numSteps) {
+      rawByStep[relStep].push(bn);
+    } else if (relStep < 0 && bn.endTimeSeconds >= mStart + stepSec * 0.45) {
+      beat1Carry.push(bn);
+    }
+  }
+
+  const pickCluster = (cands: BasicPitchNoteEvent[], stepIdx: number): StepCluster | null => {
+    if (cands.length === 0) return null;
+    // Deduplicate same pitch (keep strongest + longest)
+    const byMidi = new Map<number, { amp: number; endSec: number }>();
+    for (const c of cands) {
+      const m = snapToScale ? snapMidiToScale(c.pitchMidi, scalePcs) : c.pitchMidi;
+      const prev = byMidi.get(m);
+      if (!prev || c.amplitude > prev.amp) {
+        byMidi.set(m, {
+          amp: c.amplitude,
+          endSec: prev ? Math.max(prev.endSec, c.endTimeSeconds) : c.endTimeSeconds,
+        });
+      }
+    }
+
+    const entries = Array.from(byMidi.entries());
+    let chosen: Array<[number, { amp: number; endSec: number }]>;
+    if (entries.length <= maxPoly) {
+      chosen = entries;
+    } else {
+      // Preserve lowest bass root + highest melody tone + strongest inner chord notes
+      const byPitch = [...entries].sort((a, b) => a[0] - b[0]);
+      const lowest = byPitch[0];
+      const highest = byPitch[byPitch.length - 1];
+      const middle = byPitch
+        .slice(1, -1)
+        .sort((a, b) => b[1].amp - a[1].amp)
+        .slice(0, Math.max(0, maxPoly - 2));
+      chosen = [lowest, ...middle, highest];
+    }
+
+    chosen.sort((a, b) => a[0] - b[0]);
+    const midis = chosen.map((e) => e[0]);
+    const maxEndSec = chosen.reduce((mx, e) => Math.max(mx, e[1].endSec), mStart + (stepIdx + 1) * stepSec);
+    const endStep = Math.min(numSteps, Math.max(stepIdx + 1, Math.round((maxEndSec - mStart) / stepSec)));
+    return { midis, endStep };
+  };
+
+  const stepClusters: Array<StepCluster | null> = rawByStep.map((cands, s) => pickCluster(cands, s));
+
+  // If Beat 1 has no fresh pluck, carry over ringing notes from just before the barline or anchor chord root
+  if (!stepClusters[0]) {
+    if (beat1Carry.length > 0) {
+      stepClusters[0] = pickCluster(beat1Carry, 0);
+    } else if (chordStr) {
+      const firstTok = chordStr.trim().split(/\s+/)[0];
+      const parsed = firstTok ? parseChordSymbol(firstTok) : null;
+      if (parsed) {
+        const root =
+          bassMidiHalf1 !== null && ((bassMidiHalf1 % 12) + 12) % 12 === parsed.bassPc
+            ? Math.max(minMidi, Math.min(58, bassMidiHalf1))
+            : parsed.bassPc >= 9
+            ? 36 + parsed.bassPc
+            : 48 + parsed.bassPc;
+        stepClusters[0] = { midis: [root], endStep: Math.min(numSteps, 2) };
+      }
+    }
+  }
+
+  const events: NoteEvent[] = [];
+  let cursor = 0;
+  while (cursor < numSteps) {
+    const cl = stepClusters[cursor];
+    if (!cl) {
+      let rEnd = cursor + 1;
+      while (rEnd < numSteps && !stepClusters[rEnd]) rEnd++;
+      events.push(...decomposeBeatsToEvents((rEnd - cursor) * stepBeats, null, true, false));
+      cursor = rEnd;
+      continue;
+    }
+
+    let nextAttack = cursor + 1;
+    while (nextAttack < numSteps && !stepClusters[nextAttack]) nextAttack++;
+
+    // Let acoustic guitar/guzheng notes ring smoothly up to their natural decay (and bridge tiny 1-step gaps during solo intros)
+    let endStep = Math.min(nextAttack, cl.endStep);
+    if (isBackingOnlyBar && nextAttack - endStep === 1) {
+      endStep = nextAttack;
+    }
+    const durBeats = Math.max(stepBeats, (endStep - cursor) * stepBeats);
+    const rootMidi = cl.midis[0];
+    const harmMidis = cl.midis.slice(1);
+    const pieces = decomposeBeatsToEvents(durBeats, rootMidi, false, false);
+    if (harmMidis.length > 0) {
+      for (const p of pieces) {
+        p.harmonyMidis = harmMidis;
+      }
+    }
+    events.push(...pieces);
+    cursor = endStep;
+  }
+
+  return events;
+}
+
+function decodeLeadAndBackingFromBasicPitch(params: {
+  basicPitch: BasicPitchRawOutput;
+  allFrames: AnalysisFrame[];
+  frameDt: number;
+  rangeStart: number;
+  rangeEnd: number;
+  keyFifths: number;
+  leadTarget: LeadTargetMode;
+  leadSensitivity: number;
+  snapToScale: boolean;
+}): {
+  leadSegments: RawNoteSegment[];
+  backingNotesPool: BasicPitchNoteEvent[];
+  frameLeadMidi: Int16Array;
+  startFrameIdx: number;
+} {
+  const {
+    basicPitch,
+    allFrames,
+    frameDt,
+    rangeStart,
+    rangeEnd,
+    keyFifths,
+    leadTarget,
+    leadSensitivity,
+    snapToScale,
+  } = params;
+
+  const startFrameIdx = Math.max(0, Math.floor(rangeStart / frameDt));
+  const endFrameIdx = Math.min(allFrames.length, Math.ceil(rangeEnd / frameDt));
+  const regionLen = Math.max(0, endFrameIdx - startFrameIdx);
+  const frameLeadMidi = new Int16Array(regionLen).fill(-1);
+
+  const sens = Math.max(0.15, Math.min(0.9, leadSensitivity));
+  const onsetThreshold = Math.max(0.24, Math.min(0.66, 0.68 - sens * 0.42));
+  const frameThreshold = Math.max(0.15, Math.min(0.45, 0.46 - sens * 0.34));
+
+  const allNotes = decodeBasicPitchNotes(basicPitch, {
+    onsetThreshold,
+    frameThreshold,
+    minNoteLengthFrames: 4,
+    inferOnsets: true,
+    melodiaTrick: true,
+    energyTolerance: 10,
+    minMidi: MIN_MIDI,
+    maxMidi: MAX_MIDI,
+  });
+
+  const regionNotes = allNotes.filter(
+    (ev) => ev.endTimeSeconds > rangeStart - 0.05 && ev.startTimeSeconds < rangeEnd + 0.05
+  );
+
+  if (regionNotes.length === 0) {
+    return { leadSegments: [], backingNotesPool: [], frameLeadMidi, startFrameIdx };
+  }
+
+  const scalePcs = getMajorScalePcs(keyFifths);
+
+  interface EnrichedBpNote {
+    ev: BasicPitchNoteEvent;
+    purity: number;
+    windConf: number;
+    windMatchRatio: number;
+    isSkyline: boolean;
+  }
+
+  // Enrich every Basic Pitch note with acoustic harmonic purity & skyline status
+  const enriched: EnrichedBpNote[] = regionNotes.map((ev) => {
+    const f0 = Math.max(0, Math.floor(ev.startTimeSeconds / frameDt));
+    const f1 = Math.min(allFrames.length - 1, Math.ceil(ev.endTimeSeconds / frameDt));
+    const purVals: number[] = [];
+    const windVals: number[] = [];
+    let windMatches = 0;
+    let frameCnt = 0;
+
+    for (let fi = f0; fi <= f1; fi++) {
+      const fr = allFrames[fi];
+      frameCnt++;
+      windVals.push(fr.windConfidence);
+      if (ev.pitchMidi >= LEAD_MIN_MIDI && ev.pitchMidi <= LEAD_MAX_MIDI) {
+        purVals.push(fr.midiPurity[ev.pitchMidi - LEAD_MIN_MIDI] / 255);
+      }
+      if (fr.windCandidates.some((wc) => Math.abs(wc.midi - ev.pitchMidi) <= 1)) {
+        windMatches++;
+      }
+    }
+
+    purVals.sort((a, b) => a - b);
+    windVals.sort((a, b) => a - b);
+    const purity = purVals.length > 0 ? purVals[Math.floor(purVals.length * 0.5)] : 0;
+    const windConf = windVals.length > 0 ? windVals[Math.floor(windVals.length * 0.5)] : 0;
+    const windMatchRatio = frameCnt > 0 ? windMatches / frameCnt : 0;
+
+    return { ev, purity, windConf, windMatchRatio, isSkyline: true };
+  });
+
+  // Mark skyline status (highest prominent active voice at each note's midpoint)
+  // Ignore weak upper-octave harmonics so they never mask the true fundamental!
+  for (let i = 0; i < enriched.length; i++) {
+    const a = enriched[i];
+    const midT = 0.5 * (a.ev.startTimeSeconds + a.ev.endTimeSeconds);
+    for (let j = 0; j < enriched.length; j++) {
+      if (i === j) continue;
+      const b = enriched[j];
+      if (b.ev.startTimeSeconds > midT) break; // regionNotes is sorted by startTimeSeconds
+      if (b.ev.endTimeSeconds < midT) continue;
+      if (b.ev.pitchMidi < a.ev.pitchMidi + 3) continue;
+      // Ignore weak octave-up harmonic ghost above a strong fundamental
+      if (b.ev.pitchMidi === a.ev.pitchMidi + 12 && b.ev.amplitude < a.ev.amplitude * 0.92) {
+        continue;
+      }
+      // In wind-ocarina mode, ignore noisy/impure upper guitar overtones dominating a pure wind note
+      if (leadTarget === "wind-ocarina" && a.purity >= 0.55 && b.purity < 0.34 && b.windMatchRatio < 0.25) {
+        continue;
+      }
+      if (b.ev.amplitude >= a.ev.amplitude * 0.58) {
+        a.isSkyline = false;
+        break;
+      }
+    }
+  }
+
+  // Build local wind-phrase activity bins (0.25s resolution) for wind-ocarina mode
+  const binDur = 0.25;
+  const binCount = Math.max(1, Math.ceil((rangeEnd - rangeStart + 0.5) / binDur));
+  const windBinActive = new Uint8Array(binCount);
+  if (leadTarget === "wind-ocarina") {
+    for (let b = 0; b < binCount; b++) {
+      const t0 = rangeStart + b * binDur;
+      const t1 = t0 + binDur;
+      const f0 = Math.max(0, Math.floor(t0 / frameDt));
+      const f1 = Math.min(allFrames.length - 1, Math.ceil(t1 / frameDt));
+      let windHits = 0;
+      let cnt = 0;
+      for (let fi = f0; fi <= f1; fi++) {
+        cnt++;
+        if (allFrames[fi].windConfidence >= 0.36) windHits++;
+      }
+      if (cnt > 0 && windHits / cnt >= 0.32) {
+        windBinActive[b] = 1;
+      }
+    }
+    for (const en of enriched) {
+      if (
+        en.ev.pitchMidi >= 62 &&
+        en.ev.pitchMidi <= 96 &&
+        en.purity >= 0.58 &&
+        en.ev.amplitude >= 0.3 &&
+        en.ev.durationSeconds >= 0.08
+      ) {
+        const b0 = Math.max(0, Math.floor((en.ev.startTimeSeconds - rangeStart) / binDur));
+        const b1 = Math.min(binCount - 1, Math.floor((en.ev.endTimeSeconds - rangeStart) / binDur));
+        for (let b = b0; b <= b1; b++) windBinActive[b] = 1;
+      }
+    }
+  }
+
+  const getLocalWindActivity = (tSec: number): number => {
+    const center = Math.floor((tSec - rangeStart) / binDur);
+    const rad = 6; // ±1.5 seconds
+    let active = 0;
+    let total = 0;
+    for (let b = Math.max(0, center - rad); b <= Math.min(binCount - 1, center + rad); b++) {
+      total++;
+      if (windBinActive[b]) active++;
+    }
+    return total > 0 ? active / total : 0;
+  };
+
+  // Partition Basic Pitch notes into Lead Candidates vs Backing Pool
+  const leadCandidates: EnrichedBpNote[] = [];
+  const backingNotesPool: BasicPitchNoteEvent[] = [];
+
+  for (const en of enriched) {
+    const { ev, purity, windMatchRatio, isSkyline } = en;
+    const m = ev.pitchMidi;
+    let isLeadCand = false;
+
+    if (leadTarget === "wind-ocarina") {
+      if (m >= WIND_MIN_MIDI && m <= WIND_MAX_MIDI) {
+        const localWind = getLocalWindActivity(0.5 * (ev.startTimeSeconds + ev.endTimeSeconds));
+        if (localWind < 0.2) {
+          // Inside a backing-only intro/interlude: require unambiguous pure-tone wind solo signature
+          isLeadCand =
+            isSkyline &&
+            m >= 64 &&
+            purity >= 0.62 &&
+            windMatchRatio >= 0.35 &&
+            ev.amplitude >= 0.34 &&
+            ev.durationSeconds >= 0.1;
+        } else {
+          // Inside an active Ocarina/Wind phrase:
+          // Require skyline status (or strong direct acoustic wind match) so lower ringing guitar strings
+          // underneath a held Ocarina note NEVER leak into Track 1 or chop held melody notes!
+          isLeadCand =
+            (isSkyline &&
+              ev.amplitude >= 0.23 &&
+              (purity >= 0.45 ||
+                (en.windConf >= 0.24 && purity >= 0.34) ||
+                windMatchRatio >= 0.34)) ||
+            (windMatchRatio >= 0.5 && purity >= 0.56 && ev.amplitude >= 0.3);
+        }
+      }
+    } else if (leadTarget === "vocal") {
+      isLeadCand = m >= 48 && m <= 82 && (isSkyline || ev.amplitude >= 0.35);
+    } else if (leadTarget === "high-lead") {
+      isLeadCand = m >= 58 && m <= 96 && (isSkyline || ev.amplitude >= 0.34);
+    } else {
+      // auto
+      isLeadCand = m >= 50 && m <= 96 && (isSkyline || ev.amplitude >= 0.36);
+    }
+
+    if (isLeadCand) {
+      leadCandidates.push(en);
+    } else {
+      backingNotesPool.push(ev);
+    }
+  }
+
+  // Resolve simultaneous lead candidates into a clean monophonic Track 1 melody
+  const monoChosen: Array<{
+    startSec: number;
+    endSec: number;
+    midi: number;
+    amplitude: number;
+    purity: number;
+    isSkyline: boolean;
+    windMatchRatio: number;
+    ev: BasicPitchNoteEvent;
+  }> = [];
+
+  let prevLeadMidi = -1;
+  let idx = 0;
+  while (idx < leadCandidates.length) {
+    // Group notes starting within 45ms of each other
+    const group: EnrichedBpNote[] = [leadCandidates[idx]];
+    const tAnchor = leadCandidates[idx].ev.startTimeSeconds;
+    idx++;
+    while (idx < leadCandidates.length && leadCandidates[idx].ev.startTimeSeconds - tAnchor <= 0.045) {
+      group.push(leadCandidates[idx]);
+      idx++;
+    }
+
+    let bestItem = group[0];
+    let bestScore = -1e9;
+    for (const item of group) {
+      const { ev, purity, windMatchRatio, isSkyline } = item;
+      const pc = ((ev.pitchMidi % 12) + 12) % 12;
+      const scaleW = scalePcs.has(pc) ? 1.12 : 0.92;
+      const skyW = isSkyline ? 1.24 : 0.78;
+      const durW = 0.75 + Math.min(0.45, ev.durationSeconds * 0.9);
+      let contW = 1.0;
+      if (prevLeadMidi >= 0) {
+        const diff = Math.abs(ev.pitchMidi - prevLeadMidi);
+        contW = diff <= 5 ? 1.15 : diff <= 12 ? 1.0 : 0.82;
+      }
+
+      let s = ev.amplitude * scaleW * skyW * durW * contW;
+      if (leadTarget === "wind-ocarina") {
+        s *= (0.45 + 0.85 * purity) * (windMatchRatio >= 0.3 ? 1.18 : 1.0);
+      } else if (leadTarget === "vocal") {
+        s *= ev.pitchMidi <= 76 ? 1.12 : 0.82;
+      }
+
+      if (s > bestScore) {
+        bestScore = s;
+        bestItem = item;
+      }
+    }
+
+    for (const item of group) {
+      if (item !== bestItem) backingNotesPool.push(item.ev);
+    }
+
+    monoChosen.push({
+      startSec: bestItem.ev.startTimeSeconds,
+      endSec: bestItem.ev.endTimeSeconds,
+      midi: bestItem.ev.pitchMidi,
+      amplitude: bestItem.ev.amplitude,
+      purity: bestItem.purity,
+      isSkyline: bestItem.isSkyline,
+      windMatchRatio: bestItem.windMatchRatio,
+      ev: bestItem.ev,
+    });
+    prevLeadMidi = bestItem.ev.pitchMidi;
+  }
+
+  // Trim reverb-tail overlaps so consecutive notes never collide,
+  // while preventing lower guitar/backing intrusions from chopping a sustained Lead note!
+  const leadSegments: RawNoteSegment[] = [];
+  const leadMeta: Array<{ amplitude: number; purity: number; windMatchRatio: number }> = [];
+
+  for (const cur of monoChosen) {
+    const prev = leadSegments[leadSegments.length - 1];
+    const prevM = leadMeta[leadMeta.length - 1];
+    if (prev && prevM && cur.startSec < prev.endSec) {
+      const prevDur = prev.endSec - prev.startSec;
+      const curDur = cur.endSec - cur.startSec;
+      const prevRemaining = prev.endSec - cur.startSec;
+
+      if (cur.midi === prev.midi && cur.startSec - prev.startSec < 0.08) {
+        prev.endSec = Math.max(prev.endSec, cur.endSec);
+        continue;
+      }
+      // Reject sub-95ms bleed completely inside a longer sustained lead note
+      if (cur.endSec <= prev.endSec && curDur < 0.095 && prevDur > 0.22) {
+        backingNotesPool.push(cur.ev);
+        continue;
+      }
+      // Reject a lower, weaker/less-pure accompaniment note entering while a higher Lead note is still strongly sustaining
+      if (
+        cur.midi <= prev.midi - 3 &&
+        prevRemaining > 0.14 &&
+        (!cur.isSkyline ||
+          (leadTarget === "wind-ocarina" &&
+            cur.purity < prevM.purity - 0.12 &&
+            cur.amplitude < prevM.amplitude * 0.88))
+      ) {
+        backingNotesPool.push(cur.ev);
+        continue;
+      }
+      // Reject a faint octave-up harmonic popping up inside a sustained fundamental
+      if (
+        cur.midi === prev.midi + 12 &&
+        cur.endSec <= prev.endSec + 0.06 &&
+        cur.amplitude < prevM.amplitude * 0.85
+      ) {
+        backingNotesPool.push(cur.ev);
+        continue;
+      }
+
+      prev.endSec = Math.max(prev.startSec + 0.04, cur.startSec);
+    }
+
+    const finalMidi = snapToScale ? snapMidiToScale(cur.midi, scalePcs) : cur.midi;
+    leadSegments.push({
+      startSec: cur.startSec,
+      endSec: Math.max(cur.startSec + 0.045, cur.endSec),
+      midi: finalMidi,
+    });
+    leadMeta.push({
+      amplitude: cur.amplitude,
+      purity: cur.purity,
+      windMatchRatio: cur.windMatchRatio,
+    });
+  }
+
+  // Populate frameLeadMidi for backing subtraction
+  for (const seg of leadSegments) {
+    const f0 = Math.max(0, Math.floor(seg.startSec / frameDt) - startFrameIdx);
+    const f1 = Math.min(regionLen, Math.ceil(seg.endSec / frameDt) - startFrameIdx);
+    for (let fi = f0; fi < f1; fi++) {
+      frameLeadMidi[fi] = seg.midi;
+    }
+  }
+
+  backingNotesPool.sort((a, b) => a.startTimeSeconds - b.startTimeSeconds);
+
+  return { leadSegments, backingNotesPool, frameLeadMidi, startFrameIdx };
+}
+
 export function buildScoreFromAnalysis(
   analysis: AudioAnalysisData,
   baseScore: ScoreDocument,
   options: TranscriptionOptions
 ): TranscriptionPreviewResult {
   const bpm = Math.max(40, Math.min(220, Math.round(options.bpm || analysis.detectedBpm)));
-  const secPerBeat = 60 / bpm;
+  // Use sub-BPM precision when user hasn't manually overridden BPM, eliminating beat drift on 2-4 min recordings
+  const effectiveBpm =
+    bpm === analysis.detectedBpm && analysis.detectedBpmFloat >= 40 && analysis.detectedBpmFloat <= 220
+      ? analysis.detectedBpmFloat
+      : bpm;
+  const secPerBeat = 60 / effectiveBpm;
   const ts = options.timeSignature;
   const measureCapBeats = getMeasureCapacityBeats(ts);
   const measureDurSec = measureCapBeats * secPerBeat;
@@ -2247,22 +3055,51 @@ export function buildScoreFromAnalysis(
   const endFrameIdx = Math.min(analysis.frames.length, Math.ceil(rangeEnd / analysis.frameDt));
   const regionFrames = analysis.frames.slice(startFrameIdx, endFrameIdx);
 
-  const { leadSegments, frameLeadMidi } = decodeLeadFromMultiF0({
-    frames: regionFrames,
-    frameDt: analysis.frameDt,
-    medianRms: analysis.medianRms,
-    p85UpperRms: analysis.p85UpperRms,
-    keyFifths: options.keyFifths,
-    isPentatonic: analysis.isPentatonic,
-    leadTarget: options.leadTarget,
-    leadSensitivity: options.leadSensitivity,
-    snapToScale: options.snapToScale,
-  });
+  const usingBasicPitch = Boolean(options.useBasicPitch && analysis.basicPitch);
+  let leadSegments: RawNoteSegment[];
+  let frameLeadMidi: Int16Array;
+  let backingNotesPool: BasicPitchNoteEvent[] = [];
 
-  const effectiveStartSec =
-    options.rangeStartSec !== undefined && options.rangeStartSec > options.firstBeatSec + 0.1
-      ? options.rangeStartSec
-      : Math.max(0, options.firstBeatSec);
+  if (usingBasicPitch && analysis.basicPitch) {
+    const bpDecoded = decodeLeadAndBackingFromBasicPitch({
+      basicPitch: analysis.basicPitch,
+      allFrames: analysis.frames,
+      frameDt: analysis.frameDt,
+      rangeStart,
+      rangeEnd,
+      keyFifths: options.keyFifths,
+      leadTarget: options.leadTarget,
+      leadSensitivity: options.leadSensitivity,
+      snapToScale: options.snapToScale,
+    });
+    leadSegments = bpDecoded.leadSegments;
+    frameLeadMidi = bpDecoded.frameLeadMidi;
+    backingNotesPool = bpDecoded.backingNotesPool;
+  } else {
+    const dspDecoded = decodeLeadFromMultiF0({
+      frames: regionFrames,
+      frameDt: analysis.frameDt,
+      medianRms: analysis.medianRms,
+      p85UpperRms: analysis.p85UpperRms,
+      keyFifths: options.keyFifths,
+      isPentatonic: analysis.isPentatonic,
+      leadTarget: options.leadTarget,
+      leadSensitivity: options.leadSensitivity,
+      snapToScale: options.snapToScale,
+    });
+    leadSegments = dspDecoded.leadSegments;
+    frameLeadMidi = dspDecoded.frameLeadMidi;
+  }
+
+  // When a section pill is selected, snap its start to the nearest beat on the global beat grid
+  // so Beat 1 alignment never drifts off by 0.25-0.5s!
+  let effectiveStartSec: number;
+  if (options.rangeStartSec !== undefined && options.rangeStartSec > options.firstBeatSec + 0.1) {
+    const kBeats = Math.round((options.rangeStartSec - options.firstBeatSec) / secPerBeat);
+    effectiveStartSec = Math.max(0, options.firstBeatSec + kBeats * secPerBeat);
+  } else {
+    effectiveStartSec = Math.max(0, options.firstBeatSec);
+  }
 
   const silenceRms = Math.max(0.0018, analysis.medianRms * 0.14);
   let lastActiveSec = effectiveStartSec + measureDurSec;
@@ -2285,18 +3122,29 @@ export function buildScoreFromAnalysis(
   const gridMidi = new Int16Array(totalSteps).fill(-1);
   const gridIsNewAttack = new Uint8Array(totalSteps);
 
-  for (const seg of leadSegments) {
+  for (let idxSeg = 0; idxSeg < leadSegments.length; idxSeg++) {
+    const seg = leadSegments[idxSeg];
     const relStartBeats = (seg.startSec - effectiveStartSec) / secPerBeat;
     const relEndBeats = (seg.endSec - effectiveStartSec) / secPerBeat;
     if (relEndBeats <= 0) continue;
     const s0 = Math.max(0, Math.round(relStartBeats / stepBeats));
-    const s1 = Math.min(totalSteps, Math.max(s0 + 1, Math.round(relEndBeats / stepBeats)));
+    let s1 = Math.min(totalSteps, Math.max(s0 + 1, Math.round(relEndBeats / stepBeats)));
     if (s0 >= totalSteps) continue;
+
+    // Prevent a note from bleeding past the next note's quantized onset
+    const nextSeg = leadSegments[idxSeg + 1];
+    if (nextSeg) {
+      const nextS0 = Math.round(((nextSeg.startSec - effectiveStartSec) / secPerBeat) / stepBeats);
+      if (nextS0 > s0 && s1 > nextS0) {
+        s1 = nextS0;
+      }
+    }
+
     gridIsNewAttack[s0] = 1;
     for (let s = s0; s < s1; s++) gridMidi[s] = seg.midi;
   }
 
-  // Optional 1-step short-rest cleanup (OFF by default so behavior matches the exact first Ocarina/Wind version)
+  // Optional 1-step short-rest cleanup (OFF by default)
   if (options.reduceShortRests) {
     const maxAbsorbSteps = Math.max(1, Math.round(0.5 / stepBeats));
     let s = 0;
@@ -2343,30 +3191,58 @@ export function buildScoreFromAnalysis(
       totalRmsSum += fr.totalRms;
 
       const leadM = frameLeadMidi[i];
-      for (let pc = 0; pc < 12; pc++) chroma[pc] += fr.backingChroma[pc] * 0.85;
+      const chromaScale = usingBasicPitch ? 0.55 : 0.85;
+      for (let pc = 0; pc < 12; pc++) chroma[pc] += fr.backingChroma[pc] * chromaScale;
 
-      for (const v of fr.voices) {
-        const isLeadVoice = leadM >= 0 && Math.abs(v.midi - leadM) <= 1;
-        if (!isLeadVoice) {
-          residualVoiceCount++;
-          const pc = ((v.midi % 12) + 12) % 12;
-          chroma[pc] += v.strength * 1.85;
-          if (v.midi <= 68) {
-            residualPitchCounts.set(v.midi, (residualPitchCounts.get(v.midi) ?? 0) + v.strength);
-          }
-          if (v.midi <= BASS_MAX_MIDI) {
-            bassPcVotes[pc] += v.strength;
-            bassMidiCounts.set(v.midi, (bassMidiCounts.get(v.midi) ?? 0) + v.strength);
+      if (!usingBasicPitch) {
+        for (const v of fr.voices) {
+          const isLeadVoice = leadM >= 0 && Math.abs(v.midi - leadM) <= 1;
+          if (!isLeadVoice) {
+            residualVoiceCount++;
+            const pc = ((v.midi % 12) + 12) % 12;
+            chroma[pc] += v.strength * 1.85;
+            if (v.midi <= 68) {
+              residualPitchCounts.set(v.midi, (residualPitchCounts.get(v.midi) ?? 0) + v.strength);
+            }
+            if (v.midi <= BASS_MAX_MIDI) {
+              bassPcVotes[pc] += v.strength;
+              bassMidiCounts.set(v.midi, (bassMidiCounts.get(v.midi) ?? 0) + v.strength);
+            }
           }
         }
       }
       if (fr.bassMidi !== null && (leadM < 0 || Math.abs(fr.bassMidi - leadM) > 1)) {
         const pc = ((fr.bassMidi % 12) + 12) % 12;
-        bassPcVotes[pc] += fr.bassStrength * 0.85;
-        bassMidiCounts.set(
-          fr.bassMidi,
-          (bassMidiCounts.get(fr.bassMidi) ?? 0) + fr.bassStrength * 0.85
-        );
+        const bWt = fr.bassStrength * (usingBasicPitch ? 0.45 : 0.85);
+        bassPcVotes[pc] += bWt;
+        bassMidiCounts.set(fr.bassMidi, (bassMidiCounts.get(fr.bassMidi) ?? 0) + bWt);
+      }
+    }
+
+    // Fuse Basic Pitch neural backing notes for much cleaner Guitar/Piano/Guzheng chords & bass roots!
+    if (usingBasicPitch && backingNotesPool.length > 0) {
+      const spanDur = Math.max(0.05, t1 - t0);
+      for (const bn of backingNotesPool) {
+        if (bn.startTimeSeconds >= t1) break;
+        if (bn.endTimeSeconds <= t0) continue;
+        const overlap = Math.min(t1, bn.endTimeSeconds) - Math.max(t0, bn.startTimeSeconds);
+        if (overlap <= 0.015) continue;
+
+        const w = (overlap / spanDur) * bn.amplitude * Math.max(6, count * 0.45);
+        const pc = ((bn.pitchMidi % 12) + 12) % 12;
+        chroma[pc] += w * 1.65;
+        residualVoiceCount += Math.max(1, Math.round(overlap / analysis.frameDt));
+
+        if (bn.pitchMidi <= 70) {
+          residualPitchCounts.set(
+            bn.pitchMidi,
+            (residualPitchCounts.get(bn.pitchMidi) ?? 0) + w
+          );
+        }
+        if (bn.pitchMidi <= BASS_MAX_MIDI) {
+          bassPcVotes[pc] += w * 1.35;
+          bassMidiCounts.set(bn.pitchMidi, (bassMidiCounts.get(bn.pitchMidi) ?? 0) + w * 1.35);
+        }
       }
     }
 
@@ -2391,7 +3267,7 @@ export function buildScoreFromAnalysis(
       topBackingPitches,
       avgLowRms: count > 0 ? lowRmsSum / count : 0,
       avgTotalRms: count > 0 ? totalRmsSum / count : 0,
-      residualDensity: count > 0 ? residualVoiceCount / count : 0,
+      residualDensity: count > 0 ? residualVoiceCount / Math.max(1, count) : 0,
     };
   };
 
@@ -2483,7 +3359,12 @@ export function buildScoreFromAnalysis(
 
     const numBeats = Math.max(1, Math.round(measureCapBeats));
     const beatBackingPitches: Array<number[]> = [];
-    if (options.backingMode === "transcribed-backing" && hasBacking) {
+    const useNeuralBacking =
+      usingBasicPitch &&
+      options.backingMode === "transcribed-backing" &&
+      backingNotesPool.length > 0;
+
+    if (options.backingMode === "transcribed-backing" && hasBacking && !useNeuralBacking) {
       for (let b = 0; b < numBeats; b++) {
         const bAgg = aggregateBackingSpan(mStart + b * secPerBeat, mStart + (b + 1) * secPerBeat);
         beatBackingPitches.push(bAgg.topBackingPitches);
@@ -2491,14 +3372,28 @@ export function buildScoreFromAnalysis(
     }
 
     const backingNotes = hasBacking
-      ? buildBackingNotesForMeasure({
-          mode: options.backingMode,
-          chordStr,
-          measureCapBeats,
-          beatBackingPitches,
-          bassMidiHalf1: bassHalf1,
-          bassMidiHalf2: bassHalf2,
-        })
+      ? useNeuralBacking
+        ? buildNeuralBackingMeasureNotes({
+            backingNotesPool,
+            mStart,
+            mEnd,
+            secPerBeat,
+            measureCapBeats,
+            keyFifths: options.keyFifths,
+            snapToScale: options.snapToScale,
+            backingInstrument: options.backingInstrument,
+            isBackingOnlyBar: !hasLead,
+            chordStr,
+            bassMidiHalf1: bassHalf1,
+          })
+        : buildBackingNotesForMeasure({
+            mode: options.backingMode,
+            chordStr,
+            measureCapBeats,
+            beatBackingPitches,
+            bassMidiHalf1: bassHalf1,
+            bassMidiHalf2: bassHalf2,
+          })
       : [];
 
     const role: BarRecognitionSummary["role"] =
@@ -2602,7 +3497,7 @@ export function buildScoreFromAnalysis(
     showGuitarChords: options.backingInstrument === "guitar",
     showBackingTrack: options.backingMode !== "chords-only" && totalBackingNotes > 0,
     hideBackingOnSheet: false,
-    track2Clef: "bass",
+    track2Clef: options.backingInstrument === "guitar" ? "treble" : "bass",
     backingTrackVoice: options.backingInstrument,
     backing: {
       ...DEFAULT_BACKING_CONFIG,
@@ -2656,8 +3551,12 @@ export function getDefaultTranscriptionOptions(
     leadSensitivity: 0.52,
     snapToScale: true,
     reduceShortRests: false,
-    backingMode:
-      analysis.detectedBackingInstrument === "guitar" ? "chords-only" : "transcribed-backing",
+    useBasicPitch: Boolean(analysis.basicPitch),
+    backingMode: analysis.basicPitch
+      ? "transcribed-backing"
+      : analysis.detectedBackingInstrument === "guitar"
+      ? "chords-only"
+      : "transcribed-backing",
     backingInstrument: analysis.detectedBackingInstrument,
     markBackingOnlyBars: true,
     autoFitToInstrument: true,
