@@ -309,9 +309,16 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
     preview.score.measures.slice(0, 28).forEach((m, idx) => {
       const b = preview.bars[idx];
       const tokens = m.notes
-        .map((n) => (n.isRest || n.midi === null ? `R:${durTag(n.duration, n.dotted)}` : `${midiName(n.midi)}:${durTag(n.duration, n.dotted)}${n.tied ? "~" : ""}`))
+        .map((n) =>
+          n.isRest || n.midi === null
+            ? `R:${durTag(n.duration, n.dotted)}`
+            : `${midiName(n.midi)}:${durTag(n.duration, n.dotted)}${n.isCue ? "(cue)" : ""}${n.tied ? "~" : ""}`
+        )
         .join(" ");
-      lines.push(`B${idx + 1} (${b?.startSec.toFixed(2)}s, ${b?.role}, ${b?.chord || "-"}): ${tokens}`);
+      const t2Cnt = (m.backingNotes ?? []).filter((n) => !n.isRest && n.midi !== null).length;
+      lines.push(
+        `B${idx + 1} (${b?.startSec.toFixed(2)}s, ${b?.role}, ${b?.chord || "-"}, T2=${t2Cnt}): ${tokens}`
+      );
     });
 
     navigator.clipboard?.writeText(lines.join("\n")).then(() => {

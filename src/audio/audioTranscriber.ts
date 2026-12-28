@@ -623,10 +623,19 @@ function refineTempoWithNeuralNotes(
   }
 
   const bestBeatSec = 60 / bestBpm;
-  const firstBeatSec =
+  let firstBeatSec =
     bestPhase > bestBeatSec * 0.78
       ? Math.max(0, firstMusicSec - (bestBeatSec - bestPhase))
       : firstMusicSec + bestPhase;
+
+  // Never clip opening intro notes (e.g. Guitar Intro notes starting around 0.4s..1.0s before the first detected beat!)
+  const earliestNoteSec = valid.reduce(
+    (mn, ev) => (ev.amplitude >= 0.28 ? Math.min(mn, ev.startTimeSeconds) : mn),
+    firstBeatSec
+  );
+  while (firstBeatSec - bestBeatSec >= 0 && firstBeatSec > earliestNoteSec + 0.14) {
+    firstBeatSec -= bestBeatSec;
+  }
 
   return {
     bpm: Math.round(bestBpm),
@@ -2529,6 +2538,8 @@ function buildNeuralBackingMeasureNotes(params: {
   isBackingOnlyBar: boolean;
   chordStr: string;
   bassMidiHalf1: number | null;
+  /** Optional per-8th-step cue melody pitch already shown on Track 1 (avoid doubling it on Track 2) */
+  cueMelodyByEighth?: Int16Array | null;
 }): NoteEvent[] {
   const {
     backingNotesPool,
@@ -2542,6 +2553,7 @@ function buildNeuralBackingMeasureNotes(params: {
     isBackingOnlyBar,
     chordStr,
     bassMidiHalf1,
+    cueMelodyByEighth,
   } = params;
 
   const stepBeats = 0.5;
@@ -2568,8 +2580,14 @@ function buildNeuralBackingMeasureNotes(params: {
 
     const relStep = Math.round((bn.startTimeSeconds - mStart) / stepSec);
     if (relStep >= 0 && relStep < numSteps) {
+      // If Track 1 is already showing the top Guitar/Piano Intro cue melody at this step,
+      // keep Track 2 focused on the lower bass/chord harmony so we don't double the exact same pitch!
+      const cueM = cueMelodyByEighth ? cueMelodyByEighth[relStep] : -1;
+      if (cueM >= 0 && Math.abs(bn.pitchMidi - cueM) <= 1) continue;
       rawByStep[relStep].push(bn);
     } else if (relStep < 0 && bn.endTimeSeconds >= mStart + stepSec * 0.45) {
+      const cueM0 = cueMelodyByEighth ? cueMelodyByEighth[0] : -1;
+      if (cueM0 >= 0 && Math.abs(bn.pitchMidi - cueM0) <= 1) continue;
       beat1Carry.push(bn);
     }
   }
@@ -2667,6 +2685,165 @@ function buildNeuralBackingMeasureNotes(params: {
   }
 
   return events;
+}
+
+/**
+ * Extracts a clean monophonic skyline cue melody (e.g., Acoustic Guitar Intro / Interlude melody)
+ * onto the quantized grid for backing-only bars (matching FNote's native cue notation style).
+ */
+function extractBackingCueMelodyGrid(params: {
+  pluckedNotes: BasicPitchNoteEvent[];
+  mStart: number;
+  mEnd: number;
+  secPerBeat: number;
+  stepBeats: number;
+  stepsPerMeasure: number;
+  fillLimitSteps: number;
+  keyFifths: number;
+  snapToScale: boolean;
+  reduceShortRests: boolean;
+}): { cueMidi: Int16Array; cueAttack: Uint8Array } {
+  const {
+    pluckedNotes,
+    mStart,
+    mEnd,
+    secPerBeat,
+    stepBeats,
+    stepsPerMeasure,
+    fillLimitSteps,
+    keyFifths,
+    snapToScale,
+    reduceShortRests,
+  } = params;
+
+  const cueMidi = new Int16Array(stepsPerMeasure).fill(-1);
+  const cueAttack = new Uint8Array(stepsPerMeasure);
+  if (fillLimitSteps <= 0 || pluckedNotes.length === 0) {
+    return { cueMidi, cueAttack };
+  }
+
+  const scalePcs = getMajorScalePcs(keyFifths);
+  const limitSec = mStart + fillLimitSteps * stepBeats * secPerBeat;
+  const rawCands = pluckedNotes.filter(
+    (ev) =>
+      ev.startTimeSeconds < limitSec &&
+      ev.endTimeSeconds > mStart &&
+      ev.pitchMidi >= 52 &&
+      ev.pitchMidi <= 88 &&
+      ev.amplitude >= 0.22
+  );
+  if (rawCands.length === 0) return { cueMidi, cueAttack };
+
+  // Keep only skyline melody voices (exclude lower strummed chord/bass strings ringing underneath a higher picked melody note!)
+  const cands = rawCands.filter((a, i) => {
+    const midT = 0.5 * (Math.max(mStart, a.startTimeSeconds) + Math.min(limitSec, a.endTimeSeconds));
+    for (let j = 0; j < rawCands.length; j++) {
+      if (i === j) continue;
+      const b = rawCands[j];
+      if (b.startTimeSeconds > midT) break;
+      if (
+        b.endTimeSeconds >= midT &&
+        b.pitchMidi >= a.pitchMidi + 3 &&
+        !(b.pitchMidi === a.pitchMidi + 12 && b.amplitude < a.amplitude * 0.85) &&
+        b.amplitude >= a.amplitude * 0.45
+      ) {
+        return false;
+      }
+    }
+    return true;
+  });
+  if (cands.length === 0) return { cueMidi, cueAttack };
+
+  // Group simultaneous guitar/piano plucks within 55ms and pick the top melodic skyline note
+  const segs: RawNoteSegment[] = [];
+  let idx = 0;
+  let prevMidi = -1;
+  while (idx < cands.length) {
+    const group: BasicPitchNoteEvent[] = [cands[idx]];
+    const t0 = cands[idx].startTimeSeconds;
+    idx++;
+    while (idx < cands.length && cands[idx].startTimeSeconds - t0 <= 0.055) {
+      group.push(cands[idx]);
+      idx++;
+    }
+
+    // Prefer the highest prominent voice (the picked intro melody above the bass/strum chords)
+    let maxAmp = 0;
+    for (const g of group) if (g.amplitude > maxAmp) maxAmp = g.amplitude;
+    let best = group[0];
+    let bestScore = -1e9;
+    for (const g of group) {
+      if (g.amplitude < maxAmp * 0.42) continue;
+      const pitchBonus = (g.pitchMidi - 52) * 0.042;
+      const contBonus =
+        prevMidi >= 0 && Math.abs(g.pitchMidi - prevMidi) <= 7 ? 0.14 : 0;
+      const s = g.amplitude + pitchBonus + contBonus;
+      if (s > bestScore) {
+        bestScore = s;
+        best = g;
+      }
+    }
+
+    const startSec = Math.max(mStart, best.startTimeSeconds);
+    const endSec = Math.min(limitSec, best.endTimeSeconds);
+    if (endSec - startSec < 0.04) continue;
+
+    const prevSeg = segs[segs.length - 1];
+    if (prevSeg && startSec < prevSeg.endSec) {
+      // Do NOT let a lower strummed chord string chop a higher picked intro melody note while it is still ringing!
+      if (best.pitchMidi <= prevSeg.midi - 4 && prevSeg.endSec - startSec > 0.1) {
+        continue;
+      }
+      prevSeg.endSec = Math.max(prevSeg.startSec + 0.04, startSec);
+    }
+
+    const finalMidi = snapToScale ? snapMidiToScale(best.pitchMidi, scalePcs) : best.pitchMidi;
+    // Merge adjacent same-pitch ringing guitar segments when separated by < 50ms
+    const lastSeg = segs[segs.length - 1];
+    if (lastSeg && lastSeg.midi === finalMidi && startSec - lastSeg.endSec < 0.05 && endSec - startSec < 0.25) {
+      lastSeg.endSec = Math.max(lastSeg.endSec, endSec);
+    } else {
+      segs.push({ startSec, endSec, midi: finalMidi });
+    }
+    prevMidi = finalMidi;
+  }
+
+  const stepSec = stepBeats * secPerBeat;
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i];
+    const s0 = Math.max(0, Math.round((seg.startSec - mStart) / stepSec));
+    if (s0 >= fillLimitSteps) continue;
+    let s1 = Math.min(fillLimitSteps, Math.max(s0 + 1, Math.round((seg.endSec - mStart) / stepSec)));
+    const nextSeg = segs[i + 1];
+    if (nextSeg) {
+      const nextS0 = Math.round((nextSeg.startSec - mStart) / stepSec);
+      if (nextS0 > s0 && s1 > nextS0) s1 = nextS0;
+    }
+    cueAttack[s0] = 1;
+    for (let s = s0; s < s1; s++) cueMidi[s] = seg.midi;
+  }
+
+  if (reduceShortRests) {
+    const maxGap = Math.max(1, Math.round(0.5 / stepBeats));
+    let s = 0;
+    while (s < fillLimitSteps) {
+      if (cueMidi[s] < 0) {
+        let rEnd = s;
+        while (rEnd < fillLimitSteps && cueMidi[rEnd] < 0) rEnd++;
+        if (rEnd - s <= maxGap && s > 0 && cueMidi[s - 1] >= 0 && rEnd < fillLimitSteps && cueMidi[rEnd] >= 0) {
+          for (let k = s; k < rEnd; k++) {
+            cueMidi[k] = cueMidi[s - 1];
+            cueAttack[k] = 0;
+          }
+        }
+        s = rEnd;
+      } else {
+        s++;
+      }
+    }
+  }
+
+  return { cueMidi, cueAttack };
 }
 
 function decodeLeadAndBackingFromBasicPitch(params: {
@@ -3165,6 +3342,7 @@ export function buildScoreFromAnalysis(
   let leadSegments: RawNoteSegment[];
   let frameLeadMidi: Int16Array;
   let backingNotesPool: BasicPitchNoteEvent[] = [];
+  let pluckedCuePool: BasicPitchNoteEvent[] = [];
 
   if (usingBasicPitch && analysis.basicPitch) {
     const bpDecoded = decodeLeadAndBackingFromBasicPitch({
@@ -3181,6 +3359,19 @@ export function buildScoreFromAnalysis(
     leadSegments = bpDecoded.leadSegments;
     frameLeadMidi = bpDecoded.frameLeadMidi;
     backingNotesPool = bpDecoded.backingNotesPool;
+
+    // Decode crisp plucked notes (with inferOnsets: true) for Guitar/Guzheng/Piano Intro & Interlude melodies
+    const sens = Math.max(0.15, Math.min(0.9, options.leadSensitivity));
+    pluckedCuePool = decodeBasicPitchNotes(analysis.basicPitch, {
+      onsetThreshold: Math.max(0.24, Math.min(0.58, 0.62 - sens * 0.38)),
+      frameThreshold: Math.max(0.16, Math.min(0.38, 0.38 - sens * 0.26)),
+      minNoteLengthFrames: 3,
+      inferOnsets: true,
+      melodiaTrick: true,
+      energyTolerance: 8,
+      minMidi: MIN_MIDI,
+      maxMidi: MAX_MIDI,
+    }).filter((ev) => ev.endTimeSeconds > rangeStart - 0.05 && ev.startTimeSeconds < rangeEnd + 0.05);
   } else {
     const dspDecoded = decodeLeadFromMultiF0({
       frames: regionFrames,
@@ -3410,36 +3601,96 @@ export function buildScoreFromAnalysis(
     const mMid = mStart + measureDurSec * 0.5;
     const stepBase = mi * stepsPerMeasure;
 
-    const leadNotes: NoteEvent[] = [];
+    // Count true Lead steps first so Guitar/Piano Intro cue notes never alter Lead vs Backing-Only classification
     let leadVoicedSteps = 0;
+    let firstLeadStep = stepsPerMeasure;
+    for (let s = 0; s < stepsPerMeasure; s++) {
+      if (gridMidi[stepBase + s] >= 0) {
+        leadVoicedSteps++;
+        if (s < firstLeadStep) firstLeadStep = s;
+      }
+    }
+    const hasLead = leadVoicedSteps * stepBeats >= 0.45;
+    const prevWasBackingOnly = mi > 0 && bars[mi - 1]?.role === "backing-only";
+
+    // On Backing-Only bars (Guitar Intro, Guitar Interlude) — and the leading resting beats of a transition bar
+    // right before the Ocarina enters (e.g. Bar 4 before the pickup) — show the Guitar/Piano melody as FNote Cue notes!
+    const shouldShowCueMelody =
+      usingBasicPitch &&
+      hasBacking &&
+      pluckedCuePool.length > 0 &&
+      (!hasLead || (prevWasBackingOnly && firstLeadStep >= Math.max(2, Math.round(1.5 / stepBeats))));
+
+    const cueFillLimit = !hasLead ? stepsPerMeasure : firstLeadStep;
+    const { cueMidi, cueAttack } = shouldShowCueMelody
+      ? extractBackingCueMelodyGrid({
+          pluckedNotes: pluckedCuePool,
+          mStart,
+          mEnd,
+          secPerBeat,
+          stepBeats,
+          stepsPerMeasure,
+          fillLimitSteps: cueFillLimit,
+          keyFifths: options.keyFifths,
+          snapToScale: options.snapToScale,
+          reduceShortRests: options.reduceShortRests,
+        })
+      : { cueMidi: null, cueAttack: null };
+
+    const leadNotes: NoteEvent[] = [];
     let cursor = 0;
     while (cursor < stepsPerMeasure) {
-      const mVal = gridMidi[stepBase + cursor];
+      const realLeadM = gridMidi[stepBase + cursor];
+      const useCueHere = realLeadM < 0 && cueMidi !== null && cueMidi[cursor] >= 0;
+      const mVal = useCueHere ? cueMidi[cursor] : realLeadM;
+
       let runLen = 1;
-      while (
-        cursor + runLen < stepsPerMeasure &&
-        gridMidi[stepBase + cursor + runLen] === mVal &&
-        !(mVal >= 0 && gridIsNewAttack[stepBase + cursor + runLen] === 1)
-      ) {
+      while (cursor + runLen < stepsPerMeasure) {
+        const nextRealM = gridMidi[stepBase + cursor + runLen];
+        const nextUseCue = nextRealM < 0 && cueMidi !== null && cueMidi[cursor + runLen] >= 0;
+        const nextVal = nextUseCue ? cueMidi[cursor + runLen] : nextRealM;
+        if (nextVal !== mVal || nextUseCue !== useCueHere) break;
+        if (mVal >= 0) {
+          const isNewAtk = useCueHere
+            ? cueAttack?.[cursor + runLen] === 1
+            : gridIsNewAttack[stepBase + cursor + runLen] === 1;
+          if (isNewAtk) break;
+        }
         runLen++;
       }
+
       const runBeats = runLen * stepBeats;
       if (mVal < 0) {
         leadNotes.push(...decomposeBeatsToEvents(runBeats, null, true, false));
       } else {
-        leadVoicedSteps += runLen;
         const nextStepIdx = stepBase + cursor + runLen;
         const tiesAcrossBar =
+          !useCueHere &&
           cursor + runLen === stepsPerMeasure &&
           nextStepIdx < totalSteps &&
           gridMidi[nextStepIdx] === mVal &&
           gridIsNewAttack[nextStepIdx] === 0;
-        leadNotes.push(...decomposeBeatsToEvents(runBeats, mVal, false, tiesAcrossBar));
+        const pieces = decomposeBeatsToEvents(runBeats, mVal, false, tiesAcrossBar);
+        if (useCueHere) {
+          for (const p of pieces) p.isCue = true;
+        }
+        leadNotes.push(...pieces);
       }
       cursor += runLen;
     }
 
-    const hasLead = leadVoicedSteps * stepBeats >= 0.45;
+    // Build an 8th-step lookup of Track 1 cue melody pitches so Track 2 plays lower bass/chords without doubling the cue melody
+    let cueMelodyByEighth: Int16Array | null = null;
+    if (cueMidi) {
+      const numEighths = Math.max(2, Math.round(measureCapBeats / 0.5));
+      cueMelodyByEighth = new Int16Array(numEighths).fill(-1);
+      const ratio = 0.5 / stepBeats;
+      for (let e = 0; e < numEighths; e++) {
+        const idxStep = Math.min(stepsPerMeasure - 1, Math.floor(e * ratio));
+        cueMelodyByEighth[e] = cueMidi[idxStep];
+      }
+    }
+
     let chordStr = hmmChords[mi] || "";
     let bassHalf1 = agg.bestBassMidi;
     let bassHalf2 = agg.bestBassMidi;
@@ -3465,10 +3716,11 @@ export function buildScoreFromAnalysis(
 
     const numBeats = Math.max(1, Math.round(measureCapBeats));
     const beatBackingPitches: Array<number[]> = [];
+    const backingSourcePool = !hasLead && pluckedCuePool.length > 0 ? pluckedCuePool : backingNotesPool;
     const useNeuralBacking =
       usingBasicPitch &&
       options.backingMode === "transcribed-backing" &&
-      backingNotesPool.length > 0;
+      backingSourcePool.length > 0;
 
     if (options.backingMode === "transcribed-backing" && hasBacking && !useNeuralBacking) {
       for (let b = 0; b < numBeats; b++) {
@@ -3480,7 +3732,7 @@ export function buildScoreFromAnalysis(
     const backingNotes = hasBacking
       ? useNeuralBacking
         ? buildNeuralBackingMeasureNotes({
-            backingNotesPool,
+            backingNotesPool: backingSourcePool,
             mStart,
             mEnd,
             secPerBeat,
@@ -3491,6 +3743,7 @@ export function buildScoreFromAnalysis(
             isBackingOnlyBar: !hasLead,
             chordStr,
             bassMidiHalf1: bassHalf1,
+            cueMelodyByEighth,
           })
         : buildBackingNotesForMeasure({
             mode: options.backingMode,
@@ -3515,7 +3768,7 @@ export function buildScoreFromAnalysis(
     if (hasBacking) backingBarsCount++;
     if (role === "backing-only") backingOnlyBarsCount++;
 
-    const playableLeadCount = leadNotes.filter((n) => !n.isRest).length;
+    const playableLeadCount = leadNotes.filter((n) => !n.isRest && !n.isCue).length;
     totalLeadNotes += playableLeadCount;
     totalBackingNotes += backingNotes.length;
 
