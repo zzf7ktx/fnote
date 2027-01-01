@@ -5634,5 +5634,67 @@ body,
   #fnote-sheet-svg {
     width: 100% !important;
     height: auto !important;
+    filter: none !important;
   }
+}
+
+/* ---------- Dark / Stage Mode Theme ---------- */
+:root[data-theme="stage-dark"] {
+  --bg-chrome: #0f0d0b;
+  --bg-chrome-elev: #1d1915;
+  --bg-chrome-hover: #2a241e;
+  --border-chrome: #342c24;
+
+  --bg-ribbon: #181411;
+  --bg-ribbon-play: #121c19;
+  --bg-canvas: #120f0d;
+  --bg-panel: #1a1613;
+  --bg-card: #221d19;
+
+  --border-subtle: #312922;
+  --border-strong: #463a2f;
+
+  --text-primary: #f2e9da;
+  --text-secondary: #cbbda6;
+  --text-muted: #9a8b75;
+
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --accent-border: #d97706;
+
+  --celadon: #2dd4bf;
+  --celadon-dark: #14b8a6;
+  --celadon-soft: rgba(45, 212, 191, 0.15);
+}
+
+:root[data-theme="stage-dark"] .sheet-paper {
+  background: #171412 !important;
+  border-color: #362d25 !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6) !important;
+}
+
+:root[data-theme="stage-dark"] #fnote-sheet-svg {
+  filter: invert(0.91) hue-rotate(180deg) brightness(0.98) contrast(0.96);
+}
+
+:root[data-theme="stage-dark"] .update-status-hero.has-update,
+:root[data-theme="stage-dark"] .update-status-hero.up-to-date,
+:root[data-theme="stage-dark"] .update-install-progress,
+:root[data-theme="stage-dark"] .update-install-notice {
+  background: #1d2825;
+}
+
+:root[data-theme="stage-dark"] .update-install-error {
+  background: #2b1818;
+}
+
+:root[data-theme="stage-dark"] .modal-card,
+:root[data-theme="stage-dark"] .sheet-stage {
+  color: var(--text-primary);
+}
+
+.top-btn.is-active-stage {
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #fde68a;
 }

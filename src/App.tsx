@@ -20,6 +20,7 @@ import {
   Maximize2,
   Mic,
   Minimize2,
+  Moon,
   MoreVertical,
   Music,
   Pause,
@@ -35,6 +36,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Square,
+  Sun,
   Timer,
   Undo2,
   Volume2,
@@ -257,6 +259,13 @@ export default function App() {
   const [showChartModal, setShowChartModal] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [stageDark, setStageDark] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("fnote.stageDark") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
@@ -287,6 +296,16 @@ export default function App() {
       setCheckingUpdate(false);
     }
   }, [showToast]);
+
+  // Sync Dark / Stage Mode theme attribute + localStorage
+  useEffect(() => {
+    document.documentElement.dataset.theme = stageDark ? "stage-dark" : "parchment";
+    try {
+      window.localStorage.setItem("fnote.stageDark", stageDark ? "1" : "0");
+    } catch {
+      // ignore storage failures
+    }
+  }, [stageDark]);
 
   // Quiet background update check on startup in Desktop/Android app
   useEffect(() => {
@@ -2405,6 +2424,16 @@ export default function App() {
                       type="button"
                       onClick={() => {
                         setShowMobileMoreMenu(false);
+                        setStageDark((v) => !v);
+                      }}
+                    >
+                      {stageDark ? <Sun size={15} /> : <Moon size={15} />}{" "}
+                      {stageDark ? "Parchment Light Mode" : "Dark / Stage Mode"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
                         void handleCheckUpdates(true);
                       }}
                     >
@@ -2428,6 +2457,15 @@ export default function App() {
             </div>
           ) : (
             <>
+              <button
+                type="button"
+                className={`top-btn ${stageDark ? "is-active-stage" : ""}`}
+                onClick={() => setStageDark((v) => !v)}
+                title={stageDark ? "Switch to Parchment Light Mode" : "Switch to Dark / Stage Mode"}
+              >
+                {stageDark ? <Sun size={14} /> : <Moon size={14} />}
+                {stageDark ? "Light" : "Stage"}
+              </button>
               <button
                 type="button"
                 className={`top-btn ${updateResult?.hasUpdate ? "update-pill-btn" : ""}`}
