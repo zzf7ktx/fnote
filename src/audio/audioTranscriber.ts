@@ -1876,6 +1876,7 @@ export async function upgradeAnalysisWithHd(
   analysis: AudioAnalysisData,
   targetMode: "hd-fast" | "hd-studio",
   options?: {
+    useGpu?: boolean;
     signal?: AbortSignal;
     onProgress?: (pct: number, stage: string) => void;
   }
@@ -1891,6 +1892,7 @@ export async function upgradeAnalysisWithHd(
 
   if (needRmvpe) {
     rmvpe = await runHdRmvpe(analysis.mono16k, {
+      useGpu: options?.useGpu,
       signal: options?.signal,
       onProgress: (frac, stage) => {
         const pct = needYmt3 ? Math.round(frac * 35) : Math.round(frac * 96);
@@ -1901,6 +1903,7 @@ export async function upgradeAnalysisWithHd(
 
   if (needYmt3) {
     yourMt3 = await runHdYourMt3(analysis.mono16k, {
+      useGpu: options?.useGpu,
       signal: options?.signal,
       onProgress: (frac, stage) => {
         const base = needRmvpe ? 35 : 0;
@@ -1926,6 +1929,7 @@ export async function analyzeAudioFile(
     maxDurationSec?: number;
     useBasicPitch?: boolean;
     hdMode?: HdEngineMode;
+    useGpu?: boolean;
     signal?: AbortSignal;
     onProgress?: (pct: number, stage: string) => void;
   }
@@ -2147,6 +2151,7 @@ export async function analyzeAudioFile(
     if (hdMode === "hd-fast" || hdMode === "hd-studio") {
       try {
         result = await upgradeAnalysisWithHd(result, hdMode, {
+          useGpu: options?.useGpu,
           signal: options?.signal,
           onProgress: (pct, stage) => {
             options?.onProgress?.(Math.min(99, 60 + Math.round(pct * 0.39)), stage);

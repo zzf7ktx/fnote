@@ -37,6 +37,7 @@ export interface HdModelStatus {
   available: boolean;
   runtime: "tauri" | "local-server" | "none";
   modelsDir: string;
+  directmlSupported?: boolean;
   rmvpe: HdModelFileStatus;
   yourmt3: HdModelFileStatus;
   downloading?: { target: string; pct: number; stage: string } | null;

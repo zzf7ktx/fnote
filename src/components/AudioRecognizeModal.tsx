@@ -147,6 +147,13 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
   const [hasUnappliedResult, setHasUnappliedResult] = useState(false);
   const [hdStatus, setHdStatus] = useState<HdModelStatus | null>(null);
   const [hdMode, setHdMode] = useState<HdEngineMode>("standard");
+  const [hdUseGpu, setHdUseGpu] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("fnote.hdUseGpu") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [hdBusy, setHdBusy] = useState(false);
   const [hdMsg, setHdMsg] = useState<string>("");
   const previewUrlRef = useRef<string | null>(null);
@@ -155,10 +162,20 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
   const abortCtrlRef = useRef<AbortController | null>(null);
   const onBackgroundReadyRef = useRef(onBackgroundReady);
   const hdModeRef = useRef<HdEngineMode>(hdMode);
+  const hdUseGpuRef = useRef<boolean>(hdUseGpu);
 
   useEffect(() => {
     hdModeRef.current = hdMode;
   }, [hdMode]);
+
+  useEffect(() => {
+    hdUseGpuRef.current = hdUseGpu;
+    try {
+      window.localStorage.setItem("fnote.hdUseGpu", hdUseGpu ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+  }, [hdUseGpu]);
 
   useEffect(() => {
     if (isOpen) {
@@ -233,6 +250,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
       maxDurationSec: 240,
       useBasicPitch: true,
       hdMode: hdModeRef.current,
+      useGpu: hdUseGpuRef.current,
       signal: abortCtrl.signal,
       onProgress: (pct, stage) => {
         if (cancelled) return;
@@ -463,6 +481,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
     );
     try {
       const upgraded = await upgradeAnalysisWithHd(analysis, mode, {
+        useGpu: hdUseGpuRef.current,
         signal: abortCtrl.signal,
         onProgress: (pct, stage) => {
           setProgressPct(pct);
@@ -606,6 +625,17 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                 title={`Remove cached models from ${hdStatus?.modelsDir || "disk"}`}
               >
                 <Trash2 size={11} /> Clear HD Cache
+              </button>
+            )}
+            {hdStatus?.directmlSupported && (
+              <button
+                type="button"
+                className={`btn-chip ${hdUseGpu ? "is-active" : ""}`}
+                disabled={hdBusy}
+                onClick={() => setHdUseGpu((v) => !v)}
+                title="Use Windows DirectML (DirectX 12 GPU) for faster HD ONNX inference; falls back cleanly to CPU if unavailable"
+              >
+                ⚡ DirectML GPU {hdUseGpu ? "ON" : "OFF"}
               </button>
             )}
             {hdMsg && <span className="audio-hd-msg">{hdMsg}</span>}

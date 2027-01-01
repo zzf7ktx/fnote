@@ -9,6 +9,7 @@ const EMPTY_STATUS: HdModelStatus = {
   available: false,
   runtime: "none",
   modelsDir: "",
+  directmlSupported: false,
   rmvpe: { downloaded: false, sizeBytes: 0, requiredBytes: 185800000 },
   yourmt3: { downloaded: false, sizeBytes: 0, requiredBytes: 190200000 },
   downloading: null,
@@ -174,6 +175,7 @@ export async function deleteHdModels(target: "rmvpe" | "yourmt3" | "all"): Promi
 export async function runHdRmvpe(
   mono16k: Float32Array,
   options?: {
+    useGpu?: boolean;
     onProgress?: (frac: number, stage: string) => void;
     signal?: AbortSignal;
   }
@@ -186,7 +188,7 @@ export async function runHdRmvpe(
       confidence: number[];
       hopSec: number;
       durationSec: number;
-    }>("hd-transcribe-progress", "hd_run_rmvpe", { pcmBytes: bytes }, {
+    }>("hd-transcribe-progress", "hd_run_rmvpe", { pcmBytes: bytes, useGpu: Boolean(options?.useGpu) }, {
       signal: options?.signal,
       onProgress: (pct, stage) => options?.onProgress?.(pct / 100, stage),
     });
@@ -230,6 +232,7 @@ export async function runHdRmvpe(
 export async function runHdYourMt3(
   mono16k: Float32Array,
   options?: {
+    useGpu?: boolean;
     onProgress?: (frac: number, stage: string) => void;
     signal?: AbortSignal;
   }
@@ -240,7 +243,7 @@ export async function runHdYourMt3(
     return runWithTauriProgress<YourMt3RawOutput>(
       "hd-transcribe-progress",
       "hd_run_yourmt3",
-      { pcmBytes: bytes },
+      { pcmBytes: bytes, useGpu: Boolean(options?.useGpu) },
       {
         signal: options?.signal,
         onProgress: (pct, stage) => options?.onProgress?.(pct / 100, stage),

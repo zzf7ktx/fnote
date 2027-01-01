@@ -30,6 +30,7 @@ pub struct HdModelStatus {
     pub available: bool,
     pub runtime: String,
     pub models_dir: String,
+    pub directml_supported: bool,
     pub rmvpe: HdModelFileStatus,
     pub yourmt3: HdModelFileStatus,
     pub downloading: Option<HdDownloadInfo>,
@@ -77,6 +78,7 @@ fn empty_status() -> HdModelStatus {
         available: false,
         runtime: "none".to_string(),
         models_dir: String::new(),
+        directml_supported: false,
         rmvpe: HdModelFileStatus {
             downloaded: false,
             size_bytes: 0,
@@ -115,13 +117,19 @@ pub fn hd_cancel_job() {}
 
 #[cfg(target_os = "android")]
 #[tauri::command]
-pub async fn hd_run_rmvpe(_pcm_bytes: Vec<u8>) -> Result<RmvpeRawOutput, String> {
+pub async fn hd_run_rmvpe(
+    _pcm_bytes: Vec<u8>,
+    _use_gpu: Option<bool>,
+) -> Result<RmvpeRawOutput, String> {
     Err("HD ONNX models are supported on Desktop only.".to_string())
 }
 
 #[cfg(target_os = "android")]
 #[tauri::command]
-pub async fn hd_run_yourmt3(_pcm_bytes: Vec<u8>) -> Result<YourMt3RawOutput, String> {
+pub async fn hd_run_yourmt3(
+    _pcm_bytes: Vec<u8>,
+    _use_gpu: Option<bool>,
+) -> Result<YourMt3RawOutput, String> {
     Err("HD ONNX models are supported on Desktop only.".to_string())
 }
 
@@ -189,9 +197,43 @@ mod desktop {
     static CANCEL_FLAG: AtomicBool = AtomicBool::new(false);
     static ACTIVE_DOWNLOAD: OnceLock<Mutex<Option<HdDownloadInfo>>> = OnceLock::new();
     static ORT_ENV: OnceLock<Result<Environment, String>> = OnceLock::new();
-    static RMVPE_SESSION: OnceLock<Mutex<Option<Session>>> = OnceLock::new();
-    static YMT3_SESSIONS: OnceLock<Mutex<Option<(Session, Session, Vec<(String, i32)>)>>> =
+    static RMVPE_SESSION: OnceLock<Mutex<Option<(Session, bool)>>> = OnceLock::new();
+    static YMT3_SESSIONS: OnceLock<Mutex<Option<(Session, Session, Vec<(String, i32)>, bool)>>> =
         OnceLock::new();
+
+    fn build_ort_session(
+        env: &Environment,
+        model_path: &Path,
+        threads: usize,
+        use_gpu: bool,
+    ) -> Result<Session, String> {
+        let mut builder = Session::builder(env)
+            .map_err(|e| format!("ORT builder error: {}", e))?
+            .with_optimization_level(GraphOptimizationLevel::Level3)
+            .map_err(|e| format!("ORT opt error: {}", e))?
+            .with_intra_threads(threads)
+            .map_err(|e| format!("ORT threads error: {}", e))?;
+
+        #[cfg(target_os = "windows")]
+        if use_gpu {
+            match builder.with_execution_providers([ort::ep::DirectML::default().build()]) {
+                Ok(b) => {
+                    builder = b;
+                }
+                Err(e) => {
+                    let msg = e.to_string();
+                    builder = e.recover();
+                    eprintln!("[FNote HD] DirectML unavailable, falling back to CPU: {}", msg);
+                }
+            }
+        }
+        #[cfg(not(target_os = "windows"))]
+        let _ = use_gpu;
+
+        builder
+            .commit_from_file(model_path)
+            .map_err(|e| format!("Failed to load {:?}: {}", model_path.file_name().unwrap_or_default(), e))
+    }
 
     fn ort_env() -> Result<&'static Environment, String> {
         ORT_ENV
@@ -208,11 +250,11 @@ mod desktop {
         ACTIVE_DOWNLOAD.get_or_init(|| Mutex::new(None))
     }
 
-    fn rmvpe_lock() -> &'static Mutex<Option<Session>> {
+    fn rmvpe_lock() -> &'static Mutex<Option<(Session, bool)>> {
         RMVPE_SESSION.get_or_init(|| Mutex::new(None))
     }
 
-    fn ymt3_lock() -> &'static Mutex<Option<(Session, Session, Vec<(String, i32)>)>> {
+    fn ymt3_lock() -> &'static Mutex<Option<(Session, Session, Vec<(String, i32)>, bool)>> {
         YMT3_SESSIONS.get_or_init(|| Mutex::new(None))
     }
 
@@ -268,6 +310,7 @@ mod desktop {
             available: true,
             runtime: "tauri".to_string(),
             models_dir: dir.to_string_lossy().to_string(),
+            directml_supported: cfg!(target_os = "windows"),
             rmvpe: group_status(&dir, RMVPE_FILES),
             yourmt3: group_status(&dir, YMT3_FILES),
             downloading,
@@ -439,13 +482,18 @@ mod desktop {
         Ok(build_status(app))
     }
 
-    pub async fn run_rmvpe(app: AppHandle, pcm_bytes: Vec<u8>) -> Result<RmvpeRawOutput, String> {
+    pub async fn run_rmvpe(
+        app: AppHandle,
+        pcm_bytes: Vec<u8>,
+        use_gpu: bool,
+    ) -> Result<RmvpeRawOutput, String> {
         CANCEL_FLAG.store(false, Ordering::SeqCst);
         let model_path = resolve_models_dir(&app).join(RMVPE_FILES[0].rel);
         if !model_path.exists() {
             return Err("RMVPE model not downloaded yet".to_string());
         }
 
+        let want_gpu = cfg!(target_os = "windows") && use_gpu;
         tokio::task::spawn_blocking(move || -> Result<RmvpeRawOutput, String> {
             let audio = decode_f32le(&pcm_bytes);
             if audio.is_empty() {
@@ -455,19 +503,19 @@ mod desktop {
             let mut guard = rmvpe_lock()
                 .lock()
                 .map_err(|_| "RMVPE session lock poisoned".to_string())?;
-            if guard.is_none() {
-                emit_progress(&app, "hd-transcribe-progress", None, 2, "Loading RMVPE model...");
-                let sess = Session::builder(ort_env()?)
-                    .map_err(|e| format!("ORT builder error: {}", e))?
-                    .with_optimization_level(GraphOptimizationLevel::Level3)
-                    .map_err(|e| format!("ORT opt error: {}", e))?
-                    .with_intra_threads(cpu_threads(8))
-                    .map_err(|e| format!("ORT threads error: {}", e))?
-                    .commit_from_file(&model_path)
-                    .map_err(|e| format!("Failed to load RMVPE: {}", e))?;
-                *guard = Some(sess);
+            if guard.as_ref().map(|(_, g)| *g) != Some(want_gpu) {
+                let stage = if want_gpu {
+                    "Loading RMVPE model (DirectML GPU)..."
+                } else {
+                    "Loading RMVPE model (CPU)..."
+                };
+                emit_progress(&app, "hd-transcribe-progress", None, 2, stage);
+                *guard = None;
+                let sess =
+                    build_ort_session(ort_env()?, &model_path, cpu_threads(8), want_gpu)?;
+                *guard = Some((sess, want_gpu));
             }
-            let sess = guard.as_mut().unwrap();
+            let (sess, _) = guard.as_mut().unwrap();
             let input_name = sess.inputs()[0].name().to_string();
 
             let mut crepe_cents = [0.0f64; 360];
@@ -755,6 +803,7 @@ mod desktop {
     pub async fn run_yourmt3(
         app: AppHandle,
         pcm_bytes: Vec<u8>,
+        use_gpu: bool,
     ) -> Result<YourMt3RawOutput, String> {
         CANCEL_FLAG.store(false, Ordering::SeqCst);
         let dir = resolve_models_dir(&app);
@@ -765,6 +814,7 @@ mod desktop {
             return Err("YourMT3+ models not downloaded yet".to_string());
         }
 
+        let want_gpu = cfg!(target_os = "windows") && use_gpu;
         tokio::task::spawn_blocking(move || -> Result<YourMt3RawOutput, String> {
             let audio = decode_f32le(&pcm_bytes);
             if audio.is_empty() {
@@ -774,32 +824,18 @@ mod desktop {
             let mut guard = ymt3_lock()
                 .lock()
                 .map_err(|_| "YourMT3+ session lock poisoned".to_string())?;
-            if guard.is_none() {
-                emit_progress(
-                    &app,
-                    "hd-transcribe-progress",
-                    None,
-                    2,
-                    "Loading YourMT3+ models...",
-                );
+            if guard.as_ref().map(|(_, _, _, g)| *g) != Some(want_gpu) {
+                let stage = if want_gpu {
+                    "Loading YourMT3+ models (DirectML GPU)..."
+                } else {
+                    "Loading YourMT3+ models (CPU)..."
+                };
+                emit_progress(&app, "hd-transcribe-progress", None, 2, stage);
+                *guard = None;
                 let threads = cpu_threads(12);
                 let env = ort_env()?;
-                let enc = Session::builder(env)
-                    .map_err(|e| format!("ORT enc builder error: {}", e))?
-                    .with_optimization_level(GraphOptimizationLevel::Level3)
-                    .map_err(|e| format!("ORT enc opt error: {}", e))?
-                    .with_intra_threads(threads)
-                    .map_err(|e| format!("ORT enc threads error: {}", e))?
-                    .commit_from_file(&enc_path)
-                    .map_err(|e| format!("Failed to load YourMT3+ encoder: {}", e))?;
-                let step = Session::builder(env)
-                    .map_err(|e| format!("ORT dec builder error: {}", e))?
-                    .with_optimization_level(GraphOptimizationLevel::Level3)
-                    .map_err(|e| format!("ORT dec opt error: {}", e))?
-                    .with_intra_threads(threads)
-                    .map_err(|e| format!("ORT dec threads error: {}", e))?
-                    .commit_from_file(&dec_path)
-                    .map_err(|e| format!("Failed to load YourMT3+ decoder: {}", e))?;
+                let enc = build_ort_session(env, &enc_path, threads, want_gpu)?;
+                let step = build_ort_session(env, &dec_path, threads, want_gpu)?;
 
                 let vocab_text = fs::read_to_string(&vocab_path)
                     .map_err(|e| format!("Failed to read vocab.json: {}", e))?;
@@ -816,10 +852,10 @@ mod desktop {
                     let ev = pair[1].as_i64().unwrap_or(0) as i32;
                     events.push((et, ev));
                 }
-                *guard = Some((enc, step, events));
+                *guard = Some((enc, step, events, want_gpu));
             }
 
-            let (enc, step, events) = guard.as_mut().unwrap();
+            let (enc, step, events, _) = guard.as_mut().unwrap();
             let enc_in_name = enc.inputs()[0].name().to_string();
 
             let n_segs = (audio.len() + SEG_LEN - 1) / SEG_LEN;
@@ -1061,8 +1097,12 @@ pub fn hd_cancel_job() {
 
 #[cfg(not(target_os = "android"))]
 #[tauri::command]
-pub async fn hd_run_rmvpe(app: AppHandle, pcm_bytes: Vec<u8>) -> Result<RmvpeRawOutput, String> {
-    desktop::run_rmvpe(app, pcm_bytes).await
+pub async fn hd_run_rmvpe(
+    app: AppHandle,
+    pcm_bytes: Vec<u8>,
+    use_gpu: Option<bool>,
+) -> Result<RmvpeRawOutput, String> {
+    desktop::run_rmvpe(app, pcm_bytes, use_gpu.unwrap_or(false)).await
 }
 
 #[cfg(not(target_os = "android"))]
@@ -1070,6 +1110,7 @@ pub async fn hd_run_rmvpe(app: AppHandle, pcm_bytes: Vec<u8>) -> Result<RmvpeRaw
 pub async fn hd_run_yourmt3(
     app: AppHandle,
     pcm_bytes: Vec<u8>,
+    use_gpu: Option<bool>,
 ) -> Result<YourMt3RawOutput, String> {
-    desktop::run_yourmt3(app, pcm_bytes).await
+    desktop::run_yourmt3(app, pcm_bytes, use_gpu.unwrap_or(false)).await
 }
