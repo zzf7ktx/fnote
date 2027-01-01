@@ -1312,14 +1312,18 @@ export default function App() {
       const syncedExternalAudio = externalAudio
         ? { ...externalAudio, playbackRate: appMode === "play" ? practiceSpeed : 1 }
         : null;
+      const showBackingCursor = Boolean(score.showBackingTrack && !score.hideBackingOnSheet);
       synth.playScore(effectiveScore, {
         startMeasureIndex,
         metronome: metronomeOn,
         loop: loopOn,
         externalAudio: syncedExternalAudio,
         onNoteChange: (noteId, track) => {
-          if (track === "backing") setPlayingBackingNoteId(noteId);
-          else setPlayingNoteId(noteId);
+          if (track === "backing") {
+            if (showBackingCursor || noteId === null) setPlayingBackingNoteId(noteId);
+          } else {
+            setPlayingNoteId(noteId);
+          }
         },
         onComplete: () => {
           setIsPlaying(false);
@@ -1428,14 +1432,18 @@ export default function App() {
         const syncedExternalAudio = externalAudio
           ? { ...externalAudio, playbackRate: appMode === "play" ? practiceSpeed : 1 }
           : null;
+        const showBackingCursor = Boolean(score.showBackingTrack && !score.hideBackingOnSheet);
         synth.playScore(effectiveScore, {
           startMeasureIndex,
           metronome: metronomeOn,
           loop: false,
           externalAudio: syncedExternalAudio,
           onNoteChange: (noteId, track) => {
-            if (track === "backing") setPlayingBackingNoteId(noteId);
-            else setPlayingNoteId(noteId);
+            if (track === "backing") {
+              if (showBackingCursor || noteId === null) setPlayingBackingNoteId(noteId);
+            } else {
+              setPlayingNoteId(noteId);
+            }
           },
           onComplete: () => {
             if (practiceCoach.isActive()) {

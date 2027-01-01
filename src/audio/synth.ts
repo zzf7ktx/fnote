@@ -129,6 +129,10 @@ class WindSynthEngine {
   private ctx: AudioContext | null = null;
   private masterBus: GainNode | null = null;
   private guitarReverbByCtx: WeakMap<BaseAudioContext, GainNode> = new WeakMap();
+  private pluckBufferCache: WeakMap<
+    BaseAudioContext,
+    Map<string, { buffer: AudioBuffer; pitchRatio: number }>
+  > = new WeakMap();
   private noiseBuffer: AudioBuffer | null = null;
   private schedulerInterval: number | null = null;
   private timers: number[] = [];
@@ -217,24 +221,54 @@ class WindSynthEngine {
     return sendBus;
   }
 
+  private createSoftClipper(ctx: BaseAudioContext): WaveShaperNode {
+    const shaper = ctx.createWaveShaper();
+    const samples = 4096;
+    const curve = new Float32Array(samples);
+    const drive = 1.15;
+    const norm = Math.tanh(drive);
+    for (let i = 0; i < samples; i++) {
+      const x = (i * 2) / (samples - 1) - 1;
+      curve[i] = (Math.tanh(x * drive) / norm) * 0.95;
+    }
+    shaper.curve = curve;
+    shaper.oversample = "2x";
+    return shaper;
+  }
+
   private ensureContextSync(): { ctx: AudioContext; bus: GainNode } {
     if (!this.ctx || this.ctx.state === "closed") {
-      this.ctx = new AudioContext();
+      try {
+        this.ctx = new AudioContext({ latencyHint: "playback" });
+      } catch {
+        this.ctx = new AudioContext();
+      }
       this.masterBus = null;
       this.noiseBuffer = null;
     }
     if (!this.masterBus) {
-      const comp = this.ctx.createDynamicsCompressor();
-      comp.threshold.value = -10;
-      comp.knee.value = 12;
-      comp.ratio.value = 6;
-      comp.attack.value = 0.005;
-      comp.release.value = 0.12;
+      const glueComp = this.ctx.createDynamicsCompressor();
+      glueComp.threshold.value = -14;
+      glueComp.knee.value = 14;
+      glueComp.ratio.value = 3.5;
+      glueComp.attack.value = 0.006;
+      glueComp.release.value = 0.16;
+
+      const limiter = this.ctx.createDynamicsCompressor();
+      limiter.threshold.value = -2.0;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.001;
+      limiter.release.value = 0.06;
+
+      const softClipper = this.createSoftClipper(this.ctx);
 
       const bus = this.ctx.createGain();
-      bus.gain.value = 0.92;
-      bus.connect(comp);
-      comp.connect(this.ctx.destination);
+      bus.gain.value = 0.8;
+      bus.connect(glueComp);
+      glueComp.connect(limiter);
+      limiter.connect(softClipper);
+      softClipper.connect(this.ctx.destination);
       this.masterBus = bus;
     }
     if (!this.noiseBuffer) {
@@ -338,10 +372,12 @@ class WindSynthEngine {
     const tEnd = Math.max(tSustainEnd + 0.028, t0 + safeDur + 0.025);
 
     const voiceGain = ctx.createGain();
-    voiceGain.gain.setValueAtTime(0.0001, t0);
+    voiceGain.gain.value = 0;
+    voiceGain.gain.setValueAtTime(0, t0);
     voiceGain.gain.linearRampToValueAtTime(safeVol, tAttack);
-    voiceGain.gain.setValueAtTime(safeVol * (isWhistle ? 0.94 : 0.92), tSustainEnd);
+    voiceGain.gain.linearRampToValueAtTime(safeVol * (isWhistle ? 0.94 : 0.92), tSustainEnd);
     voiceGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+    voiceGain.gain.linearRampToValueAtTime(0, tEnd + 0.008);
 
     const tremoloGain = ctx.createGain();
     tremoloGain.gain.setValueAtTime(1.0, t0);
@@ -448,11 +484,13 @@ class WindSynthEngine {
       for (const [osc, mult] of vibTargets) {
         if (!osc) continue;
         const pGain = ctx.createGain();
-        pGain.gain.setValueAtTime(0.0001, t0);
+        pGain.gain.value = 0;
+        pGain.gain.setValueAtTime(0, t0);
         if (vibDelay < vibRampEnd) {
-          pGain.gain.setValueAtTime(0.0001, vibDelay);
+          pGain.gain.setValueAtTime(0, vibDelay);
         }
         pGain.gain.linearRampToValueAtTime(freq * mult * vibDepth, vibRampEnd);
+        pGain.gain.linearRampToValueAtTime(0, tEnd);
         lfo.connect(pGain);
         pGain.connect(osc.frequency);
       }
@@ -477,15 +515,23 @@ class WindSynthEngine {
       filter.Q.setValueAtTime(isWhistle ? 2.6 : 4.2, t0);
 
       const noiseGain = ctx.createGain();
+      noiseGain.gain.value = 0;
       const chiffPeak = isWhistle ? 0.24 : 0.032;
       const breathSteady = isWhistle ? 0.032 : 0.015;
-      const chiffEnd = Math.min(tSustainEnd, t0 + (isWhistle ? 0.032 : 0.075));
+      const tChiffPeak = t0 + Math.min(0.012, attack * 0.7);
+      const chiffEnd = Math.max(
+        tChiffPeak + 0.01,
+        Math.min(tSustainEnd, t0 + (isWhistle ? 0.032 : 0.075))
+      );
 
-      noiseGain.gain.setValueAtTime(0.0001, t0);
-      noiseGain.gain.linearRampToValueAtTime(chiffPeak, t0 + Math.min(0.012, attack));
+      noiseGain.gain.setValueAtTime(0, t0);
+      noiseGain.gain.linearRampToValueAtTime(chiffPeak, tChiffPeak);
       noiseGain.gain.exponentialRampToValueAtTime(breathSteady, chiffEnd);
-      noiseGain.gain.setValueAtTime(breathSteady, tSustainEnd);
+      if (tSustainEnd > chiffEnd + 0.002) {
+        noiseGain.gain.setValueAtTime(breathSteady, tSustainEnd);
+      }
       noiseGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+      noiseGain.gain.linearRampToValueAtTime(0, tEnd + 0.008);
 
       noise.connect(filter);
       filter.connect(noiseGain);
@@ -500,7 +546,12 @@ class WindSynthEngine {
     osc3?.start(t0);
     osc4?.start(t0);
     lfo?.start(t0);
-    noise?.start(t0);
+    if (noise && activeNoiseBuf) {
+      const startOffset = trackLiveVoice
+        ? Math.random() * Math.max(0.1, activeNoiseBuf.duration - 0.1)
+        : 0;
+      noise.start(t0, startOffset);
+    }
 
     osc1.stop(stopAt);
     osc2.stop(stopAt);
@@ -772,13 +823,33 @@ class WindSynthEngine {
     kind: "guitar" | "guitar-lead" | "guzheng"
   ): { buffer: AudioBuffer; pitchRatio: number } {
     const sr = ctx.sampleRate;
+    const safeFreq = Math.max(65, Math.min(2600, freq));
+    const freqBucket = Math.max(65, Math.round(safeFreq * 4) / 4);
+    const durBucket = Math.max(0.25, Math.round(durationSec * 4) / 4);
+    const cacheKey = `${kind}:${Math.round(freqBucket * 4)}:${durBucket.toFixed(2)}`;
+
+    let ctxCache = this.pluckBufferCache.get(ctx);
+    if (!ctxCache) {
+      ctxCache = new Map();
+      this.pluckBufferCache.set(ctx, ctxCache);
+    }
+    const cached = ctxCache.get(cacheKey);
+    if (cached) {
+      // Refresh LRU order
+      ctxCache.delete(cacheKey);
+      ctxCache.set(cacheKey, cached);
+      return {
+        buffer: cached.buffer,
+        pitchRatio: cached.pitchRatio * (safeFreq / freqBucket),
+      };
+    }
+
     const maxSec = kind === "guitar-lead" ? 5.5 : 3.2;
-    const len = Math.max(4096, Math.min(Math.floor(sr * maxSec), Math.floor(sr * durationSec)));
+    const len = Math.max(4096, Math.min(Math.floor(sr * maxSec), Math.floor(sr * durBucket)));
     const buf = ctx.createBuffer(1, len, sr);
     const out = buf.getChannelData(0);
 
-    const safeFreq = Math.max(65, Math.min(2600, freq));
-    const exactPeriod = sr / safeFreq;
+    const exactPeriod = sr / freqBucket;
     const period = Math.max(12, Math.round(exactPeriod));
     const pitchRatio = period / exactPeriod;
 
@@ -826,14 +897,14 @@ class WindSynthEngine {
 
     // Step 2: Frequency-compensated Karplus-Strong waveguide decay
     // Real steel/nylon guitar strings decay gently (~3.5 dB/sec -> ~0.66/sec) and ring 3.5-5+ seconds
-    const highNorm = Math.max(0, Math.min(1, (safeFreq - 110) / 700));
+    const highNorm = Math.max(0, Math.min(1, (freqBucket - 110) / 700));
     const targetPerSec =
       kind === "guitar-lead"
         ? 0.68 - highNorm * 0.12 // 0.68 low strings -> 0.56 high frets (long natural sustain)
         : kind === "guzheng"
         ? 0.42
         : 0.30; // Guitar backing: warm, natural sustain
-    const decayPerPeriod = Math.pow(targetPerSec, 1 / safeFreq);
+    const decayPerPeriod = Math.pow(targetPerSec, 1 / freqBucket);
     // Higher stretch preserves upper harmonics longer so the plucked string sings instead of dulling out
     const stretch =
       kind === "guitar-lead"
@@ -870,7 +941,13 @@ class WindSynthEngine {
       out[len - 1 - i] *= i / fadeSamples;
     }
 
-    return { buffer: buf, pitchRatio };
+    if (ctxCache.size >= 96) {
+      const oldestKey = ctxCache.keys().next().value;
+      if (oldestKey !== undefined) ctxCache.delete(oldestKey);
+    }
+    ctxCache.set(cacheKey, { buffer: buf, pitchRatio });
+
+    return { buffer: buf, pitchRatio: pitchRatio * (safeFreq / freqBucket) };
   }
 
   /**
@@ -922,19 +999,19 @@ class WindSynthEngine {
     airHole.type = "peaking";
     airHole.frequency.setValueAtTime(108, t0);
     airHole.Q.setValueAtTime(2.0, t0);
-    airHole.gain.setValueAtTime(4.2, t0);
+    airHole.gain.setValueAtTime(3.0, t0);
 
     const topPlate = ctx.createBiquadFilter();
     topPlate.type = "peaking";
     topPlate.frequency.setValueAtTime(220, t0);
     topPlate.Q.setValueAtTime(1.6, t0);
-    topPlate.gain.setValueAtTime(5.2, t0);
+    topPlate.gain.setValueAtTime(3.8, t0);
 
     const upperBout = ctx.createBiquadFilter();
     upperBout.type = "peaking";
     upperBout.frequency.setValueAtTime(480, t0);
     upperBout.Q.setValueAtTime(1.4, t0);
-    upperBout.gain.setValueAtTime(2.4, t0);
+    upperBout.gain.setValueAtTime(1.8, t0);
 
     const toneFilter = ctx.createBiquadFilter();
     toneFilter.type = "lowpass";
@@ -947,7 +1024,7 @@ class WindSynthEngine {
 
     const voiceGain = ctx.createGain();
     voiceGain.gain.value = 0;
-    const peakGain = safeVol * 1.5;
+    const peakGain = safeVol * 1.18;
     voiceGain.gain.setValueAtTime(0, t0);
     voiceGain.gain.linearRampToValueAtTime(peakGain, t0 + 0.0025);
     // Let the Karplus-Strong waveguide provide the natural acoustic decay, fading cleanly only at tail
@@ -965,7 +1042,10 @@ class WindSynthEngine {
     bodyOscGain.gain.setValueAtTime(0, t0);
     bodyOscGain.gain.linearRampToValueAtTime(bodyPeak, t0 + 0.02);
     bodyOscGain.gain.setTargetAtTime(0, t0 + 0.022, bodyTau);
-    bodyOscGain.gain.setValueAtTime(bodyPeak * Math.exp(-(ringSec * 0.88) / bodyTau), t0 + ringSec * 0.88);
+    bodyOscGain.gain.setValueAtTime(
+      bodyPeak * Math.exp(-Math.max(0, ringSec * 0.88 - 0.022) / bodyTau),
+      t0 + ringSec * 0.88
+    );
     bodyOscGain.gain.linearRampToValueAtTime(0, t0 + ringSec);
 
     src.connect(airHole);
@@ -1044,10 +1124,12 @@ class WindSynthEngine {
       const tEnd = Math.max(tHold + 0.16, t0 + decayTime);
 
       const voiceGain = ctx.createGain();
-      voiceGain.gain.setValueAtTime(0.0001, t0);
-      voiceGain.gain.linearRampToValueAtTime(safeVol * 1.1, tAttack);
-      voiceGain.gain.exponentialRampToValueAtTime(Math.max(0.0003, safeVol * 0.58), tHold);
+      voiceGain.gain.value = 0;
+      voiceGain.gain.setValueAtTime(0, t0);
+      voiceGain.gain.linearRampToValueAtTime(safeVol * 0.95, tAttack);
+      voiceGain.gain.exponentialRampToValueAtTime(Math.max(0.0003, safeVol * 0.52), tHold);
       voiceGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+      voiceGain.gain.linearRampToValueAtTime(0, tEnd + 0.008);
 
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
@@ -1104,8 +1186,11 @@ class WindSynthEngine {
         hFilter.type = "lowpass";
         hFilter.frequency.setValueAtTime(750, t0);
         const hGain = ctx.createGain();
-        hGain.gain.setValueAtTime(safeVol * 0.24, t0);
+        hGain.gain.value = 0;
+        hGain.gain.setValueAtTime(0, t0);
+        hGain.gain.linearRampToValueAtTime(safeVol * 0.14, t0 + 0.002);
         hGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.016);
+        hGain.gain.linearRampToValueAtTime(0, t0 + 0.02);
         hammer.connect(hFilter);
         hFilter.connect(hGain);
         hGain.connect(voiceGain);
@@ -1117,12 +1202,17 @@ class WindSynthEngine {
       oscB.start(t0);
       osc2.start(t0);
       osc3.start(t0);
-      hammer?.start(t0);
+      if (hammer && activeNoiseBuf) {
+        const hOffset = trackLiveVoice
+          ? Math.random() * Math.max(0.1, activeNoiseBuf.duration - 0.1)
+          : 0;
+        hammer.start(t0, hOffset);
+      }
       oscA.stop(stopAt);
       oscB.stop(stopAt);
       osc2.stop(stopAt);
       osc3.stop(stopAt);
-      hammer?.stop(t0 + 0.022);
+      hammer?.stop(t0 + 0.024);
       return;
     }
 
@@ -1150,16 +1240,20 @@ class WindSynthEngine {
     }
 
     const voiceGain = ctx.createGain();
-    voiceGain.gain.setValueAtTime(safeVol * (isGuzheng ? 1.15 : 1.5), t0);
-    voiceGain.gain.setValueAtTime(safeVol * (isGuzheng ? 1.05 : 1.3), t0 + ringSec * 0.78);
+    const peak = safeVol * (isGuzheng ? 1.05 : 1.18);
+    voiceGain.gain.value = 0;
+    voiceGain.gain.setValueAtTime(0, t0);
+    voiceGain.gain.linearRampToValueAtTime(peak, t0 + 0.003);
+    voiceGain.gain.linearRampToValueAtTime(peak * 0.88, t0 + ringSec * 0.78);
     voiceGain.gain.exponentialRampToValueAtTime(0.0001, t0 + ringSec);
+    voiceGain.gain.linearRampToValueAtTime(0, t0 + ringSec + 0.008);
 
     // Dreadnought wooden guitar body EQ vs. paulownia Guzheng soundboard
     const bodyLow = ctx.createBiquadFilter();
     bodyLow.type = "peaking";
     bodyLow.frequency.setValueAtTime(isGuzheng ? 480 : 185, t0);
     bodyLow.Q.setValueAtTime(isGuzheng ? 1.5 : 1.0, t0);
-    bodyLow.gain.setValueAtTime(isGuzheng ? 3.5 : 6.0, t0);
+    bodyLow.gain.setValueAtTime(isGuzheng ? 3.5 : 3.5, t0);
 
     const toneFilter = ctx.createBiquadFilter();
     if (isGuzheng) {
@@ -1178,15 +1272,21 @@ class WindSynthEngine {
     voiceGain.connect(bus);
 
     let shimmerOsc: OscillatorNode | null = null;
+    let shimmerGain: GainNode | null = null;
+    const shimmerEnd = t0 + Math.min(ringSec * 0.7, 0.9);
     if (isGuzheng) {
       shimmerOsc = ctx.createOscillator();
       shimmerOsc.type = "sine";
       shimmerOsc.frequency.setValueAtTime(freq * 2, t0);
       const sGain = ctx.createGain();
-      sGain.gain.setValueAtTime(safeVol * 0.18, t0);
-      sGain.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.min(ringSec * 0.7, 0.9));
+      sGain.gain.value = 0;
+      sGain.gain.setValueAtTime(0, t0);
+      sGain.gain.linearRampToValueAtTime(safeVol * 0.16, t0 + 0.004);
+      sGain.gain.exponentialRampToValueAtTime(0.0001, shimmerEnd);
+      sGain.gain.linearRampToValueAtTime(0, shimmerEnd + 0.008);
       shimmerOsc.connect(sGain);
       sGain.connect(bus);
+      shimmerGain = sGain;
     }
 
     if (trackLiveVoice) {
@@ -1199,12 +1299,24 @@ class WindSynthEngine {
           // ignore
         }
       };
+      if (shimmerOsc && shimmerGain) {
+        const sGainRef = shimmerGain;
+        this.activeVoiceGains.add(sGainRef);
+        shimmerOsc.onended = () => {
+          this.activeVoiceGains.delete(sGainRef);
+          try {
+            sGainRef.disconnect();
+          } catch {
+            // ignore
+          }
+        };
+      }
     }
 
     src.start(t0);
     if (shimmerOsc) {
       shimmerOsc.start(t0);
-      shimmerOsc.stop(t0 + Math.min(ringSec * 0.75, 0.95));
+      shimmerOsc.stop(shimmerEnd + 0.02);
     }
   }
 
@@ -1221,9 +1333,11 @@ class WindSynthEngine {
     osc.frequency.setValueAtTime(accent ? 1320 : 880, t0);
     osc.frequency.exponentialRampToValueAtTime(accent ? 660 : 440, t0 + 0.032);
 
-    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.value = 0;
+    gain.gain.setValueAtTime(0, t0);
     gain.gain.linearRampToValueAtTime(accent ? 0.22 : 0.13, t0 + 0.003);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.042);
+    gain.gain.linearRampToValueAtTime(0, t0 + 0.045);
 
     osc.connect(gain);
     gain.connect(bus);
@@ -1351,14 +1465,37 @@ class WindSynthEngine {
     }
     this.timers = [];
 
-    for (const gain of this.activeVoiceGains) {
-      try {
-        gain.disconnect();
-      } catch {
-        // ignore
+    const gainsToStop = Array.from(this.activeVoiceGains);
+    this.activeVoiceGains.clear();
+    const now = this.ctx?.currentTime;
+    if (gainsToStop.length > 0 && now !== undefined) {
+      for (const gain of gainsToStop) {
+        try {
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(gain.gain.value, now);
+          gain.gain.linearRampToValueAtTime(0, now + 0.012);
+        } catch {
+          // ignore
+        }
+      }
+      window.setTimeout(() => {
+        for (const gain of gainsToStop) {
+          try {
+            gain.disconnect();
+          } catch {
+            // ignore
+          }
+        }
+      }, 24);
+    } else {
+      for (const gain of gainsToStop) {
+        try {
+          gain.disconnect();
+        } catch {
+          // ignore
+        }
       }
     }
-    this.activeVoiceGains.clear();
 
     if (this.extAudioNodes) {
       try {
@@ -2163,8 +2300,8 @@ class WindSynthEngine {
           nextIdx++;
         }
       }
-      const LOOKAHEAD_SEC = 0.28;
-      const TICK_MS = 55;
+      const LOOKAHEAD_SEC = 0.36;
+      const TICK_MS = 50;
 
       // Start optional external MP3 / WAV backing track through Web Audio studio processor
       if (externalAudio && externalAudio.url) {
@@ -2310,14 +2447,25 @@ class WindSynthEngine {
     const totalFrames = Math.ceil(effectiveDurSec * sampleRate);
     const offline = new OfflineAudioContext(2, totalFrames, sampleRate);
 
-    // Master limiter / compressor bus
+    // Master 2-stage glue compressor + brickwall limiter + soft clipper bus
     const comp = offline.createDynamicsCompressor();
-    comp.threshold.value = -10;
-    comp.knee.value = 12;
-    comp.ratio.value = 5;
-    comp.attack.value = 0.004;
-    comp.release.value = 0.14;
-    comp.connect(offline.destination);
+    comp.threshold.value = -14;
+    comp.knee.value = 14;
+    comp.ratio.value = 3.5;
+    comp.attack.value = 0.006;
+    comp.release.value = 0.16;
+
+    const limiter = offline.createDynamicsCompressor();
+    limiter.threshold.value = -2.0;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.06;
+
+    const softClipper = this.createSoftClipper(offline);
+    comp.connect(limiter);
+    limiter.connect(softClipper);
+    softClipper.connect(offline.destination);
 
     // Offline noise buffer for breath/chiff & piano hammer
     const noiseBuf = offline.createBuffer(1, sampleRate, sampleRate);
