@@ -5698,3 +5698,58 @@ body,
   border-color: rgba(245, 158, 11, 0.65);
   color: #fde68a;
 }
+
+/* ---------- A-B Loop Controls ---------- */
+.ab-loop-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+}
+
+.ab-bar-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--celadon-dark);
+}
+
+.ab-bar-field input {
+  width: 42px;
+  padding: 2px 4px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: center;
+}
+
+.ab-sep {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.ab-chip-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ab-chip-btn.is-on {
+  border-color: var(--celadon);
+  background: var(--celadon-soft);
+  color: var(--celadon-dark);
+}

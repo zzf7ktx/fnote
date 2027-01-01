@@ -1716,8 +1716,10 @@ class WindSynthEngine {
     score: ScoreDocument,
     startMeasureIndex: number,
     metronome: boolean,
-    backing: BackingConfig
-  ): { events: ScheduledEvent[]; totalDurationSec: number; skippedSec: number } {
+    backing: BackingConfig,
+    endMeasureIndex?: number,
+    countInBeats: number = 0
+  ): { events: ScheduledEvent[]; totalDurationSec: number; skippedSec: number; countInSec: number } {
     const mode = score.notationMode ?? "transposing";
     const keyOffset = getEffectiveAudioOffset(score.instrumentKey, mode);
 
@@ -1766,7 +1768,20 @@ class WindSynthEngine {
     const flatNotes: FlatNote[] = [];
     const flatTrack2Notes: FlatNote[] = [];
     const events: ScheduledEvent[] = [];
-    let cursorSec = 0.04;
+    const safeCountIn = Math.max(0, Math.min(8, Math.round(countInBeats)));
+    const initSecPerBeat = 60 / Math.max(30, Math.min(260, initTempo));
+    const countInSec = safeCountIn * initSecPerBeat;
+    let cursorSec = 0.04 + countInSec;
+
+    if (safeCountIn > 0) {
+      for (let ci = 0; ci < safeCountIn; ci++) {
+        events.push({
+          kind: "click",
+          timeSec: 0.04 + ci * initSecPerBeat,
+          accent: ci === 0,
+        });
+      }
+    }
 
     let activeTempo = initTempo;
     let activeTimeSig = initTimeSig;
@@ -1776,7 +1791,16 @@ class WindSynthEngine {
     let hairpinMode: "none" | "cresc" | "dim" = "none";
     let hairpinOffset = 0;
 
-    const playbackOrder = expandPlaybackOrder(score.measures, startMeasureIndex);
+    const playbackOrder =
+      endMeasureIndex !== undefined && score.measures.length > 0
+        ? (() => {
+            const lo = Math.max(0, Math.min(score.measures.length - 1, startMeasureIndex));
+            const hi = Math.max(lo, Math.min(score.measures.length - 1, endMeasureIndex));
+            const list: number[] = [];
+            for (let idx = lo; idx <= hi; idx++) list.push(idx);
+            return list;
+          })()
+        : expandPlaybackOrder(score.measures, startMeasureIndex);
 
     for (const mi of playbackOrder) {
       const m = score.measures[mi];
@@ -2220,17 +2244,19 @@ class WindSynthEngine {
     }
 
     events.sort((a, b) => a.timeSec - b.timeSec);
-    return { events, totalDurationSec: cursorSec + 0.12, skippedSec };
+    return { events, totalDurationSec: cursorSec + 0.12, skippedSec, countInSec };
   }
 
   /**
-   * Play the full score using a rock-solid 55ms Web Audio lookahead scheduler
-   * with seamless pause/resume support.
+   * Play the full score using a rock-solid 50ms Web Audio lookahead scheduler
+   * with seamless pause/resume and optional A-B bar loop + count-in support.
    */
   public playScore(
     score: ScoreDocument,
     options: {
       startMeasureIndex?: number;
+      endMeasureIndex?: number;
+      countInBeats?: number;
       metronome?: boolean;
       loop?: boolean;
       externalAudio?: ExternalAudioTrackState | null;
@@ -2245,6 +2271,8 @@ class WindSynthEngine {
     score: ScoreDocument,
     options: {
       startMeasureIndex?: number;
+      endMeasureIndex?: number;
+      countInBeats?: number;
       metronome?: boolean;
       loop?: boolean;
       externalAudio?: ExternalAudioTrackState | null;
@@ -2263,6 +2291,8 @@ class WindSynthEngine {
 
     const {
       startMeasureIndex = 0,
+      endMeasureIndex,
+      countInBeats = 0,
       metronome = false,
       loop = false,
       externalAudio = null,
@@ -2275,11 +2305,13 @@ class WindSynthEngine {
       ...(score.backing ?? {}),
     };
 
-    const { events, totalDurationSec, skippedSec } = this.buildScoreEvents(
+    const { events, totalDurationSec, skippedSec, countInSec } = this.buildScoreEvents(
       score,
       startMeasureIndex,
       metronome,
-      backing
+      backing,
+      endMeasureIndex,
+      resumeOffsetSec > 0.01 ? 0 : countInBeats
     );
 
     if (events.length === 0) {
@@ -2322,8 +2354,8 @@ class WindSynthEngine {
           el.volume = externalAudio.muted ? 0 : Math.max(0, Math.min(1, externalAudio.volume));
         }
 
-        // Convert score playback time to original audio file seconds (accounting for practiceSpeed rate)
-        const targetPos = externalAudio.offsetSec + (skippedSec + resumeOffsetSec) * rate;
+        // Convert score playback time to original audio file seconds (accounting for practiceSpeed rate and count-in)
+        const targetPos = externalAudio.offsetSec + (skippedSec + resumeOffsetSec - countInSec) * rate;
 
         if (targetPos >= 0) {
           el.currentTime = Math.min(externalAudio.durationSec || 9999, targetPos);

@@ -200,6 +200,12 @@ export default function App() {
   const [showCover, setShowCover] = useState(true);
   const [appMode, setAppMode] = useState<"compose" | "play">("play");
   const [practiceSpeed, setPracticeSpeed] = useState(1.0);
+  const [abLoopEnabled, setAbLoopEnabled] = useState(false);
+  const [abLoopStart, setAbLoopStart] = useState(1);
+  const [abLoopEnd, setAbLoopEnd] = useState(4);
+  const [abCountIn, setAbCountIn] = useState(true);
+  const [abSpeedRamp, setAbSpeedRamp] = useState(false);
+  const abLoopRunRef = useRef(0);
   const [showSpotlightHud, setShowSpotlightHud] = useState(true);
   const [guitarPlayMode, setGuitarPlayMode] = useState(false);
   const [stageDualView, setStageDualView] = useState(false);
@@ -1316,26 +1322,48 @@ export default function App() {
     );
   }, [commitScore, score, showToast]);
 
+  // Clamp A-B loop range when score measure count changes
+  useEffect(() => {
+    const maxBar = Math.max(1, score.measures.length);
+    setAbLoopStart((s) => Math.max(1, Math.min(maxBar, s)));
+    setAbLoopEnd((e) => Math.max(1, Math.min(maxBar, e)));
+  }, [score.measures.length]);
+
   const startPlaybackFrom = useCallback(
-    (startMeasureIndex: number) => {
+    (startMeasureIndex: number, speedOverride?: number) => {
+      const activeSpeed = speedOverride ?? practiceSpeed;
       const effectiveScore =
-        appMode === "play" && practiceSpeed !== 1
+        appMode === "play" && activeSpeed !== 1
           ? {
               ...score,
-              tempo: Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed))),
+              tempo: Math.max(30, Math.min(260, Math.round(score.tempo * activeSpeed))),
             }
           : score;
+
+      const useAb = appMode === "play" && abLoopEnabled;
+      const loIdx = useAb
+        ? Math.max(0, Math.min(score.measures.length - 1, Math.min(abLoopStart, abLoopEnd) - 1))
+        : startMeasureIndex;
+      const hiIdx = useAb
+        ? Math.max(loIdx, Math.min(score.measures.length - 1, Math.max(abLoopStart, abLoopEnd) - 1))
+        : undefined;
+      const countInBeats = useAb && abCountIn ? score.timeSignature.beats : 0;
+      const willRamp = useAb && abSpeedRamp && activeSpeed < 1.0;
+
+      const runToken = ++abLoopRunRef.current;
 
       setIsPlaying(true);
       setIsPaused(false);
       const syncedExternalAudio = externalAudio
-        ? { ...externalAudio, playbackRate: appMode === "play" ? practiceSpeed : 1 }
+        ? { ...externalAudio, playbackRate: appMode === "play" ? activeSpeed : 1 }
         : null;
       const showBackingCursor = Boolean(score.showBackingTrack && !score.hideBackingOnSheet);
       synth.playScore(effectiveScore, {
-        startMeasureIndex,
+        startMeasureIndex: loIdx,
+        endMeasureIndex: hiIdx,
+        countInBeats,
         metronome: metronomeOn,
-        loop: loopOn,
+        loop: useAb ? !willRamp : loopOn,
         externalAudio: syncedExternalAudio,
         onNoteChange: (noteId, track) => {
           if (track === "backing") {
@@ -1345,6 +1373,13 @@ export default function App() {
           }
         },
         onComplete: () => {
+          if (willRamp && abLoopRunRef.current === runToken) {
+            const nextSpeed = Math.min(1.0, Number((activeSpeed + 0.05).toFixed(2)));
+            setPracticeSpeed(nextSpeed);
+            showToast(`Speed Ramp → ${Math.round(nextSpeed * 100)}%`);
+            startPlaybackFrom(loIdx, nextSpeed);
+            return;
+          }
           setIsPlaying(false);
           setIsPaused(false);
           setPlayingNoteId(null);
@@ -1352,7 +1387,20 @@ export default function App() {
         },
       });
     },
-    [appMode, externalAudio, loopOn, metronomeOn, practiceSpeed, score]
+    [
+      abCountIn,
+      abLoopEnabled,
+      abLoopEnd,
+      abLoopStart,
+      abSpeedRamp,
+      appMode,
+      externalAudio,
+      loopOn,
+      metronomeOn,
+      practiceSpeed,
+      score,
+      showToast,
+    ]
   );
 
   const cancelCoachSession = useCallback(() => {
@@ -2718,6 +2766,77 @@ export default function App() {
             </button>
             <button
               type="button"
+              className={`ribbon-btn ${abLoopEnabled ? "is-active" : ""}`}
+              onClick={() => {
+                setAbLoopEnabled((v) => {
+                  const next = !v;
+                  if (next && abLoopEnd < abLoopStart) {
+                    setAbLoopEnd(abLoopStart);
+                  }
+                  return next;
+                });
+              }}
+              title="Loop a tricky A-B bar phrase with optional count-in and auto speed ramp"
+            >
+              <Repeat size={14} /> A–B Loop
+            </button>
+            {abLoopEnabled && (
+              <div className="ab-loop-inline">
+                <label className="ab-bar-field">
+                  A
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.max(1, score.measures.length)}
+                    value={abLoopStart}
+                    onChange={(e) => {
+                      const val = Math.max(
+                        1,
+                        Math.min(score.measures.length, Number(e.target.value) || 1)
+                      );
+                      setAbLoopStart(val);
+                      if (val > abLoopEnd) setAbLoopEnd(val);
+                    }}
+                  />
+                </label>
+                <span className="ab-sep">–</span>
+                <label className="ab-bar-field">
+                  B
+                  <input
+                    type="number"
+                    min={abLoopStart}
+                    max={Math.max(1, score.measures.length)}
+                    value={abLoopEnd}
+                    onChange={(e) =>
+                      setAbLoopEnd(
+                        Math.max(
+                          abLoopStart,
+                          Math.min(score.measures.length, Number(e.target.value) || abLoopStart)
+                        )
+                      )
+                    }
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={`ab-chip-btn ${abCountIn ? "is-on" : ""}`}
+                  onClick={() => setAbCountIn((v) => !v)}
+                  title="Play 1-bar metronome count-in before bar A"
+                >
+                  Count-in
+                </button>
+                <button
+                  type="button"
+                  className={`ab-chip-btn ${abSpeedRamp ? "is-on" : ""}`}
+                  onClick={() => setAbSpeedRamp((v) => !v)}
+                  title="Automatically increase speed by +5% after each loop pass up to 100%"
+                >
+                  Ramp +5%
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
               className={`ribbon-btn ${stageDualView ? "is-active" : ""}`}
               onClick={() => {
                 setStageDualView((v) => {
@@ -3306,6 +3425,14 @@ export default function App() {
               playingNoteId={playingNoteId}
               playingBackingNoteId={playingBackingNoteId}
               followPlayback={followPlayback}
+              loopRange={
+                isPlayMode && abLoopEnabled
+                  ? {
+                      startIdx: Math.min(abLoopStart, abLoopEnd) - 1,
+                      endIdx: Math.max(abLoopStart, abLoopEnd) - 1,
+                    }
+                  : null
+              }
               readOnly={isPlayMode}
               zoom={zoom}
               svgRef={sheetSvgRef}

@@ -28,6 +28,7 @@ interface SheetCanvasProps {
   playingNoteId: string | null;
   playingBackingNoteId?: string | null;
   followPlayback?: boolean;
+  loopRange?: { startIdx: number; endIdx: number } | null;
   readOnly?: boolean;
   zoom: number;
   svgRef?: React.RefObject<SVGSVGElement>;
@@ -645,6 +646,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
   playingNoteId,
   playingBackingNoteId = null,
   followPlayback = true,
+  loopRange = null,
   readOnly = false,
   zoom,
   svgRef,
@@ -1300,6 +1302,12 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                   const mx = MARGIN_X + preambleW + mIdx * measureW;
                   const isSelectedMeasure =
                     selection.measureId === measure.id && selection.track === "lead";
+                  const zeroIdx = barNumber - 1;
+                  const inLoopRange = Boolean(
+                    loopRange && zeroIdx >= loopRange.startIdx && zeroIdx <= loopRange.endIdx
+                  );
+                  const isLoopStart = Boolean(loopRange && zeroIdx === loopRange.startIdx);
+                  const isLoopEnd = Boolean(loopRange && zeroIdx === loopRange.endIdx);
 
                   const mCtx = measureCtxById.get(measure.id);
                   const activeKeyFifths = mCtx?.keyFifths ?? score.keyFifths;
@@ -1477,6 +1485,82 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
 
                   return (
                     <g key={measure.id}>
+                      {inLoopRange && (
+                        <g style={{ pointerEvents: "none" }} data-editor-only="true">
+                          <rect
+                            x={mx + 1}
+                            y={rowY + 3}
+                            width={measureW - 2}
+                            height={rl.leadSectionH - 3}
+                            rx={4}
+                            fill="rgba(15, 118, 110, 0.065)"
+                          />
+                          <line
+                            x1={mx + 1}
+                            y1={rowY + 3}
+                            x2={mx + measureW - 1}
+                            y2={rowY + 3}
+                            stroke="#0f766e"
+                            strokeWidth={2.5}
+                          />
+                          {isLoopStart && (
+                            <>
+                              <line
+                                x1={mx + 1}
+                                y1={rowY + 3}
+                                x2={mx + 1}
+                                y2={rowY + 18}
+                                stroke="#0f766e"
+                                strokeWidth={2.5}
+                              />
+                              <rect x={mx + 4} y={rowY + 5} width={14} height={13} rx={3} fill="#0f766e" />
+                              <text
+                                x={mx + 11}
+                                y={rowY + 14.5}
+                                textAnchor="middle"
+                                fontSize={8.5}
+                                fontWeight={800}
+                                fill="#ffffff"
+                                fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+                              >
+                                A
+                              </text>
+                            </>
+                          )}
+                          {isLoopEnd && (
+                            <>
+                              <line
+                                x1={mx + measureW - 1}
+                                y1={rowY + 3}
+                                x2={mx + measureW - 1}
+                                y2={rowY + 18}
+                                stroke="#0f766e"
+                                strokeWidth={2.5}
+                              />
+                              <rect
+                                x={mx + measureW - 18}
+                                y={rowY + 5}
+                                width={14}
+                                height={13}
+                                rx={3}
+                                fill="#0f766e"
+                              />
+                              <text
+                                x={mx + measureW - 11}
+                                y={rowY + 14.5}
+                                textAnchor="middle"
+                                fontSize={8.5}
+                                fontWeight={800}
+                                fill="#ffffff"
+                                fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+                              >
+                                B
+                              </text>
+                            </>
+                          )}
+                        </g>
+                      )}
+
                       {isSelectedMeasure && !readOnly && (
                         <rect
                           data-editor-only="true"
