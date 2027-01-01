@@ -5270,6 +5270,61 @@ body,
   border: 1px solid var(--border-subtle);
 }
 
+.audio-hd-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+}
+
+.audio-hd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.audio-hd-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.audio-hd-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.audio-hd-pills .btn-chip.is-active {
+  background: var(--celadon);
+  color: #fff;
+  border-color: var(--celadon-dark);
+}
+
+.audio-hd-pills .btn-chip:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.audio-hd-models {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.audio-hd-msg {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
 .audio-rec-footer {
   justify-content: space-between;
   flex-wrap: wrap;

@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AudioWaveform,
   Check,
+  Download,
   Headphones,
   Loader2,
   Pause,
   Play,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
@@ -21,10 +23,14 @@ import {
   buildScoreFromAnalysis,
   DetectedSection,
   getDefaultTranscriptionOptions,
+  HdEngineMode,
   LeadTargetMode,
   TranscriptionOptions,
   TranscriptionPreviewResult,
+  upgradeAnalysisWithHd,
 } from "../audio/audioTranscriber";
+import { HdModelStatus } from "../audio/hdHybridEngine";
+import { deleteHdModels, downloadHdModels, getHdModelStatus } from "../audio/hdOnnxClient";
 import { ExternalAudioMixMode, synth } from "../audio/synth";
 
 export interface ApplyRecognizedAudioPayload {
@@ -139,11 +145,28 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [copiedDebug, setCopiedDebug] = useState(false);
   const [hasUnappliedResult, setHasUnappliedResult] = useState(false);
+  const [hdStatus, setHdStatus] = useState<HdModelStatus | null>(null);
+  const [hdMode, setHdMode] = useState<HdEngineMode>("standard");
+  const [hdBusy, setHdBusy] = useState(false);
+  const [hdMsg, setHdMsg] = useState<string>("");
   const previewUrlRef = useRef<string | null>(null);
   const tapTimesRef = useRef<number[]>([]);
   const isOpenRef = useRef(isOpen);
   const abortCtrlRef = useRef<AbortController | null>(null);
   const onBackgroundReadyRef = useRef(onBackgroundReady);
+  const hdModeRef = useRef<HdEngineMode>(hdMode);
+
+  useEffect(() => {
+    hdModeRef.current = hdMode;
+  }, [hdMode]);
+
+  useEffect(() => {
+    if (isOpen) {
+      getHdModelStatus().then((st) => {
+        setHdStatus(st);
+      }).catch(() => {});
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     isOpenRef.current = isOpen;
@@ -209,6 +232,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
     analyzeAudioFile(file, {
       maxDurationSec: 240,
       useBasicPitch: true,
+      hdMode: hdModeRef.current,
       signal: abortCtrl.signal,
       onProgress: (pct, stage) => {
         if (cancelled) return;
@@ -337,10 +361,18 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
     const durTag = (d: string, dotted?: boolean) =>
       `${d === "whole" ? "1" : d === "half" ? "2" : d === "quarter" ? "4" : d === "eighth" ? "8" : "16"}${dotted ? "." : ""}`;
 
+    const engineDesc =
+      options.engineMode === "hd-studio" && analysis.yourMt3
+        ? "hd-studio (yourmt3+rmvpe+bp)"
+        : options.engineMode === "hd-fast" && analysis.rmvpe
+        ? "hd-fast (rmvpe+bp)"
+        : options.useBasicPitch && analysis.basicPitch
+        ? "basic-pitch"
+        : "dsp-fallback";
     const maxBars = Math.min(64, preview.score.measures.length);
     const lines: string[] = [
       `File: ${analysis.fileName} (${analysis.durationSec.toFixed(1)}s, musicEnd=${analysis.musicEndSec.toFixed(1)}s)`,
-      `Engine: ${options.useBasicPitch && analysis.basicPitch ? "basic-pitch" : "dsp-fallback"}${analysis.basicPitchError ? ` (err=${analysis.basicPitchError})` : ""}`,
+      `Engine: ${engineDesc}${analysis.basicPitchError ? ` (err=${analysis.basicPitchError})` : ""}${analysis.hdError ? ` (hdErr=${analysis.hdError})` : ""}`,
       `Tempo: ${options.bpm} BPM (float=${analysis.detectedBpmFloat}), Key: ${analysis.detectedKeyLabel} (fifths=${options.keyFifths}), Target: ${options.leadTarget}, Sens: ${options.leadSensitivity}, Grid: ${options.gridStepBeats}`,
       `Range: ${options.rangeStartSec ?? "start"}..${options.rangeEndSec ?? "end"}, firstBeat=${options.firstBeatSec}s, effOffset=${preview.effectiveOffsetSec}s, autoFitShift=${preview.autoFitShift}${preview.firstLeadDiag ? `, ${preview.firstLeadDiag}` : ""}`,
       `Sections: ${analysis.sections.map((s) => `${s.label}[${s.startSec}-${s.endSec}s]`).join(" | ")}`,
@@ -390,6 +422,197 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
       setHasUnappliedResult(false);
       onClose();
     }
+  };
+
+  const handleSelectEngineMode = async (mode: HdEngineMode) => {
+    if (hdBusy || analyzing) return;
+    setHdMode(mode);
+    setHdMsg("");
+
+    if (!analysis) return;
+    if (mode === "standard") {
+      updateOpt({ engineMode: "standard" });
+      return;
+    }
+    const alreadyReady =
+      (mode === "hd-fast" && Boolean(analysis.rmvpe)) ||
+      (mode === "hd-studio" && Boolean(analysis.yourMt3) && Boolean(analysis.rmvpe));
+    if (alreadyReady) {
+      updateOpt({ engineMode: mode });
+      return;
+    }
+    if (!hdStatus?.available) {
+      setHdMsg("HD ONNX models require Desktop or local dev server.");
+      return;
+    }
+    if (mode === "hd-fast" && !hdStatus.rmvpe.downloaded) {
+      setHdMsg("Download RMVPE (177 MB) first below.");
+      return;
+    }
+    if (mode === "hd-studio" && (!hdStatus.rmvpe.downloaded || !hdStatus.yourmt3.downloaded)) {
+      setHdMsg("Download RMVPE + YourMT3+ models first below.");
+      return;
+    }
+
+    const abortCtrl = new AbortController();
+    abortCtrlRef.current = abortCtrl;
+    setAnalyzing(true);
+    setProgressPct(2);
+    setProgressStage(
+      mode === "hd-studio" ? "Starting HD Studio (YourMT3+ + RMVPE)..." : "Starting HD Fast (RMVPE)..."
+    );
+    try {
+      const upgraded = await upgradeAnalysisWithHd(analysis, mode, {
+        signal: abortCtrl.signal,
+        onProgress: (pct, stage) => {
+          setProgressPct(pct);
+          setProgressStage(stage);
+        },
+      });
+      setAnalysis(upgraded);
+      updateOpt({ engineMode: mode });
+      setAnalyzing(false);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setAnalyzing(false);
+        return;
+      }
+      setAnalyzing(false);
+      setHdMsg(err instanceof Error ? err.message : "HD upgrade failed");
+      setHdMode("standard");
+    } finally {
+      if (abortCtrlRef.current === abortCtrl) abortCtrlRef.current = null;
+    }
+  };
+
+  const handleDownloadModels = async (target: "rmvpe" | "yourmt3" | "all") => {
+    if (hdBusy) return;
+    setHdBusy(true);
+    setHdMsg("Starting download...");
+    try {
+      const updated = await downloadHdModels(target, (pct, stage) => {
+        setHdMsg(`${stage} (${pct}%)`);
+      });
+      setHdStatus(updated);
+      setHdMsg("Models ready!");
+    } catch (err) {
+      setHdMsg(err instanceof Error ? err.message : "Download failed");
+    } finally {
+      setHdBusy(false);
+    }
+  };
+
+  const handleDeleteModels = async (target: "rmvpe" | "yourmt3" | "all") => {
+    if (hdBusy) return;
+    setHdBusy(true);
+    try {
+      const updated = await deleteHdModels(target);
+      setHdStatus(updated);
+      setHdMsg("Removed cached models.");
+      if (target === "all" || (target === "rmvpe" && hdMode !== "standard") || (target === "yourmt3" && hdMode === "hd-studio")) {
+        setHdMode("standard");
+        if (options) updateOpt({ engineMode: "standard" });
+      }
+    } catch (err) {
+      setHdMsg(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setHdBusy(false);
+    }
+  };
+
+  const renderHdEngineBar = () => {
+    const canUseHd = Boolean(hdStatus?.available);
+    const rmvpeReady = Boolean(hdStatus?.rmvpe.downloaded);
+    const ymt3Ready = Boolean(hdStatus?.yourmt3.downloaded);
+    return (
+      <div className="audio-hd-bar">
+        <div className="audio-hd-head">
+          <span className="audio-hd-label">Transcription Engine:</span>
+          <div className="audio-hd-pills">
+            <button
+              type="button"
+              className={`btn-chip ${hdMode === "standard" ? "is-active" : ""}`}
+              onClick={() => void handleSelectEngineMode("standard")}
+              title="Instant built-in Spotify Basic Pitch (0.74 MB)"
+            >
+              Standard (Basic Pitch)
+            </button>
+            <button
+              type="button"
+              className={`btn-chip ${hdMode === "hd-fast" ? "is-active" : ""}`}
+              disabled={!canUseHd}
+              onClick={() => void handleSelectEngineMode("hd-fast")}
+              title={
+                canUseHd
+                  ? "RMVPE (0% piano intro bleed) + Basic Pitch octave unfolding (~41s)"
+                  : "Available in Desktop / local mode"
+              }
+            >
+              HD Fast (RMVPE + BP){rmvpeReady ? " ✓" : " · 177 MB"}
+            </button>
+            <button
+              type="button"
+              className={`btn-chip ${hdMode === "hd-studio" ? "is-active" : ""}`}
+              disabled={!canUseHd}
+              onClick={() => void handleSelectEngineMode("hd-studio")}
+              title={
+                canUseHd
+                  ? "YourMT3+ (0.955 F1 piano/guitar & Pipe) + RMVPE + Basic Pitch"
+                  : "Available in Desktop / local mode"
+              }
+            >
+              HD Studio (YourMT3+){rmvpeReady && ymt3Ready ? " ✓" : " · 358 MB"}
+            </button>
+          </div>
+        </div>
+        {canUseHd && (
+          <div className="audio-hd-models">
+            {!rmvpeReady && (
+              <button
+                type="button"
+                className="btn-chip"
+                disabled={hdBusy}
+                onClick={() => void handleDownloadModels("rmvpe")}
+              >
+                <Download size={11} /> Get RMVPE (177 MB)
+              </button>
+            )}
+            {rmvpeReady && !ymt3Ready && (
+              <button
+                type="button"
+                className="btn-chip"
+                disabled={hdBusy}
+                onClick={() => void handleDownloadModels("yourmt3")}
+              >
+                <Download size={11} /> Get YourMT3+ (181 MB)
+              </button>
+            )}
+            {(!rmvpeReady && !ymt3Ready) && (
+              <button
+                type="button"
+                className="btn-chip"
+                disabled={hdBusy}
+                onClick={() => void handleDownloadModels("all")}
+              >
+                <Download size={11} /> Get Both (358 MB)
+              </button>
+            )}
+            {(rmvpeReady || ymt3Ready) && (
+              <button
+                type="button"
+                className="btn-chip"
+                disabled={hdBusy}
+                onClick={() => void handleDeleteModels("all")}
+                title={`Remove cached models from ${hdStatus?.modelsDir || "disk"}`}
+              >
+                <Trash2 size={11} /> Clear HD Cache
+              </button>
+            )}
+            {hdMsg && <span className="audio-hd-msg">{hdMsg}</span>}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const handleApplyClick = (mode: "full" | "backing-only") => {
@@ -529,6 +752,7 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
         />
 
         <div className="modal-body audio-rec-body">
+          {!analyzing && renderHdEngineBar()}
           {!file ? (
             <div
               className="audio-dropzone"
@@ -598,7 +822,21 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
                     <span className={`audio-mix-badge mix-${preview.mixType}`}>
                       <Sparkles size={12} /> {mixBadgeLabel}
                     </span>
-                    {options.useBasicPitch && analysis.basicPitch ? (
+                    {options.engineMode === "hd-studio" && analysis.yourMt3 ? (
+                      <span
+                        className="audio-tech-badge"
+                        title="Hybrid YourMT3+ (Pipe/Piano/Guitar) + RMVPE + Basic Pitch offline transcription"
+                      >
+                        HD Studio (YourMT3+ + RMVPE)
+                      </span>
+                    ) : options.engineMode === "hd-fast" && analysis.rmvpe ? (
+                      <span
+                        className="audio-tech-badge"
+                        title="Hybrid RMVPE (0% piano intro bleed) + Basic Pitch octave unfolding"
+                      >
+                        HD Fast (RMVPE + BP)
+                      </span>
+                    ) : options.useBasicPitch && analysis.basicPitch ? (
                       <span
                         className="audio-tech-badge"
                         title="Powered by Spotify Basic Pitch neural transcription running 100% offline in your browser"

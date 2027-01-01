@@ -1,3 +1,5 @@
+mod hd_onnx;
+
 use serde::Serialize;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -171,7 +173,13 @@ pub fn run() {
             save_binary_file,
             read_text_file,
             get_default_library_dir,
-            list_library_scores
+            list_library_scores,
+            hd_onnx::hd_get_model_status,
+            hd_onnx::hd_download_models,
+            hd_onnx::hd_delete_models,
+            hd_onnx::hd_cancel_job,
+            hd_onnx::hd_run_rmvpe,
+            hd_onnx::hd_run_yourmt3
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -17,6 +17,15 @@ import {
   decodeBasicPitchNotes,
   runBasicPitchInference,
 } from "./basicPitchEngine";
+import {
+  HdEngineMode,
+  mergeHybridLeadAndBacking,
+  RmvpeRawOutput,
+  YourMt3RawOutput,
+} from "./hdHybridEngine";
+import { runHdRmvpe, runHdYourMt3 } from "./hdOnnxClient";
+
+export type { HdEngineMode } from "./hdHybridEngine";
 
 export type MixClassification = "lead-and-backing" | "lead-only" | "backing-only";
 
@@ -113,6 +122,12 @@ export interface AudioAnalysisData {
   basicPitch: BasicPitchRawOutput | null;
   engineUsed: "basic-pitch" | "dsp-fallback";
   basicPitchError?: string;
+  /** Trimmed 16 kHz mono PCM for 1-click HD ONNX upgrade without re-decoding audio */
+  mono16k?: Float32Array;
+  rmvpe?: RmvpeRawOutput | null;
+  yourMt3?: YourMt3RawOutput | null;
+  hdEngineUsed?: HdEngineMode;
+  hdError?: string;
 }
 
 export interface TranscriptionOptions {
@@ -130,6 +145,8 @@ export interface TranscriptionOptions {
   reduceShortRests: boolean;
   /** Use Spotify Basic Pitch neural transcription when available */
   useBasicPitch: boolean;
+  /** Active recognition engine: standard (Basic Pitch), hd-fast (RMVPE+BP), or hd-studio (YourMT3+RMVPE+BP) */
+  engineMode: HdEngineMode;
   backingMode: BackingTrack2Mode;
   backingInstrument: BackingInstrument;
   markBackingOnlyBars: boolean;
@@ -1831,16 +1848,90 @@ export async function analyzeAudioPcm(params: {
   };
 }
 
+function resampleTo16kMono(
+  left: Float32Array,
+  right: Float32Array | null,
+  sampleRate: number,
+  maxDurationSec: number
+): Float32Array {
+  const targetSr = 16000;
+  const maxSrcSamples = Math.min(left.length, Math.ceil(maxDurationSec * sampleRate));
+  const outLen = Math.max(1, Math.floor((maxSrcSamples * targetSr) / sampleRate));
+  const out = new Float32Array(outLen);
+  const ratio = sampleRate / targetSr;
+  for (let i = 0; i < outLen; i++) {
+    const start = Math.floor(i * ratio);
+    const end = Math.min(maxSrcSamples, Math.max(start + 1, Math.floor((i + 1) * ratio)));
+    let sum = 0;
+    for (let j = start; j < end; j++) {
+      const s = right && j < right.length ? 0.5 * (left[j] + right[j]) : left[j];
+      sum += s;
+    }
+    out[i] = sum / (end - start);
+  }
+  return out;
+}
+
+export async function upgradeAnalysisWithHd(
+  analysis: AudioAnalysisData,
+  targetMode: "hd-fast" | "hd-studio",
+  options?: {
+    signal?: AbortSignal;
+    onProgress?: (pct: number, stage: string) => void;
+  }
+): Promise<AudioAnalysisData> {
+  if (!analysis.mono16k || analysis.mono16k.length === 0) {
+    throw new Error("16 kHz audio buffer unavailable — please re-upload the audio file.");
+  }
+
+  let rmvpe = analysis.rmvpe ?? null;
+  let yourMt3 = analysis.yourMt3 ?? null;
+  const needRmvpe = !rmvpe;
+  const needYmt3 = targetMode === "hd-studio" && !yourMt3;
+
+  if (needRmvpe) {
+    rmvpe = await runHdRmvpe(analysis.mono16k, {
+      signal: options?.signal,
+      onProgress: (frac, stage) => {
+        const pct = needYmt3 ? Math.round(frac * 35) : Math.round(frac * 96);
+        options?.onProgress?.(pct, stage);
+      },
+    });
+  }
+
+  if (needYmt3) {
+    yourMt3 = await runHdYourMt3(analysis.mono16k, {
+      signal: options?.signal,
+      onProgress: (frac, stage) => {
+        const base = needRmvpe ? 35 : 0;
+        const pct = base + Math.round(frac * (98 - base));
+        options?.onProgress?.(pct, stage);
+      },
+    });
+  }
+
+  options?.onProgress?.(100, targetMode === "hd-studio" ? "HD Studio complete!" : "HD Fast complete!");
+  return {
+    ...analysis,
+    rmvpe,
+    yourMt3,
+    hdEngineUsed: targetMode,
+    hdError: undefined,
+  };
+}
+
 export async function analyzeAudioFile(
   file: File,
   options?: {
     maxDurationSec?: number;
     useBasicPitch?: boolean;
+    hdMode?: HdEngineMode;
     signal?: AbortSignal;
     onProgress?: (pct: number, stage: string) => void;
   }
 ): Promise<AudioAnalysisData> {
   const wantBasicPitch = options?.useBasicPitch ?? true;
+  const hdMode: HdEngineMode = options?.hdMode ?? "standard";
   const maxDurationSec = options?.maxDurationSec ?? 260;
 
   options?.onProgress?.(2, `Decoding "${file.name}"...`);
@@ -2030,9 +2121,10 @@ export async function analyzeAudioFile(
       );
     }
 
-    options?.onProgress?.(100, "Basic Pitch neural analysis complete!");
+    const trimSec = Math.min(maxDurationSec, baseData.musicEndSec + 1.5);
+    const mono16k = resampleTo16kMono(left, right, sampleRate, trimSec);
 
-    return {
+    let result: AudioAnalysisData = {
       ...baseData,
       detectedBpm: detectedMeter.bpm,
       detectedBpmFloat: detectedMeter.bpmFloat,
@@ -2046,7 +2138,33 @@ export async function analyzeAudioFile(
       leadEnvelope,
       basicPitch: bpRaw,
       engineUsed: "basic-pitch",
+      mono16k,
+      rmvpe: null,
+      yourMt3: null,
+      hdEngineUsed: "standard",
     };
+
+    if (hdMode === "hd-fast" || hdMode === "hd-studio") {
+      try {
+        result = await upgradeAnalysisWithHd(result, hdMode, {
+          signal: options?.signal,
+          onProgress: (pct, stage) => {
+            options?.onProgress?.(Math.min(99, 60 + Math.round(pct * 0.39)), stage);
+          },
+        });
+      } catch (hdErr) {
+        if (hdErr instanceof DOMException && hdErr.name === "AbortError") throw hdErr;
+        console.warn("[FNote] HD ONNX upgrade failed, falling back to Basic Pitch:", hdErr);
+        result = {
+          ...result,
+          hdEngineUsed: "standard",
+          hdError: hdErr instanceof Error ? hdErr.message : String(hdErr),
+        };
+      }
+    }
+
+    options?.onProgress?.(100, "Neural analysis complete!");
+    return result;
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
       throw err;
@@ -4297,6 +4415,34 @@ export function buildScoreFromAnalysis(
       minMidi: MIN_MIDI,
       maxMidi: MAX_MIDI,
     }).filter((ev) => ev.endTimeSeconds > rangeStart - 0.05 && ev.startTimeSeconds < rangeEnd + 0.05);
+
+    // Hybrid HD ONNX merge (RMVPE + Basic Pitch or YourMT3+ + RMVPE + Basic Pitch)
+    if (
+      (options.engineMode === "hd-fast" || options.engineMode === "hd-studio") &&
+      (analysis.rmvpe || analysis.yourMt3)
+    ) {
+      const hybrid = mergeHybridLeadAndBacking({
+        mode: options.engineMode,
+        basicPitch: analysis.basicPitch,
+        bpLeadSegments: leadSegments,
+        bpBackingNotesPool: backingNotesPool,
+        bpPluckedCuePool: pluckedCuePool,
+        rmvpe: analysis.rmvpe ?? null,
+        yourMt3: analysis.yourMt3 ?? null,
+        allFrames: analysis.frames,
+        frameDt: analysis.frameDt,
+        rangeStart,
+        rangeEnd,
+        keyFifths: options.keyFifths,
+        leadTarget: options.leadTarget,
+        snapToScale: options.snapToScale,
+      });
+      leadSegments = hybrid.leadSegments;
+      backingNotesPool = hybrid.backingNotesPool;
+      pluckedCuePool = hybrid.pluckedCuePool;
+      frameLeadMidi = hybrid.frameLeadMidi;
+      firstLeadDiag = hybrid.firstLeadDiag;
+    }
   } else {
     const dspDecoded = decodeLeadFromMultiF0({
       frames: regionFrames,
@@ -4909,6 +5055,12 @@ export function getDefaultTranscriptionOptions(
     snapToScale: true,
     reduceShortRests: Boolean(analysis.basicPitch),
     useBasicPitch: Boolean(analysis.basicPitch),
+    engineMode:
+      analysis.hdEngineUsed === "hd-studio" && analysis.yourMt3
+        ? "hd-studio"
+        : analysis.hdEngineUsed === "hd-fast" && analysis.rmvpe
+        ? "hd-fast"
+        : "standard",
     backingMode: analysis.basicPitch
       ? "transcribed-backing"
       : analysis.detectedBackingInstrument === "guitar"
