@@ -34,9 +34,11 @@ import {
   Measure,
   NoteDuration,
   NoteEvent,
+  NoteLabelMode,
   OrnamentType,
   ScoreDocument,
 } from "../types/music";
+import { resolveNoteLabelMode } from "../music/jianpu";
 import { getFingering } from "../music/fingerings";
 import { DEFAULT_BACKING_CONFIG } from "../music/chords";
 import { findBestEasyCapo } from "../music/guitarChords";
@@ -272,7 +274,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         </button>
       </div>
 
-      <div className="inspector-body">
+      <div className="inspector-body" key={activeTab}>
         {activeTab === "note" ? (
           <>
             {selectedNote && selectedMeasure ? (
@@ -1993,14 +1995,36 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 />
                 <span>Show Fingering Diagrams</span>
               </label>
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={score.showNoteNames}
-                  onChange={(e) => onUpdateScore({ showNoteNames: e.target.checked })}
-                />
-                <span>Show Note Letter Labels</span>
-              </label>
+              <div className="field-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 4 }}>
+                <span className="field-label" style={{ fontSize: 11.5, fontWeight: 600 }}>
+                  Note Labels
+                </span>
+                <div className="btn-grid-4">
+                  {(
+                    [
+                      { id: "abc", label: "ABC" },
+                      { id: "solfege", label: "DoReMi" },
+                      { id: "jianpu", label: "123" },
+                      { id: "off", label: "Off" },
+                    ] as Array<{ id: NoteLabelMode; label: string }>
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`btn-chip ${resolveNoteLabelMode(score) === opt.id ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateScore({
+                          noteLabelMode: opt.id,
+                          showNoteNames: opt.id === "abc" || opt.id === "solfege",
+                          showJianpu: opt.id === "jianpu",
+                        })
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <label className="check-row">
                 <input
                   type="checkbox"

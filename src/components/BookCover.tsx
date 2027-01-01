@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { BookOpen, Feather, FolderOpen, Music, RefreshCw, Sparkles } from "lucide-react";
 import { LibraryItem } from "../library/libraryService";
 import { INSTRUMENT_KEYS, INSTRUMENTS } from "../music/fingerings";
@@ -46,7 +46,7 @@ function FolioEmblem() {
 
       {/* Delicate acoustic rosette & celestial staff rings */}
       <circle cx="110" cy="74" r="64" fill="none" stroke="url(#goldFoil)" strokeWidth="0.9" strokeOpacity="0.45" />
-      <circle cx="110" cy="74" r="57" fill="none" stroke="url(#goldFoil)" strokeWidth="0.7" strokeDasharray="3 4" strokeOpacity="0.5" />
+      <circle className="folio-rosette-dashed" cx="110" cy="74" r="57" fill="none" stroke="url(#goldFoil)" strokeWidth="0.7" strokeDasharray="3 4" strokeOpacity="0.5" />
       <circle cx="110" cy="74" r="48" fill="none" stroke="url(#goldFoil)" strokeWidth="1.2" strokeOpacity="0.35" />
 
       {/* Flowing 5-line musical staff ribbon behind the instruments */}
@@ -138,8 +138,8 @@ function FolioEmblem() {
       </g>
 
       {/* Ornamental star flourishes */}
-      <path d="M 38 30 L 40 35 L 45 37 L 40 39 L 38 44 L 36 39 L 31 37 L 36 35 Z" fill="url(#goldFoil)" fillOpacity="0.75" />
-      <path d="M 184 106 L 185.5 110 L 189.5 111.5 L 185.5 113 L 184 117 L 182.5 113 L 178.5 111.5 L 182.5 110 Z" fill="url(#goldFoil)" fillOpacity="0.7" />
+      <path className="folio-star folio-star-a" d="M 38 30 L 40 35 L 45 37 L 40 39 L 38 44 L 36 39 L 31 37 L 36 35 Z" fill="url(#goldFoil)" fillOpacity="0.75" />
+      <path className="folio-star folio-star-b" d="M 184 106 L 185.5 110 L 189.5 111.5 L 185.5 113 L 184 117 L 182.5 113 L 178.5 111.5 L 182.5 110 Z" fill="url(#goldFoil)" fillOpacity="0.7" />
     </svg>
   );
 }
@@ -157,16 +157,135 @@ export const BookCover: React.FC<BookCoverProps> = ({
   onCheckUpdates,
 }) => {
   const featuredItems = libraryItems.slice(0, 4);
+  const [isOpening, setIsOpening] = useState(false);
+  const [openingTitle, setOpeningTitle] = useState<string>("");
+  const openTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerOpen = useCallback(
+    (cb: () => void, targetTitle?: string) => {
+      if (isOpening) return;
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        cb();
+        return;
+      }
+      setOpeningTitle(targetTitle || currentTitle || "FNote Songbook");
+      setIsOpening(true);
+      openTimerRef.current = window.setTimeout(() => {
+        openTimerRef.current = null;
+        cb();
+      }, 760);
+    },
+    [currentTitle, isOpening]
+  );
 
   return (
-    <div className="folio-cover-scene">
+    <div className={`folio-cover-scene ${isOpening ? "is-opening" : ""}`}>
       {/* Warm desk ambient light & subtle wood table texture */}
       <div className="folio-book-wrapper">
         {/* Stacked creamy deckle page edges protruding on the right */}
         <div className="folio-page-edges" aria-hidden="true" />
 
-        {/* Hardcover Clothbound Book */}
-        <div className="folio-hardcover">
+        {/* Inner Archival Sheet Page revealed as the hardcover swings open */}
+        <div className="folio-inside-page" aria-hidden="true">
+          <div className="folio-inside-gutter" />
+          <div className="folio-inside-shadow" />
+          <div className="folio-inside-sheet">
+            <div className="folio-inside-eyebrow">FNOTE · FOLIO SHEET</div>
+            <div className="folio-inside-title">
+              {openingTitle || currentTitle || "FNote Songbook"}
+            </div>
+            <div className="folio-inside-rule" />
+            <svg
+              viewBox="0 0 600 280"
+              className="folio-inside-staves"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              {[24, 114, 204].map((y, idx) => (
+                <g key={y} transform={`translate(0, ${y})`}>
+                  {[0, 10, 20, 30, 40].map((dy) => (
+                    <line
+                      key={dy}
+                      x1="28"
+                      y1={dy}
+                      x2="572"
+                      y2={dy}
+                      stroke="currentColor"
+                      strokeWidth="1.05"
+                      strokeOpacity="0.28"
+                    />
+                  ))}
+                  {/* Left & right barlines */}
+                  <line x1="28" y1="0" x2="28" y2="40" stroke="currentColor" strokeWidth="1.4" strokeOpacity="0.32" />
+                  <line x1="210" y1="0" x2="210" y2="40" stroke="currentColor" strokeWidth="1" strokeOpacity="0.22" />
+                  <line x1="392" y1="0" x2="392" y2="40" stroke="currentColor" strokeWidth="1" strokeOpacity="0.22" />
+                  <line x1="572" y1="0" x2="572" y2="40" stroke="currentColor" strokeWidth={idx === 2 ? "2.2" : "1.2"} strokeOpacity="0.34" />
+                  {/* Subtle clef curve */}
+                  <path
+                    d="M 48 44 C 52 38, 52 8, 49 -4 C 46 -8, 42 -1, 45 8 C 48 16, 56 20, 56 29 C 56 36, 48 40, 43 35 C 39 31, 41 24, 47 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeOpacity="0.3"
+                    strokeLinecap="round"
+                  />
+                  {/* Faint engraved noteheads */}
+                  {[
+                    [92, 25 - (idx % 2) * 5],
+                    [132, 20 - idx * 2],
+                    [172, 15 + (idx % 2) * 5],
+                    [248, 20],
+                    [292, 15],
+                    [336, 25],
+                    [434, 15 + idx * 3],
+                    [480, 20],
+                    [526, 25 - idx * 3],
+                  ].map(([cx, cy], nIdx) => (
+                    <g key={nIdx}>
+                      <ellipse
+                        cx={cx}
+                        cy={cy}
+                        rx="5.2"
+                        ry="3.8"
+                        transform={`rotate(-18 ${cx} ${cy})`}
+                        fill="currentColor"
+                        fillOpacity="0.2"
+                      />
+                      <line
+                        x1={cx + 4.4}
+                        y1={cy}
+                        x2={cx + 4.4}
+                        y2={cy - 26}
+                        stroke="currentColor"
+                        strokeWidth="1.15"
+                        strokeOpacity="0.2"
+                      />
+                    </g>
+                  ))}
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
+
+        {/* Staggered turning vellum flyleaf */}
+        <div className="folio-turning-leaf" aria-hidden="true" />
+
+        {/* 3D Hinged Cover Leaf (front hardcover + inside marbled endpaper back) */}
+        <div className="folio-cover-leaf">
+          {/* Hardcover Clothbound Book Front Face */}
+          <div className="folio-hardcover">
           {/* Stitched Leather/Linen Spine on the left */}
           <div className="folio-spine" aria-hidden="true">
             <div className="spine-rib" />
@@ -207,7 +326,7 @@ export const BookCover: React.FC<BookCoverProps> = ({
                     <button
                       type="button"
                       className="folio-btn-gold"
-                      onClick={onEnterPlay}
+                      onClick={() => triggerOpen(onEnterPlay)}
                     >
                       <BookOpen size={16} />
                       <span>Open Songbook</span>
@@ -216,7 +335,7 @@ export const BookCover: React.FC<BookCoverProps> = ({
                     <button
                       type="button"
                       className="folio-btn-ghost"
-                      onClick={onEnterCompose}
+                      onClick={() => triggerOpen(onEnterCompose)}
                     >
                       <Feather size={15} />
                       <span>Compose &amp; Engrave</span>
@@ -249,15 +368,19 @@ export const BookCover: React.FC<BookCoverProps> = ({
 
                     {featuredItems.length > 0 ? (
                       <div className="bookplate-list">
-                        {featuredItems.map((item) => {
+                        {featuredItems.map((item, idx) => {
                           const inst = INSTRUMENTS[item.instrument as InstrumentType];
                           const keyCfg = INSTRUMENT_KEYS[item.instrumentKey as InstrumentKey];
                           return (
-                            <div key={item.filePath} className="bookplate-item">
+                            <div
+                              key={item.filePath}
+                              className="bookplate-item"
+                              style={{ "--item-idx": idx } as React.CSSProperties}
+                            >
                               <button
                                 type="button"
                                 className="bookplate-item-main"
-                                onClick={() => onOpenLibraryItem(item, "play")}
+                                onClick={() => triggerOpen(() => onOpenLibraryItem(item, "play"), item.title)}
                               >
                                 <span className="bookplate-item-title">{item.title}</span>
                                 <span className="bookplate-item-meta">
@@ -268,7 +391,7 @@ export const BookCover: React.FC<BookCoverProps> = ({
                               <button
                                 type="button"
                                 className="bookplate-edit-mini"
-                                onClick={() => onOpenLibraryItem(item, "compose")}
+                                onClick={() => triggerOpen(() => onOpenLibraryItem(item, "compose"), item.title)}
                                 title="Open in Compose mode"
                               >
                                 <Feather size={12} />
@@ -297,7 +420,7 @@ export const BookCover: React.FC<BookCoverProps> = ({
               {/* Bottom Colophon */}
               <div className="folio-colophon">
                 <span>
-                  v{APP_VERSION} · 12-Hole · 6-Hole · 4-Hole · Sáo Trúc · Tin Whistle · Live Guitar
+                  v{APP_VERSION} · 12-Hole · 6-Hole · 4-Hole · Sáo Trúc · Tin Whistle · Recorder · Live Guitar
                 </span>
                 <button
                   type="button"
@@ -310,6 +433,9 @@ export const BookCover: React.FC<BookCoverProps> = ({
               </div>
             </div>
           </div>
+          </div>
+          {/* Inside marbled linen endpaper (visible once cover swings past 90deg) */}
+          <div className="folio-cover-back" aria-hidden="true" />
         </div>
       </div>
     </div>

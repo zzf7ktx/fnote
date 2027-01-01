@@ -4,6 +4,7 @@ import {
   Award,
   BookOpen,
   Download,
+  Drum,
   Eye,
   EyeOff,
   FileCode2,
@@ -53,8 +54,10 @@ import {
   Measure,
   NoteDuration,
   NoteEvent,
+  NoteLabelMode,
   ScoreDocument,
 } from "./types/music";
+import { resolveNoteLabelMode } from "./music/jianpu";
 import { getFingering, getSoundingMidi, INSTRUMENT_KEYS, INSTRUMENTS } from "./music/fingerings";
 import { DEFAULT_BACKING_CONFIG, parseMeasureChords } from "./music/chords";
 import { applyCapoToChord, findBestEasyCapo } from "./music/guitarChords";
@@ -110,6 +113,7 @@ import { GuitarChordDiagram } from "./components/GuitarChordDiagram";
 import { PracticeReviewModal } from "./components/PracticeReviewModal";
 import { liveTuner, LiveTunerReading } from "./audio/liveTuner";
 import { MidiImportModal } from "./components/MidiImportModal";
+import { MetronomeDrumWidget } from "./components/MetronomeDrumWidget";
 import { TunerModal } from "./components/TunerModal";
 import { UpdateModal } from "./components/UpdateModal";
 import {
@@ -271,6 +275,261 @@ export default function App() {
     []
   );
   const [showMobileInspector, setShowMobileInspector] = useState(false);
+  const [inspectorClosing, setInspectorClosing] = useState(false);
+  const [libraryClosing, setLibraryClosing] = useState(false);
+  const [inspectorDrag, setInspectorDrag] = useState<{ x: number; y: number; dragging: boolean }>({
+    x: 0,
+    y: 0,
+    dragging: false,
+  });
+  const [libraryDrag, setLibraryDrag] = useState<{ x: number; dragging: boolean }>({
+    x: 0,
+    dragging: false,
+  });
+  const inspectorExitRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const libraryExitXRef = useRef<number>(0);
+  const inspectorCloseTimerRef = useRef<number | null>(null);
+  const libraryCloseTimerRef = useRef<number | null>(null);
+  const inspectorTouchRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    mode: null | "vertical" | "horizontal" | "ignore";
+    fromHandle: boolean;
+    canPullDown: boolean;
+  } | null>(null);
+  const libraryTouchRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    mode: null | "horizontal" | "ignore";
+  } | null>(null);
+  const edgeSwipeRef = useRef<{ startX: number; startY: number } | null>(null);
+
+  const openMobileInspector = useCallback(() => {
+    if (inspectorCloseTimerRef.current !== null) {
+      window.clearTimeout(inspectorCloseTimerRef.current);
+      inspectorCloseTimerRef.current = null;
+    }
+    setInspectorClosing(false);
+    setInspectorDrag({ x: 0, y: 0, dragging: false });
+    inspectorExitRef.current = { x: 0, y: 0 };
+    setShowLibrary(false);
+    setShowMobileInspector(true);
+  }, []);
+
+  const closeMobileInspector = useCallback((exitOffset?: { x: number; y: number }) => {
+    if (!isMobileViewport) {
+      setShowMobileInspector(false);
+      return;
+    }
+    if (inspectorCloseTimerRef.current !== null) return;
+    inspectorExitRef.current = exitOffset ?? { x: 0, y: 0 };
+    setInspectorDrag({ x: 0, y: 0, dragging: false });
+    setInspectorClosing(true);
+    inspectorCloseTimerRef.current = window.setTimeout(() => {
+      inspectorCloseTimerRef.current = null;
+      setShowMobileInspector(false);
+      setInspectorClosing(false);
+      inspectorExitRef.current = { x: 0, y: 0 };
+    }, 190);
+  }, [isMobileViewport]);
+
+  const closeMobileLibrary = useCallback((exitX?: number) => {
+    if (libraryCloseTimerRef.current !== null) return;
+    libraryExitXRef.current = exitX ?? 0;
+    setLibraryDrag({ x: 0, dragging: false });
+    setLibraryClosing(true);
+    libraryCloseTimerRef.current = window.setTimeout(() => {
+      libraryCloseTimerRef.current = null;
+      setShowLibrary(false);
+      setLibraryClosing(false);
+      libraryExitXRef.current = 0;
+    }, 185);
+  }, []);
+
+  const handleInspectorTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (!isMobileViewport || e.touches.length !== 1) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("input, select, textarea, [data-no-swipe]")) {
+      inspectorTouchRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    const fromHandle = Boolean(target?.closest(".mobile-drawer-bar"));
+    const bodyEl = e.currentTarget.querySelector(".inspector-body") as HTMLElement | null;
+    const canPullDown = fromHandle || !bodyEl || bodyEl.scrollTop <= 2;
+    inspectorTouchRef.current = {
+      startX: t.clientX,
+      startY: t.clientY,
+      startTime: Date.now(),
+      mode: null,
+      fromHandle,
+      canPullDown,
+    };
+  }, [isMobileViewport]);
+
+  const handleInspectorTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const st = inspectorTouchRef.current;
+    if (!st || !isMobileViewport || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - st.startX;
+    const dy = t.clientY - st.startY;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+
+    if (!st.mode) {
+      if (Math.max(absX, absY) < 8) return;
+      if (isPhoneViewport) {
+        if (dy > 0 && dy > absX * 1.15 && st.canPullDown) {
+          st.mode = "vertical";
+        } else if (absX > absY * 1.35) {
+          st.mode = "horizontal";
+        } else {
+          st.mode = "ignore";
+        }
+      } else {
+        if (dx > 0 && dx > absY * 1.2) {
+          st.mode = "horizontal";
+        } else {
+          st.mode = "ignore";
+        }
+      }
+    }
+
+    if (st.mode === "ignore") return;
+
+    if (isPhoneViewport && st.mode === "vertical") {
+      setInspectorDrag({ x: 0, y: Math.max(0, dy), dragging: true });
+    } else if (!isPhoneViewport && st.mode === "horizontal") {
+      setInspectorDrag({ x: Math.max(0, dx), y: 0, dragging: true });
+    }
+  }, [isMobileViewport, isPhoneViewport]);
+
+  const handleInspectorTouchEnd = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const st = inspectorTouchRef.current;
+    inspectorTouchRef.current = null;
+    if (!st || !isMobileViewport) return;
+
+    const changed = e.changedTouches[0];
+    const dx = changed ? changed.clientX - st.startX : 0;
+    const dy = changed ? changed.clientY - st.startY : 0;
+    const dt = Math.max(1, Date.now() - st.startTime);
+
+    if (isPhoneViewport) {
+      if (st.mode === "vertical") {
+        const velY = dy / dt;
+        if (dy > 85 || (dy > 28 && velY > 0.45)) {
+          closeMobileInspector({ x: 0, y: Math.max(0, dy) });
+        } else {
+          setInspectorDrag({ x: 0, y: 0, dragging: false });
+        }
+        return;
+      }
+      if (st.mode === "horizontal" && Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        const tabs: Array<"note" | "backing" | "score"> = ["note", "backing", "score"];
+        setInspectorTab((curr) => {
+          const idx = tabs.indexOf(curr);
+          if (dx < 0) return tabs[Math.min(tabs.length - 1, idx + 1)];
+          return tabs[Math.max(0, idx - 1)];
+        });
+      }
+      setInspectorDrag({ x: 0, y: 0, dragging: false });
+      return;
+    }
+
+    // Tablet right-side drawer swipe right to dismiss
+    if (st.mode === "horizontal") {
+      const velX = dx / dt;
+      if (dx > 85 || (dx > 28 && velX > 0.45)) {
+        closeMobileInspector({ x: Math.max(0, dx), y: 0 });
+      } else {
+        setInspectorDrag({ x: 0, y: 0, dragging: false });
+      }
+    }
+  }, [closeMobileInspector, isMobileViewport, isPhoneViewport]);
+
+  const handleLibraryTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (!isMobileViewport || e.touches.length !== 1) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("input, select, textarea, [data-no-swipe]")) {
+      libraryTouchRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    libraryTouchRef.current = {
+      startX: t.clientX,
+      startY: t.clientY,
+      startTime: Date.now(),
+      mode: null,
+    };
+  }, [isMobileViewport]);
+
+  const handleLibraryTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const st = libraryTouchRef.current;
+    if (!st || !isMobileViewport || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - st.startX;
+    const dy = t.clientY - st.startY;
+    if (!st.mode) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      st.mode = dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.2 ? "horizontal" : "ignore";
+    }
+    if (st.mode === "horizontal") {
+      setLibraryDrag({ x: Math.min(0, dx), dragging: true });
+    }
+  }, [isMobileViewport]);
+
+  const handleLibraryTouchEnd = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const st = libraryTouchRef.current;
+    libraryTouchRef.current = null;
+    if (!st || !isMobileViewport) return;
+    const changed = e.changedTouches[0];
+    const dx = changed ? changed.clientX - st.startX : 0;
+    const dt = Math.max(1, Date.now() - st.startTime);
+    if (st.mode === "horizontal") {
+      const velX = Math.abs(dx) / dt;
+      if (dx < -75 || (dx < -28 && velX > 0.45)) {
+        closeMobileLibrary(Math.min(0, dx));
+      } else {
+        setLibraryDrag({ x: 0, dragging: false });
+      }
+    }
+  }, [closeMobileLibrary, isMobileViewport]);
+
+  const handleWorkspaceTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (!isMobileViewport || showLibrary || showMobileInspector || e.touches.length !== 1) {
+      edgeSwipeRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    edgeSwipeRef.current = t.clientX <= 24 ? { startX: t.clientX, startY: t.clientY } : null;
+  }, [isMobileViewport, showLibrary, showMobileInspector]);
+
+  const handleWorkspaceTouchEnd = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const st = edgeSwipeRef.current;
+    edgeSwipeRef.current = null;
+    if (!st || !isMobileViewport || e.changedTouches.length === 0) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - st.startX;
+    const dy = t.clientY - st.startY;
+    if (dx > 56 && dx > Math.abs(dy) * 1.5) {
+      if (libraryCloseTimerRef.current !== null) {
+        window.clearTimeout(libraryCloseTimerRef.current);
+        libraryCloseTimerRef.current = null;
+      }
+      setLibraryClosing(false);
+      setLibraryDrag({ x: 0, dragging: false });
+      setShowLibrary(true);
+    }
+  }, [isMobileViewport]);
+
+  useEffect(() => {
+    return () => {
+      if (inspectorCloseTimerRef.current !== null) window.clearTimeout(inspectorCloseTimerRef.current);
+      if (libraryCloseTimerRef.current !== null) window.clearTimeout(libraryCloseTimerRef.current);
+    };
+  }, []);
   const [showMobileMoreMenu, setShowMobileMoreMenu] = useState(false);
   const [showMobilePitchPad, setShowMobilePitchPad] = useState(true);
   const [insertMode, setInsertMode] = useState<"after" | "before">("after");
@@ -295,6 +554,8 @@ export default function App() {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showTunerModal, setShowTunerModal] = useState(false);
+  const [showRhythmWidget, setShowRhythmWidget] = useState(false);
+  const [rhythmSyncedMetro, setRhythmSyncedMetro] = useState(false);
   const [showMidiModal, setShowMidiModal] = useState(false);
   const [waitModeActive, setWaitModeActive] = useState(false);
   const [waitQueueIdx, setWaitQueueIdx] = useState(0);
@@ -1598,7 +1859,7 @@ export default function App() {
         startMeasureIndex: loIdx,
         endMeasureIndex: hiIdx,
         countInBeats,
-        metronome: metronomeOn,
+        metronome: metronomeOn && !rhythmSyncedMetro,
         loop: useAb ? !willRamp : loopOn,
         externalAudio: syncedExternalAudio,
         onNoteChange: (noteId, track) => {
@@ -1634,6 +1895,7 @@ export default function App() {
       loopOn,
       metronomeOn,
       practiceSpeed,
+      rhythmSyncedMetro,
       score,
       showToast,
     ]
@@ -1749,7 +2011,7 @@ export default function App() {
         const showBackingCursor = Boolean(score.showBackingTrack && !score.hideBackingOnSheet);
         synth.playScore(effectiveScore, {
           startMeasureIndex,
-          metronome: metronomeOn,
+          metronome: metronomeOn && !rhythmSyncedMetro,
           loop: false,
           externalAudio: syncedExternalAudio,
           onNoteChange: (noteId, track) => {
@@ -1803,6 +2065,7 @@ export default function App() {
       isCoachRecording,
       metronomeOn,
       practiceSpeed,
+      rhythmSyncedMetro,
       score,
       showToast,
     ]
@@ -1911,7 +2174,7 @@ export default function App() {
           : null;
         if (
           synth.resume(effectiveScore, {
-            metronome: metronomeOn,
+            metronome: metronomeOn && !rhythmSyncedMetro,
             loop: loopOn,
             externalAudio: syncedExternalAudio,
           })
@@ -1937,6 +2200,7 @@ export default function App() {
       loopOn,
       metronomeOn,
       practiceSpeed,
+      rhythmSyncedMetro,
       score,
       selectedMeasure,
       showToast,
@@ -2300,6 +2564,37 @@ export default function App() {
           onClose={() => setShowTunerModal(false)}
         />
       )}
+      <MetronomeDrumWidget
+        isOpen={showRhythmWidget}
+        onClose={() => setShowRhythmWidget(false)}
+        scoreTempo={score.tempo}
+        effectiveScoreTempo={
+          appMode === "play" && practiceSpeed !== 1
+            ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
+            : score.tempo
+        }
+        scoreTimeSig={score.timeSignature}
+        isScorePlaying={isPlaying}
+        metroEnabled={metronomeOn}
+        onMetroEnabledChange={setMetronomeOn}
+        onStartScorePlayback={() => {
+          if (!isPlaying) {
+            handleTogglePlay(false);
+          }
+        }}
+        onStopScorePlayback={() => {
+          synth.stop();
+          setIsPlaying(false);
+          setIsPaused(false);
+          setPlayingNoteId(null);
+          setPlayingBackingNoteId(null);
+        }}
+        onSyncedMetroActiveChange={setRhythmSyncedMetro}
+        onApplyTempoToScore={(nextBpm) => {
+          handleUpdateScore({ tempo: nextBpm });
+          showToast(`Sheet tempo synced to ${nextBpm} BPM`);
+        }}
+      />
       {showUpdateModal && (
           <UpdateModal
             checking={checkingUpdate}
@@ -2371,7 +2666,19 @@ export default function App() {
           <button
             type="button"
             className={`top-btn ${showLibrary ? "is-active" : ""} ${isPhoneViewport ? "icon-only" : ""}`}
-            onClick={() => setShowLibrary((v) => !v)}
+            onClick={() => {
+              if (showLibrary) {
+                closeMobileLibrary();
+              } else {
+                if (libraryCloseTimerRef.current !== null) {
+                  window.clearTimeout(libraryCloseTimerRef.current);
+                  libraryCloseTimerRef.current = null;
+                }
+                setLibraryClosing(false);
+                setLibraryDrag({ x: 0, dragging: false });
+                setShowLibrary(true);
+              }
+            }}
             title="Toggle Song Library Sidebar"
           >
             <Library size={15} /> {!isPhoneViewport && "Library"}
@@ -2549,14 +2856,29 @@ export default function App() {
                 <SkipForward size={14} />
               </button>
             )}
-            <button
-              type="button"
-              className={`top-btn icon-only ${metronomeOn ? "is-active" : ""}`}
-              onClick={() => setMetronomeOn((v) => !v)}
-              title="Toggle Metronome"
-            >
-              <Timer size={15} />
-            </button>
+            <div className="metro-split-group" role="group" aria-label="Metronome & Drum Kit">
+              <button
+                type="button"
+                className={`top-btn icon-only metro-split-btn metro-split-click ${metronomeOn ? "is-active" : ""}`}
+                onClick={() => setMetronomeOn((v) => !v)}
+                title={
+                  metronomeOn
+                    ? "Metronome Click: ON (click to mute)"
+                    : "Metronome Click: OFF (click to enable)"
+                }
+              >
+                <Timer size={15} />
+              </button>
+              <button
+                type="button"
+                className={`top-btn icon-only metro-split-btn metro-split-panel ${showRhythmWidget ? "is-active" : ""}`}
+                onClick={() => setShowRhythmWidget((v) => !v)}
+                title="Open 3D/2D/Digital Metronome & Drum Kit"
+                aria-label="Open 3D/2D/Digital Metronome & Drum Kit"
+              >
+                <Drum size={13} />
+              </button>
+            </div>
             <button
               type="button"
               className={`top-btn icon-only ${loopOn ? "is-active" : ""}`}
@@ -2667,6 +2989,25 @@ export default function App() {
                     >
                       <BookOpen size={15} /> Fingering Reference Chart
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        if (waitModeActive) stopWaitMode();
+                        setShowTunerModal(true);
+                      }}
+                    >
+                      <Gauge size={15} /> Chromatic Breath Tuner
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        setShowRhythmWidget(true);
+                      }}
+                    >
+                      <Drum size={15} /> Metronome &amp; Drums (3D/2D)
+                    </button>
                     {!isPlayMode && (
                       <>
                         <button
@@ -2677,6 +3018,15 @@ export default function App() {
                           }}
                         >
                           <FolderOpen size={15} /> Open File (.json / .xml)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowMobileMoreMenu(false);
+                            setShowMidiModal(true);
+                          }}
+                        >
+                          <Music size={15} /> Import MIDI (.mid)
                         </button>
                         <button
                           type="button"
@@ -2859,7 +3209,7 @@ export default function App() {
 
       {/* Secondary Ribbon: Compose Tools OR Clean Let's Play Performance Bar */}
       {isPlayMode ? (
-        <div className="entry-ribbon play-ribbon">
+        <div key="ribbon-play" className="entry-ribbon play-ribbon">
           {/* Desktop: full quick-pick speed buttons */}
           <div className="ribbon-group speed-group-desktop">
             <span className="ribbon-label">Speed</span>
@@ -2936,22 +3286,36 @@ export default function App() {
                 )}
               </select>
             )}
-            <button
-              type="button"
-              className={`ribbon-btn ${score.showJianpu ? "is-active" : ""}`}
-              onClick={() => {
-                const next = !score.showJianpu;
-                handleUpdateScore({ showJianpu: next });
-                showToast(
-                  next
-                    ? "Jianpu (1 2 3 5 6) numbered notation ON"
-                    : "Jianpu numbered notation OFF"
-                );
+            <select
+              className={`ribbon-select ${
+                resolveNoteLabelMode(score) !== "abc" ? "is-active" : ""
+              }`}
+              value={resolveNoteLabelMode(score)}
+              onChange={(e) => {
+                const mode = e.target.value as NoteLabelMode;
+                handleUpdateScore({
+                  noteLabelMode: mode,
+                  showNoteNames: mode === "abc" || mode === "solfege",
+                  showJianpu: mode === "jianpu",
+                });
+                const label =
+                  mode === "abc"
+                    ? "ABC note letters"
+                    : mode === "solfege"
+                    ? "Do Re Mi solfège"
+                    : mode === "jianpu"
+                    ? "123 Jianpu notation"
+                    : "Note labels hidden";
+                showToast(label);
               }}
-              title="Toggle Jianpu (movable-Do numbered musical notation: 1 2 3 5 6)"
+              aria-label="Note Label Style"
+              title="Choose one note label style: ABC, Do Re Mi, 123 Jianpu, or Off"
             >
-              123 Jianpu
-            </button>
+              <option value="abc">ABC</option>
+              <option value="solfege">Do Re Mi</option>
+              <option value="jianpu">123 Jianpu</option>
+              <option value="off">No Labels</option>
+            </select>
             <button
               type="button"
               className={`ribbon-btn coach-toggle-btn ${coachEnabled ? "is-active" : ""}`}
@@ -3147,6 +3511,29 @@ export default function App() {
             >
               <Mic size={14} /> {waitModeActive ? "Stop Wait" : "Wait Mode"}
             </button>
+            {isPhoneViewport && (
+              <>
+                <button
+                  type="button"
+                  className="ribbon-btn"
+                  onClick={() => {
+                    if (waitModeActive) stopWaitMode();
+                    setShowTunerModal(true);
+                  }}
+                  title="Open live Chromatic Breath Tuner"
+                >
+                  <Gauge size={14} /> Tuner
+                </button>
+                <button
+                  type="button"
+                  className={`ribbon-btn ${showRhythmWidget ? "is-active" : ""}`}
+                  onClick={() => setShowRhythmWidget((v) => !v)}
+                  title="Open floating 3D/2D/Digital Metronome & Drum Kit"
+                >
+                  <Drum size={14} /> Beat
+                </button>
+              </>
+            )}
             <button
               type="button"
               className={`ribbon-btn ${stageDualView ? "is-active" : ""}`}
@@ -3226,7 +3613,7 @@ export default function App() {
           </div>
         </div>
       ) : (
-        <div className="entry-ribbon">
+        <div key="ribbon-compose" className="entry-ribbon">
         <div className="ribbon-group">
           <span className="ribbon-label">Duration</span>
           {ENTRY_DURATIONS.map((d) => (
@@ -3338,22 +3725,36 @@ export default function App() {
               <option value="minimal">Chords / Lyrics</option>
             )}
           </select>
-          <button
-            type="button"
-            className={`ribbon-btn ${score.showJianpu ? "is-active" : ""}`}
-            onClick={() => {
-              const next = !score.showJianpu;
-              handleUpdateScore({ showJianpu: next });
-              showToast(
-                next
-                  ? "Jianpu (1 2 3 5 6) numbered notation ON"
-                  : "Jianpu numbered notation OFF"
-              );
+          <select
+            className={`ribbon-select ${
+              resolveNoteLabelMode(score) !== "abc" ? "is-active" : ""
+            }`}
+            value={resolveNoteLabelMode(score)}
+            onChange={(e) => {
+              const mode = e.target.value as NoteLabelMode;
+              handleUpdateScore({
+                noteLabelMode: mode,
+                showNoteNames: mode === "abc" || mode === "solfege",
+                showJianpu: mode === "jianpu",
+              });
+              const label =
+                mode === "abc"
+                  ? "ABC note letters"
+                  : mode === "solfege"
+                  ? "Do Re Mi solfège"
+                  : mode === "jianpu"
+                  ? "123 Jianpu notation"
+                  : "Note labels hidden";
+              showToast(label);
             }}
-            title="Toggle Jianpu (movable-Do numbered musical notation: 1 2 3 5 6)"
+            aria-label="Note Label Style"
+            title="Choose one note label style: ABC, Do Re Mi, 123 Jianpu, or Off"
           >
-            123 Jianpu
-          </button>
+            <option value="abc">ABC</option>
+            <option value="solfege">Do Re Mi</option>
+            <option value="jianpu">123 Jianpu</option>
+            <option value="off">No Labels</option>
+          </select>
           {availableBarsPerRow.length > 1 && (
             <select
               className="ribbon-select"
@@ -3453,19 +3854,63 @@ export default function App() {
       )}
 
       {/* Main Split Workspace */}
-      <div className="workspace-main">
+      <div
+        className="workspace-main"
+        onTouchStart={handleWorkspaceTouchStart}
+        onTouchEnd={handleWorkspaceTouchEnd}
+      >
         {isMobileViewport && (showLibrary || (!isPlayMode && showMobileInspector)) && (
           <div
-            className="mobile-drawer-backdrop"
+            className={`mobile-drawer-backdrop ${
+              inspectorClosing || libraryClosing ? "is-closing" : ""
+            }`}
+            style={
+              inspectorDrag.dragging || libraryDrag.dragging
+                ? {
+                    opacity: Math.max(
+                      0.15,
+                      1 -
+                        Math.min(
+                          1,
+                          Math.max(
+                            inspectorDrag.y / 280,
+                            inspectorDrag.x / 280,
+                            Math.abs(libraryDrag.x) / 260
+                          )
+                        )
+                    ),
+                    transition: "none",
+                  }
+                : undefined
+            }
             onClick={() => {
-              setShowLibrary(false);
-              setShowMobileInspector(false);
+              if (showLibrary) closeMobileLibrary();
+              if (showMobileInspector) closeMobileInspector();
             }}
           />
         )}
 
         {showLibrary && (
-          <LibraryPanel
+          <div
+            className={`library-drawer-wrap ${isMobileViewport ? "is-mobile-drawer" : ""} ${
+              libraryDrag.dragging ? "is-dragging" : ""
+            } ${libraryClosing ? "is-closing" : ""}`}
+            style={
+              isMobileViewport
+                ? ({
+                    transform: libraryDrag.dragging
+                      ? `translateX(${libraryDrag.x}px)`
+                      : undefined,
+                    "--drawer-exit-x": `${libraryExitXRef.current}px`,
+                  } as React.CSSProperties)
+                : undefined
+            }
+            onTouchStart={handleLibraryTouchStart}
+            onTouchMove={handleLibraryTouchMove}
+            onTouchEnd={handleLibraryTouchEnd}
+            onTouchCancel={handleLibraryTouchEnd}
+          >
+            <LibraryPanel
             activeSource={librarySource}
             onChangeSource={setLibrarySource}
             folderLabel={libraryDir || "scores"}
@@ -3479,7 +3924,7 @@ export default function App() {
             onSetSharedServerUrl={(u) => void handleSetSharedServerUrl(u)}
             onResetSharedServerUrl={() => void handleResetSharedServerUrl()}
             activeFilePath={activeLibraryPath}
-            onClose={() => setShowLibrary(false)}
+            onClose={() => closeMobileLibrary()}
             onOpenItem={handleOpenLibraryItem}
             onChooseFolder={handleChooseLibraryFolder}
             onSetFolderPath={handleSetLibraryPath}
@@ -3541,7 +3986,8 @@ export default function App() {
                 }
               });
             }}
-          />
+            />
+          </div>
         )}
 
         <div className="canvas-column">
@@ -3888,9 +4334,8 @@ export default function App() {
                     type="button"
                     className="mnt-pill"
                     onClick={() => {
-                      setShowLibrary(false);
                       setInspectorTab("note");
-                      setShowMobileInspector(true);
+                      openMobileInspector();
                     }}
                     title="Open Note Inspector"
                   >
@@ -3915,9 +4360,8 @@ export default function App() {
                   type="button"
                   className="mnt-pill"
                   onClick={() => {
-                    setShowLibrary(false);
                     setInspectorTab("note");
-                    setShowMobileInspector(true);
+                    openMobileInspector();
                   }}
                 >
                   Rest
@@ -4087,14 +4531,35 @@ export default function App() {
         </div>
 
         {!isPlayMode && (!isMobileViewport || showMobileInspector) && (
-          <div className={`inspector-drawer-wrap ${isMobileViewport ? "is-mobile-drawer" : ""}`}>
+          <div
+            className={`inspector-drawer-wrap ${isMobileViewport ? "is-mobile-drawer" : ""} ${
+              inspectorDrag.dragging ? "is-dragging" : ""
+            } ${inspectorClosing ? "is-closing" : ""}`}
+            style={
+              isMobileViewport
+                ? ({
+                    transform: inspectorDrag.dragging
+                      ? isPhoneViewport
+                        ? `translateY(${inspectorDrag.y}px)`
+                        : `translateX(${inspectorDrag.x}px)`
+                      : undefined,
+                    "--drawer-exit-y": `${inspectorExitRef.current.y}px`,
+                    "--drawer-exit-x": `${inspectorExitRef.current.x}px`,
+                  } as React.CSSProperties)
+                : undefined
+            }
+            onTouchStart={handleInspectorTouchStart}
+            onTouchMove={handleInspectorTouchMove}
+            onTouchEnd={handleInspectorTouchEnd}
+            onTouchCancel={handleInspectorTouchEnd}
+          >
             {isMobileViewport && (
               <div className="mobile-drawer-bar">
                 <span>Inspector &amp; Mixer</span>
                 <button
                   type="button"
                   className="icon-btn-sm"
-                  onClick={() => setShowMobileInspector(false)}
+                  onClick={() => closeMobileInspector()}
                   title="Close Inspector"
                 >
                   <X size={14} />
@@ -4217,8 +4682,8 @@ export default function App() {
                 type="button"
                 className={`mobile-dock-btn wide ${showMobileInspector ? "is-active" : ""}`}
                 onClick={() => {
-                  setShowLibrary(false);
-                  setShowMobileInspector((v) => !v);
+                  if (showMobileInspector) closeMobileInspector();
+                  else openMobileInspector();
                 }}
                 title="Toggle Note & Measure Inspector"
               >
@@ -4285,9 +4750,15 @@ export default function App() {
                 <LocateFixed size={17} />
               </button>
 
-              <div className="mobile-bpm-chip" title="Tempo BPM">
-                ♩={Math.round(score.tempo * practiceSpeed)}
-              </div>
+              <button
+                type="button"
+                className={`mobile-bpm-chip ${showRhythmWidget ? "is-active" : ""}`}
+                onClick={() => setShowRhythmWidget((v) => !v)}
+                title="Open 3D/2D Metronome & Drum Kit"
+              >
+                <Drum size={12} />
+                <span>♩={Math.round(score.tempo * practiceSpeed)}</span>
+              </button>
             </>
           )}
         </nav>
@@ -4376,6 +4847,37 @@ export default function App() {
           onClose={() => setShowTunerModal(false)}
         />
       )}
+      <MetronomeDrumWidget
+        isOpen={showRhythmWidget}
+        onClose={() => setShowRhythmWidget(false)}
+        scoreTempo={score.tempo}
+        effectiveScoreTempo={
+          appMode === "play" && practiceSpeed !== 1
+            ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
+            : score.tempo
+        }
+        scoreTimeSig={score.timeSignature}
+        isScorePlaying={isPlaying}
+        metroEnabled={metronomeOn}
+        onMetroEnabledChange={setMetronomeOn}
+        onStartScorePlayback={() => {
+          if (!isPlaying) {
+            handleTogglePlay(false);
+          }
+        }}
+        onStopScorePlayback={() => {
+          synth.stop();
+          setIsPlaying(false);
+          setIsPaused(false);
+          setPlayingNoteId(null);
+          setPlayingBackingNoteId(null);
+        }}
+        onSyncedMetroActiveChange={setRhythmSyncedMetro}
+        onApplyTempoToScore={(nextBpm) => {
+          handleUpdateScore({ tempo: nextBpm });
+          showToast(`Sheet tempo synced to ${nextBpm} BPM`);
+        }}
+      />
       {showUpdateModal && (
         <UpdateModal
           checking={checkingUpdate}

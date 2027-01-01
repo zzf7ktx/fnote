@@ -13,7 +13,12 @@ import {
 import { getGuitarStringFret, INSTRUMENT_KEYS, INSTRUMENTS } from "../music/fingerings";
 import { parseMeasureChords } from "../music/chords";
 import { applyCapoToChord, getUniqueScoreChords } from "../music/guitarChords";
-import { getJianpuDurationDecor, midiToJianpu } from "../music/jianpu";
+import {
+  formatSolfegeLabel,
+  getJianpuDurationDecor,
+  midiToJianpu,
+  resolveNoteLabelMode,
+} from "../music/jianpu";
 import { FingeringDiagram } from "./FingeringDiagram";
 import { GuitarChordDiagram } from "./GuitarChordDiagram";
 
@@ -795,14 +800,15 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
     score.instrument === "tin-whistle" ||
     score.instrument === "recorder";
   const isGuitarLead = score.instrument === "guitar";
-  const noteNameH = score.showNoteNames ? 20 : 0;
-  const jianpuH = score.showJianpu ? 30 : 0;
+  const labelMode = resolveNoteLabelMode(score);
+  const noteNameH = labelMode === "abc" || labelMode === "solfege" ? 20 : 0;
+  const jianpuH = labelMode === "jianpu" ? 30 : 0;
   const tabH = score.showFingeringTabs ? (isTallWindLead ? 66 : isGuitarLead ? 52 : 54) : 0;
   const lyricH = score.showLyrics ? 22 : 0;
 
   const track2StaffH = 40;
   const track2PostPad = 24;
-  const track2NameH = score.showNoteNames ? 18 : 0;
+  const track2NameH = labelMode !== "off" ? 18 : 0;
   const track2TabH = isTrack2Wind && score.showFingeringTabs ? 50 : 0;
   const rowGap = 24;
 
@@ -2571,38 +2577,48 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                               </g>
                             )}
 
-                            {/* Note Name Label */}
-                            {score.showNoteNames && (
-                              <text
-                                x={nx}
-                                y={noteNameY}
-                                textAnchor="middle"
-                                fontSize={noteCount >= 8 ? 9.5 : 11}
-                                fontWeight={isSelected || isPlaying ? 700 : 600}
-                                fontStyle={isCueNote ? "italic" : undefined}
-                                fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-                                fill={ev.isRest ? "#a39482" : activeColor}
-                              >
-                                {ev.isRest ? (
-                                  "Rest"
-                                ) : (
-                                  <>
-                                    {!isCueNote && ev.graceNotes && ev.graceNotes.length > 0 && (
-                                      <tspan fontSize={8} fontWeight={500} fill="#8a7c6b">
-                                        {ev.graceNotes
-                                          .map((gm) => spellMidiNote(gm, score.keyFifths).label)
-                                          .join("")}
-                                        ›
-                                      </tspan>
-                                    )}
-                                    {isCueNote ? `(${spelled?.label})` : spelled?.label}
-                                  </>
-                                )}
-                              </text>
-                            )}
+                            {/* Note Name Label (ABC or Do Re Mi) */}
+                            {(labelMode === "abc" || labelMode === "solfege") && (() => {
+                              const formatPitch = (sp: { letter: string; accidental: "" | "#" | "b"; label: string }) =>
+                                labelMode === "solfege"
+                                  ? formatSolfegeLabel(sp.letter, sp.accidental)
+                                  : sp.label;
+                              return (
+                                <text
+                                  x={nx}
+                                  y={noteNameY}
+                                  textAnchor="middle"
+                                  fontSize={labelMode === "solfege" ? (noteCount >= 8 ? 8.5 : 10) : noteCount >= 8 ? 9.5 : 11}
+                                  fontWeight={isSelected || isPlaying ? 700 : 600}
+                                  fontStyle={isCueNote ? "italic" : undefined}
+                                  fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+                                  fill={ev.isRest ? "#a39482" : activeColor}
+                                >
+                                  {ev.isRest ? (
+                                    "Rest"
+                                  ) : (
+                                    <>
+                                      {!isCueNote && ev.graceNotes && ev.graceNotes.length > 0 && (
+                                        <tspan fontSize={8} fontWeight={500} fill="#8a7c6b">
+                                          {ev.graceNotes
+                                            .map((gm) => formatPitch(spellMidiNote(gm, score.keyFifths)))
+                                            .join("")}
+                                          ›
+                                        </tspan>
+                                      )}
+                                      {spelled
+                                        ? isCueNote
+                                          ? `(${formatPitch(spelled)})`
+                                          : formatPitch(spelled)
+                                        : ""}
+                                    </>
+                                  )}
+                                </text>
+                              );
+                            })()}
 
                             {/* Jianpu (Numbered Musical Notation) */}
-                            {score.showJianpu && (() => {
+                            {labelMode === "jianpu" && (() => {
                               const jp = midiToJianpu(
                                 ev.isRest ? null : ev.midi,
                                 activeKeyFifths,
@@ -3294,19 +3310,34 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                                   </g>
                                 )}
 
-                                {score.showNoteNames && (
-                                  <text
-                                    x={nx}
-                                    y={track2NameY}
-                                    textAnchor="middle"
-                                    fontSize={t2Notes.length >= 8 ? 9 : 10}
-                                    fontWeight={600}
-                                    fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-                                    fill={ev.isRest ? "#a39482" : activeColor}
-                                  >
-                                    {ev.isRest ? "Rest" : spelled?.label}
-                                  </text>
-                                )}
+                                {labelMode !== "off" && (() => {
+                                  const t2Label = ev.isRest
+                                    ? labelMode === "jianpu"
+                                      ? "0"
+                                      : "Rest"
+                                    : labelMode === "solfege" && spelled
+                                    ? formatSolfegeLabel(spelled.letter, spelled.accidental)
+                                    : labelMode === "jianpu"
+                                    ? (() => {
+                                        const jp = midiToJianpu(ev.midi, t2Key, ev.accidentalPref);
+                                        const acc = jp.accidental === "#" ? "♯" : jp.accidental === "b" ? "♭" : "";
+                                        return `${acc}${jp.digit}`;
+                                      })()
+                                    : spelled?.label;
+                                  return (
+                                    <text
+                                      x={nx}
+                                      y={track2NameY}
+                                      textAnchor="middle"
+                                      fontSize={t2Notes.length >= 8 ? 9 : 10}
+                                      fontWeight={600}
+                                      fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+                                      fill={ev.isRest ? "#a39482" : activeColor}
+                                    >
+                                      {t2Label}
+                                    </text>
+                                  );
+                                })()}
 
                                 {isTrack2Wind && score.showFingeringTabs && !ev.isRest && ev.midi !== null && (
                                   <FingeringDiagram

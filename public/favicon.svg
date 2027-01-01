@@ -9,12 +9,14 @@
       <stop offset="100%" stop-color="#c69134"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.4"/>
-  <path d="M 10 38 C 9 29, 17 20, 32 17 C 44 14.5, 54 13.5, 58 14.5 C 60 15, 60 17.5, 57.5 21 C 52 29, 43 37, 35 41 L 33 50 C 32.5 52, 30.5 52.5, 29 52 C 27.5 51.5, 26.8 50, 26.5 48.2 L 25.5 42.5 C 17 43.5, 10.8 42.2, 10 38 Z" fill="url(#gold)"/>
-  <circle cx="17" cy="36" r="2.1" fill="#0d1f1c"/>
-  <circle cx="22.5" cy="32" r="2.2" fill="#0d1f1c"/>
-  <circle cx="28" cy="28" r="2.2" fill="#0d1f1c"/>
-  <circle cx="38" cy="28" r="2.2" fill="#0d1f1c"/>
-  <circle cx="44" cy="24" r="2.1" fill="#0d1f1c"/>
-  <circle cx="50" cy="20" r="1.8" fill="#0d1f1c"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.4"/>
+  <g transform="translate(-2.5, 0)">
+    <path d="M 10 38 C 9 29, 17 20, 32 17 C 44 14.5, 54 13.5, 58 14.5 C 60 15, 60 17.5, 57.5 21 C 52 29, 43 37, 35 41 L 33 50 C 32.5 52, 30.5 52.5, 29 52 C 27.5 51.5, 26.8 50, 26.5 48.2 L 25.5 42.5 C 17 43.5, 10.8 42.2, 10 38 Z" fill="url(#gold)"/>
+    <circle cx="17" cy="36" r="2.1" fill="#0d1f1c"/>
+    <circle cx="22.5" cy="32" r="2.2" fill="#0d1f1c"/>
+    <circle cx="28" cy="28" r="2.2" fill="#0d1f1c"/>
+    <circle cx="38" cy="28" r="2.2" fill="#0d1f1c"/>
+    <circle cx="44" cy="24" r="2.1" fill="#0d1f1c"/>
+    <circle cx="50" cy="20" r="1.8" fill="#0d1f1c"/>
+  </g>
 </svg>

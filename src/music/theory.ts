@@ -472,7 +472,7 @@ export function getMaxBarsPerRow(score: ScoreDocument, availableWidthPx: number)
     ? isTallWind
       ? 21.5
       : 20
-    : score.showNoteNames
+    : (score.noteLabelMode ? score.noteLabelMode !== "off" : Boolean(score.showNoteNames || score.showJianpu))
     ? 18
     : 14;
 

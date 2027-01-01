@@ -49,6 +49,8 @@ export type BackingStyle = "arpeggio" | "ballad" | "strum" | "block" | "off";
 
 export type NotationMode = "transposing" | "concert";
 
+export type NoteLabelMode = "abc" | "solfege" | "jianpu" | "off";
+
 export type NoteDuration =
   | "whole"
   | "half"
@@ -201,6 +203,8 @@ export interface ScoreDocument {
   showStaff: boolean;
   /** Show Jianpu (numbered musical notation: 1 2 3 5 6) row beneath note names */
   showJianpu?: boolean;
+  /** Mutually exclusive note label mode: ABC letters, Do Re Mi solfege, 123 Jianpu, or Off */
+  noteLabelMode?: NoteLabelMode;
   showChords?: boolean;
   /** Show 6-string guitar chord fretboard diagrams in a strip below the header */
   showGuitarChords?: boolean;

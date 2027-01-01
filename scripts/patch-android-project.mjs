@@ -429,4 +429,141 @@ class MainActivity : TauriActivity() {
   "utf8"
 );
 
+// 6. Write borderless Android Adaptive Icon (forest-teal gradient + gold ocarina centered in 66dp safe zone)
+const drawableDir = path.join(androidMain, "res", "drawable");
+const mipmapAnyDpiDir = path.join(androidMain, "res", "mipmap-anydpi-v26");
+const valuesDir = path.join(androidMain, "res", "values");
+fs.mkdirSync(drawableDir, { recursive: true });
+fs.mkdirSync(mipmapAnyDpiDir, { recursive: true });
+fs.mkdirSync(valuesDir, { recursive: true });
+
+const OCARINA_BODY_PATH =
+  "M 10,38 C 9,29 17,20 32,17 C 44,14.5 54,13.5 58,14.5 C 60,15 60,17.5 57.5,21 C 52,29 43,37 35,41 L 33,50 C 32.5,52 30.5,52.5 29,52 C 27.5,51.5 26.8,50 26.5,48.2 L 25.5,42.5 C 17,43.5 10.8,42.2 10,38 Z";
+
+const OCARINA_HOLES = [
+  [17, 36, 2.1],
+  [22.5, 32, 2.2],
+  [28, 28, 2.2],
+  [38, 28, 2.2],
+  [44, 24, 2.1],
+  [50, 20, 1.8],
+];
+
+const circlePath = (cx, cy, r) =>
+  `M ${cx - r},${cy} a ${r},${r} 0 1,0 ${r * 2},0 a ${r},${r} 0 1,0 ${-r * 2},0 Z`;
+
+const holePathTags = OCARINA_HOLES.map(
+  ([cx, cy, r]) =>
+    `        <path\n            android:pathData="${circlePath(cx, cy, r)}"\n            android:fillColor="#0d1f1c" />`
+).join("\n");
+
+const monoCombinedPath = [
+  OCARINA_BODY_PATH,
+  ...OCARINA_HOLES.map(([cx, cy, r]) => circlePath(cx, cy, r)),
+].join(" ");
+
+fs.writeFileSync(
+  path.join(drawableDir, "ic_launcher_background.xml"),
+  `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M 0,0 L 108,0 L 108,108 L 0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108">
+                <item android:offset="0.0" android:color="#173530" />
+                <item android:offset="1.0" android:color="#0b1a18" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
+`,
+  "utf8"
+);
+
+fs.writeFileSync(
+  path.join(drawableDir, "ic_launcher_foreground.xml"),
+  `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="18.3"
+        android:translateY="20.1"
+        android:scaleX="1.02"
+        android:scaleY="1.02">
+        <path android:pathData="${OCARINA_BODY_PATH}">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="10"
+                    android:startY="14"
+                    android:endX="58"
+                    android:endY="52">
+                    <item android:offset="0.0" android:color="#f6e2a8" />
+                    <item android:offset="1.0" android:color="#c69134" />
+                </gradient>
+            </aapt:attr>
+        </path>
+${holePathTags}
+    </group>
+</vector>
+`,
+  "utf8"
+);
+
+fs.writeFileSync(
+  path.join(drawableDir, "ic_launcher_monochrome.xml"),
+  `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="18.3"
+        android:translateY="20.1"
+        android:scaleX="1.02"
+        android:scaleY="1.02">
+        <path
+            android:pathData="${monoCombinedPath}"
+            android:fillColor="#000000"
+            android:fillType="evenOdd" />
+    </group>
+</vector>
+`,
+  "utf8"
+);
+
+const adaptiveIconXml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>
+`;
+fs.writeFileSync(path.join(mipmapAnyDpiDir, "ic_launcher.xml"), adaptiveIconXml, "utf8");
+fs.writeFileSync(path.join(mipmapAnyDpiDir, "ic_launcher_round.xml"), adaptiveIconXml, "utf8");
+
+fs.writeFileSync(
+  path.join(valuesDir, "ic_launcher_background.xml"),
+  `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0b1a18</color>
+</resources>
+`,
+  "utf8"
+);
+
 console.log(`Patched Android project cleanly under ${pkgDir}`);

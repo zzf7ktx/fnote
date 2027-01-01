@@ -1,4 +1,40 @@
-import { NoteDuration } from "../types/music";
+import { NoteDuration, NoteLabelMode } from "../types/music";
+
+const SOLFEGE_MAP: Record<string, string> = {
+  C: "Do",
+  D: "Re",
+  E: "Mi",
+  F: "Fa",
+  G: "Sol",
+  A: "La",
+  B: "Si",
+};
+
+/**
+ * Resolve the effective mutually exclusive note label mode for legacy and new scores.
+ */
+export function resolveNoteLabelMode(score: {
+  noteLabelMode?: NoteLabelMode;
+  showNoteNames?: boolean;
+  showJianpu?: boolean;
+}): NoteLabelMode {
+  if (score.noteLabelMode) return score.noteLabelMode;
+  if (score.showJianpu) return "jianpu";
+  if (score.showNoteNames === false) return "off";
+  return "abc";
+}
+
+/**
+ * Format a spelled pitch letter + accidental as a fixed-Do solfège syllable (Do, Re, Mi, ...).
+ */
+export function formatSolfegeLabel(
+  letter: string,
+  accidental: "" | "#" | "b"
+): string {
+  const base = SOLFEGE_MAP[letter.toUpperCase()] ?? letter;
+  const acc = accidental === "#" ? "♯" : accidental === "b" ? "♭" : "";
+  return `${base}${acc}`;
+}
 
 export interface JianpuGlyphData {
   /** Numbered degree "1".."7", or "0" for rest */
