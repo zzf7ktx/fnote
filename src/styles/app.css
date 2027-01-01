@@ -4203,6 +4203,16 @@ body,
   color: var(--danger);
 }
 
+.update-install-notice {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: #edf7f4;
+  color: var(--celadon-dark);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .update-install-error {
   padding: 9px 12px;
   border-radius: 8px;

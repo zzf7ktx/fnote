@@ -44,6 +44,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   const [installing, setInstalling] = useState(false);
   const [installProgress, setInstallProgress] = useState<UpdateInstallProgress | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
+  const [installNotice, setInstallNotice] = useState<string | null>(null);
+  const isAndroid = result?.platform === "android";
 
   useEffect(() => {
     let active = true;
@@ -70,6 +72,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
     if (!result?.recommendedAsset || installing) return;
     setInstalling(true);
     setInstallError(null);
+    setInstallNotice(null);
     setInstallProgress({
       pct: 0,
       downloadedBytes: 0,
@@ -80,6 +83,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
       await installAppUpdateInPlace(result.recommendedAsset, (p) => {
         setInstallProgress(p);
       });
+      if (result.platform === "android") {
+        setInstalling(false);
+        setInstallProgress(null);
+        setInstallNotice("Android installer opened — tap Update to finish installing.");
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (!/cancelled/i.test(msg)) {
@@ -176,7 +184,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                           />
                         </div>
                         <div className="update-install-progress-foot">
-                          <span>FNote will restart automatically once verified.</span>
+                          <span>
+                            {isAndroid
+                              ? "Follow the Android prompt to finish installing."
+                              : "FNote will restart automatically once verified."}
+                          </span>
                           {(installProgress?.pct ?? 0) < 97 && (
                             <button
                               type="button"
@@ -196,15 +208,22 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                           onClick={() => void handleInstallInPlace()}
                         >
                           <Sparkles size={16} />
-                          {`Update & Restart Now (v${result.latestVersion}${
-                            result.recommendedAsset.sizeBytes > 0
-                              ? ` · ${formatSize(result.recommendedAsset.sizeBytes)}`
-                              : ""
-                          })`}
+                          {isAndroid
+                            ? `Update App Now (v${result.latestVersion}${
+                                result.recommendedAsset.sizeBytes > 0
+                                  ? ` · ${formatSize(result.recommendedAsset.sizeBytes)}`
+                                  : ""
+                              })`
+                            : `Update & Restart Now (v${result.latestVersion}${
+                                result.recommendedAsset.sizeBytes > 0
+                                  ? ` · ${formatSize(result.recommendedAsset.sizeBytes)}`
+                                  : ""
+                              })`}
                         </button>
                         <p className="update-install-note">
-                          Downloads &amp; upgrades in-place automatically — no need to uninstall or
-                          re-download HD models.
+                          {isAndroid
+                            ? "Downloads & installs in-place — Android may ask once to allow 'Install unknown apps' for FNote."
+                            : "Downloads & upgrades in-place automatically — no need to uninstall or re-download HD models."}
                         </p>
                       </div>
                     )
@@ -228,6 +247,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                               : ""
                           }`}
                     </button>
+                  )}
+
+                  {installNotice && (
+                    <div className="update-install-notice">
+                      <strong>{installNotice}</strong>
+                    </div>
                   )}
 
                   {installError && (

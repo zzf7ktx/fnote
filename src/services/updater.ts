@@ -158,7 +158,42 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
   };
 }
 
+interface AndroidUpdaterBridge {
+  isAvailable: () => boolean;
+  canInstallPackages: () => boolean;
+  startUpdate: (url: string, fileName: string, expectedSha256: string) => void;
+  cancelUpdate: () => void;
+}
+
+type AndroidUpdateEvent =
+  | {
+      type: "progress";
+      pct: number;
+      downloadedBytes: number;
+      totalBytes: number;
+      stage: string;
+    }
+  | { type: "done" }
+  | { type: "error"; message: string };
+
+declare global {
+  interface Window {
+    __FNOTE_ANDROID_UPDATER__?: AndroidUpdaterBridge;
+    __fnoteAndroidUpdateEvent?: (event: AndroidUpdateEvent) => void;
+  }
+}
+
+function getAndroidUpdaterBridge(): AndroidUpdaterBridge | null {
+  if (typeof window === "undefined") return null;
+  const bridge = window.__FNOTE_ANDROID_UPDATER__;
+  if (bridge && typeof bridge.isAvailable === "function" && bridge.isAvailable()) {
+    return bridge;
+  }
+  return null;
+}
+
 export async function canSelfUpdateInApp(): Promise<boolean> {
+  if (getAndroidUpdaterBridge()) return true;
   if (!isTauriRuntime()) return false;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
@@ -172,6 +207,35 @@ export async function installAppUpdateInPlace(
   asset: ReleaseAssetInfo,
   onProgress?: (p: UpdateInstallProgress) => void
 ): Promise<void> {
+  const androidBridge = getAndroidUpdaterBridge();
+  if (androidBridge) {
+    return new Promise<void>((resolve, reject) => {
+      window.__fnoteAndroidUpdateEvent = (ev) => {
+        if (!ev) return;
+        if (ev.type === "progress") {
+          onProgress?.({
+            pct: ev.pct,
+            downloadedBytes: ev.downloadedBytes,
+            totalBytes: ev.totalBytes,
+            stage: ev.stage,
+          });
+        } else if (ev.type === "done") {
+          delete window.__fnoteAndroidUpdateEvent;
+          resolve();
+        } else if (ev.type === "error") {
+          delete window.__fnoteAndroidUpdateEvent;
+          reject(new Error(ev.message || "Android update failed."));
+        }
+      };
+      try {
+        androidBridge.startUpdate(asset.downloadUrl, asset.name, asset.digest ?? "");
+      } catch (err) {
+        delete window.__fnoteAndroidUpdateEvent;
+        reject(err instanceof Error ? err : new Error(String(err)));
+      }
+    });
+  }
+
   const { invoke } = await import("@tauri-apps/api/core");
   const { listen } = await import("@tauri-apps/api/event");
   const unlisten = await listen<UpdateInstallProgress>("app-update-progress", (ev) => {
@@ -191,6 +255,15 @@ export async function installAppUpdateInPlace(
 }
 
 export async function cancelAppUpdateInstall(): Promise<void> {
+  const androidBridge = getAndroidUpdaterBridge();
+  if (androidBridge) {
+    try {
+      androidBridge.cancelUpdate();
+    } catch {
+      // ignore
+    }
+    return;
+  }
   if (!isTauriRuntime()) return;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
