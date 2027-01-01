@@ -1,0 +1,5831 @@
+{
+  "version": 1,
+  "id": "mycumskl-eeynt8",
+  "title": "The Legend of Ashitaka Princess Mononoke on STL Water Ocarina",
+  "subtitle": "Auto-recognized (Bb Major · 78 BPM)",
+  "composer": "Choi Joon-young (최준영)",
+  "arranger": "FNote Audio Recognizer",
+  "instrument": "ocarina-12",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 78,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": -2,
+  "measures": [
+    {
+      "id": "mycumskc-vsb49h",
+      "notes": [
+        {
+          "id": "mycumskc-qy3lc2",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-cravqj",
+          "midi": 62,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-x2re5t",
+          "midi": 67,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-zy3jbj",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-3x700a",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskc-m1mob3",
+          "midi": 39,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "mycumskc-niletn",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-qbsni5",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-v5xz3t",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-oj88ly",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            51
+          ]
+        },
+        {
+          "id": "mycumskc-gqd512",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ebmaj7",
+      "isBackingOnly": true,
+      "sectionLabel": "Intro"
+    },
+    {
+      "id": "mycumskc-cgn5gb",
+      "notes": [
+        {
+          "id": "mycumskc-uis7af",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskc-x6esyi",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-wakdzd",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-s9i7s2",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-r8hvmb",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "isCue": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskc-5o27dh",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-ehr20d",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-jbwp13",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-w2sdy8",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-cf6zjb",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            43,
+            48,
+            53
+          ]
+        },
+        {
+          "id": "mycumskc-4t9mcr",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-gqd3js",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            67
+          ]
+        },
+        {
+          "id": "mycumskc-1duz7s",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            65
+          ]
+        }
+      ],
+      "chord": "F",
+      "isBackingOnly": true
+    },
+    {
+      "id": "mycumskc-dkvm01",
+      "notes": [
+        {
+          "id": "mycumskc-p9x3x6",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-nmo42n",
+          "midi": 65,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-dgrx8b",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-ceci2m",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskc-xiksh8",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            67
+          ]
+        },
+        {
+          "id": "mycumskc-exdsp8",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            55,
+            67
+          ]
+        },
+        {
+          "id": "mycumskc-frjbrg",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            67
+          ]
+        },
+        {
+          "id": "mycumskc-xpi6uw",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-lu7g1a",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-yce1sa",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-xfde0s",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            51
+          ]
+        },
+        {
+          "id": "mycumskc-34te4n",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gm",
+      "isBackingOnly": true
+    },
+    {
+      "id": "mycumskc-81nv3e",
+      "notes": [
+        {
+          "id": "mycumskc-xkcz62",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-gl7kuo",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-6b1p1h",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-5raktu",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-2fiw57",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-jrg86q",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskc-dsxl5t",
+          "midi": 51,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskc-wymqa5",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48
+          ]
+        },
+        {
+          "id": "mycumskc-oovrtc",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-iwmc7r",
+          "midi": 45,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            46,
+            75
+          ]
+        },
+        {
+          "id": "mycumskc-9t6244",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-1f43xy",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            77
+          ]
+        }
+      ],
+      "chord": "F",
+      "isBackingOnly": true
+    },
+    {
+      "id": "mycumskc-16jxhg",
+      "notes": [
+        {
+          "id": "mycumskc-0jqdp4",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-cj9ifd",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-3xmly1",
+          "midi": 60,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-sa14j6",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-1nrvm2",
+          "midi": 63,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskc-1xjr6m",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            77
+          ]
+        },
+        {
+          "id": "mycumskc-yaddzd",
+          "midi": 41,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "harmonyMidis": [
+            77
+          ]
+        },
+        {
+          "id": "mycumskc-i2ehdc",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskc-7rpsl1",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            55
+          ]
+        },
+        {
+          "id": "mycumskc-1kxrs3",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            55,
+            67
+          ]
+        },
+        {
+          "id": "mycumskc-a3o2er",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        }
+      ],
+      "chord": "F",
+      "isBackingOnly": true
+    },
+    {
+      "id": "mycumskc-4k7i6a",
+      "notes": [
+        {
+          "id": "mycumskc-mjydot",
+          "midi": 63,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-xgh951",
+          "midi": 63,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-aevjn0",
+          "midi": 63,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-oqwpxx",
+          "midi": 60,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "isCue": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskc-secdcd",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskc-81saz0",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-59jn1s",
+          "midi": 67,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            70
+          ]
+        },
+        {
+          "id": "mycumskc-1th717",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskc-qgxex8",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            55,
+            75
+          ]
+        },
+        {
+          "id": "mycumskc-3q4su8",
+          "midi": 41,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskc-d327d7",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Eb",
+      "isBackingOnly": true
+    },
+    {
+      "id": "mycumskc-lyp8if",
+      "notes": [
+        {
+          "id": "mycumskc-r1coq1",
+          "midi": 60,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-dzqewh",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskc-dfpu9m",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "isCue": true
+        },
+        {
+          "id": "mycumskc-tt7ka8",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskc-h0023f",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            57
+          ]
+        },
+        {
+          "id": "mycumskc-xnp8xk",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            53,
+            60
+          ]
+        },
+        {
+          "id": "mycumskc-0rztgl",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskc-9m4g5t",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskc-0dbmir",
+          "midi": 41,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            53,
+            57,
+            84
+          ]
+        }
+      ],
+      "chord": "F",
+      "isBackingOnly": true,
+      "sectionLabel": "Ocarina / Wind Lead"
+    },
+    {
+      "id": "mycumskc-qcsqlc",
+      "notes": [
+        {
+          "id": "mycumskc-e9fq6l",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-d5jsko",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-bujqzy",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-tef3vz",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskc-z7fjln",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskc-djxxun",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            72
+          ]
+        },
+        {
+          "id": "mycumskc-lmikgg",
+          "midi": 62,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-a6loun",
+          "midi": 67,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-um99db",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-8nx5od",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            60
+          ]
+        },
+        {
+          "id": "mycumskc-8824vo",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumskc-o605qe",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-6d8j1y",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "F",
+      "sectionLabel": "Ocarina"
+    },
+    {
+      "id": "mycumskd-a2h255",
+      "notes": [
+        {
+          "id": "mycumskc-exp50n",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskc-819y0a",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-22gdu3",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-qskf2d",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-o6o2tj",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskc-gl2aqd",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskd-8g6k2j",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            57
+          ]
+        },
+        {
+          "id": "mycumskd-c35x57",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            57
+          ]
+        },
+        {
+          "id": "mycumskd-66v32w",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-3u801f",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-z7vxji",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskd-tulmzc",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskd-jnzeh6",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            58
+          ]
+        },
+        {
+          "id": "mycumskd-t22z5f",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53
+          ]
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskd-y23tft",
+      "notes": [
+        {
+          "id": "mycumskd-nxocxh",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-xd17bs",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-cg699u",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-5v5p2k",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-rcf0tf",
+          "midi": 89,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskd-im4c4f",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-cxj8ml",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-v8bqk4",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-sm22j5",
+          "midi": 62,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-f9bvpf",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            67
+          ]
+        },
+        {
+          "id": "mycumskd-z5v46t",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-v29kmt",
+          "midi": 60,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            65
+          ]
+        },
+        {
+          "id": "mycumskd-pjbayb",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskd-d421m0",
+      "notes": [
+        {
+          "id": "fix-b11-0",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b11-1",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b11-2",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b11-3",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b11-4",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b11-5",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskd-b6hi7s",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskd-2q4sx0",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskd-a26g3s",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskd-c0sl4h",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            65
+          ]
+        },
+        {
+          "id": "mycumskd-kv2qfw",
+          "midi": 36,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskd-q5hsrf",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskd-sgcofs",
+          "midi": 65,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Csus4"
+    },
+    {
+      "id": "mycumskd-n3qc3o",
+      "notes": [
+        {
+          "id": "mycumskd-nsj53n",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-a3acon",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-sjhg4r",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-sphkik",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskd-eamfld",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskd-sang0u",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60
+          ]
+        },
+        {
+          "id": "mycumskd-3kzf6r",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-eopdlp",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-95qog9",
+          "midi": 57,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-fqeisp",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            43,
+            58
+          ]
+        },
+        {
+          "id": "mycumskd-0ead8o",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskd-8hhbyc",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-0dxyv7",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Csus4"
+    },
+    {
+      "id": "mycumskd-2mb93y",
+      "notes": [
+        {
+          "id": "mycumskd-2u4nxc",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-r7dwuh",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-z27eoi",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-yrg3wj",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "mycumskd-ej0yui",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskd-1ilhzx",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-9bg0db",
+          "midi": 43,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            50,
+            55
+          ]
+        },
+        {
+          "id": "mycumskd-6xq3d2",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51
+          ]
+        },
+        {
+          "id": "mycumskd-3mbuii",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-2inf61",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-2hj1j1",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            63
+          ]
+        },
+        {
+          "id": "mycumskd-tvtak6",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            60
+          ]
+        }
+      ],
+      "chord": "Eb"
+    },
+    {
+      "id": "mycumskd-9l8grp",
+      "notes": [
+        {
+          "id": "fix-b14-0",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b14-1",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b14-2",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b14-3",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b14-4",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b14-5",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskd-swn8mz",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-kp1uyo",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            60
+          ]
+        },
+        {
+          "id": "mycumskd-agiyyz",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-7uym2a",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-wmpces",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            58
+          ]
+        },
+        {
+          "id": "mycumskd-huz80i",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskd-5pgt14",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-y0dih6",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "mycumskd-y5v989",
+      "notes": [
+        {
+          "id": "mycumskd-f2wnh4",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-mdudot",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-qc9zh4",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-es6f3b",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "mycumskd-foaa3t",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-29px0u",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskd-0fzcq2",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            58
+          ]
+        },
+        {
+          "id": "mycumskd-2141ss",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            43,
+            58
+          ]
+        },
+        {
+          "id": "mycumskd-3wion1",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-p3jy9d",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            65
+          ]
+        },
+        {
+          "id": "mycumskd-i63v1p",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-9fzayz",
+          "midi": 62,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            65
+          ]
+        },
+        {
+          "id": "mycumskd-ly5o2o",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            65
+          ]
+        },
+        {
+          "id": "mycumskd-17e677",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60,
+            63
+          ]
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskd-uii0o1",
+      "notes": [
+        {
+          "id": "mycumskd-9s6ao5",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskd-u3pqio",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskd-473jg7",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskd-f6r0cf",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-5rzekt",
+          "midi": 57,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            63
+          ]
+        },
+        {
+          "id": "mycumskd-g2plo1",
+          "midi": 57,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-3yczug",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskd-x0mo2q",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            45,
+            62
+          ]
+        },
+        {
+          "id": "mycumskd-3ppy9k",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-br4f56",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-tamitn",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumske-tyxj1e",
+      "notes": [
+        {
+          "id": "mycumskd-sciv3d",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskd-m5k1d8",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-qwqhfx",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-cme98k",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskd-w533z9",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumske-pht7et",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            45,
+            62
+          ]
+        },
+        {
+          "id": "mycumske-8gds5h",
+          "midi": 38,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            45,
+            62
+          ]
+        },
+        {
+          "id": "mycumske-uzrpf5",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumske-qmmqdy",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-j82xuf",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-0a53l9",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumske-e6elih",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "mycumske-xsstcb",
+      "notes": [
+        {
+          "id": "mycumske-mvzuxd",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumske-3jzshw",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-d2bxs8",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-7y9x8v",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumske-jm0a5a",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumske-dlpkpb",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-jrt5yw",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-5ald16",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-2tcfqm",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-mcyrb5",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            67,
+            69
+          ]
+        },
+        {
+          "id": "mycumske-jj9y3r",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62
+          ]
+        },
+        {
+          "id": "mycumske-9k68ol",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62
+          ]
+        },
+        {
+          "id": "mycumske-710wtx",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "mycumske-c9eoq7",
+      "notes": [
+        {
+          "id": "fix-b19-0",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b19-1",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b19-2",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b19-3",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b19-4",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b19-5",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumske-ozcztf",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-rjpvdo",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            62
+          ]
+        },
+        {
+          "id": "mycumske-26qg1j",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58,
+            62
+          ]
+        },
+        {
+          "id": "mycumske-myfi0g",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-s8g3ve",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-40swqo",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-urnkwr",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            58
+          ]
+        },
+        {
+          "id": "mycumske-3ljznu",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "mycumske-rbkxok",
+      "notes": [
+        {
+          "id": "fix-b20-0",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b20-1",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b20-2",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "fix-b20-3",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumske-f4cps2",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-e6ebfo",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-ih8w35",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumske-89i7b1",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51
+          ]
+        },
+        {
+          "id": "mycumske-du5ye4",
+          "midi": 57,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-hd455t",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-569yok",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62
+          ]
+        },
+        {
+          "id": "mycumske-urapm4",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumske-47u5ah",
+      "notes": [
+        {
+          "id": "mycumske-620igf",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "mycumske-560zci",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumske-vasc9f",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumske-cwa1ob",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-iwi4im",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            45,
+            62
+          ]
+        },
+        {
+          "id": "mycumske-1xrqjq",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            55
+          ]
+        },
+        {
+          "id": "mycumske-fq3n92",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumske-p3zgfq",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-ywj0i5",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumske-xh8iao",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            41,
+            58
+          ]
+        },
+        {
+          "id": "mycumske-yel1he",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60
+          ]
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskf-7c1rv0",
+      "notes": [
+        {
+          "id": "mycumske-pjzu0t",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-dyviyj",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-qyce4c",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-eky54a",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-4v5kwl",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-jklv4v",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumske-1hxhy9",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskf-l40pvq",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            60
+          ]
+        },
+        {
+          "id": "mycumskf-xfb8xn",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53
+          ]
+        },
+        {
+          "id": "mycumskf-4qfsk5",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-cznrvm",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-bpq9ec",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-fvlllm",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-enauxe",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-tt33w1",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gm7"
+    },
+    {
+      "id": "mycumskf-n7301z",
+      "notes": [
+        {
+          "id": "mycumskf-jf2ull",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-wycshe",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-p1fm0u",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskf-mp1j8z",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-thanp2",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskf-fcote8",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-pf0gwv",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            67
+          ]
+        },
+        {
+          "id": "mycumskf-l5nb1h",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-y2do9p",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-pd85dk",
+          "midi": 51,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-xe2qc9",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            60
+          ]
+        },
+        {
+          "id": "mycumskf-nuji2f",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Eb"
+    },
+    {
+      "id": "mycumskf-zm0u7m",
+      "notes": [
+        {
+          "id": "mycumskf-f3at08",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-lxjrtk",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-fyrute",
+          "midi": 82,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskf-955c28",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            60
+          ]
+        },
+        {
+          "id": "mycumskf-1r4wn3",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-3r0w1v",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-c9dchh",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-p360hq",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-8hhekl",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-yuhd79",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-h7nr6c",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskf-mk6cpy",
+      "notes": [
+        {
+          "id": "mycumskf-etx41z",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-5f6253",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-je7bas",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-ohbxus",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        },
+        {
+          "id": "mycumskf-gtky21",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskf-un3aoo",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskf-4hasl6",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58,
+            67
+          ]
+        },
+        {
+          "id": "mycumskf-p85x3a",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60,
+            67
+          ]
+        },
+        {
+          "id": "mycumskf-m8c1on",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-x8212t",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-cufkd9",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60,
+            67
+          ]
+        },
+        {
+          "id": "mycumskf-389md6",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60,
+            67
+          ]
+        },
+        {
+          "id": "mycumskf-poc6zz",
+          "midi": 60,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62,
+            67
+          ]
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskf-glrl1p",
+      "notes": [
+        {
+          "id": "fix-b26-0",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b26-1",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b26-2",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b26-3",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b26-4",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b26-5",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskf-poic27",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-jt8nw0",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-6cohv6",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-i2rvg0",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-c8u02t",
+          "midi": 38,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            43,
+            62
+          ]
+        },
+        {
+          "id": "mycumskf-sbqeij",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskf-yh0qiz",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            58
+          ]
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskg-hziyo1",
+      "notes": [
+        {
+          "id": "mycumskf-1irfao",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskf-7qqgvs",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskf-f8r85k",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskf-y7bqqx",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskg-dvg1lj",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskg-3ztp0w",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            45,
+            62
+          ]
+        },
+        {
+          "id": "mycumskg-9bmc1r",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-o60a9n",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskg-r3ds3j",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskg-t8mxni",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskg-sifmhl",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53
+          ]
+        },
+        {
+          "id": "mycumskg-5wp0k1",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskg-cb69sn",
+      "notes": [
+        {
+          "id": "mycumskg-29z1pw",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskg-d2oltm",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskg-t7yt9v",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskg-95aky0",
+          "midi": 38,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "harmonyMidis": [
+            50
+          ]
+        },
+        {
+          "id": "mycumskg-ison02",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60
+          ]
+        },
+        {
+          "id": "mycumskg-64negh",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumskg-11up4e",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-8028pl",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-83gfzm",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskg-uljkid",
+      "notes": [
+        {
+          "id": "fix-b29-0",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b29-1",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b29-2",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b29-3",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b29-4",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b29-5",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskg-slk92s",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            57
+          ]
+        },
+        {
+          "id": "mycumskg-bgdx72",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            57
+          ]
+        },
+        {
+          "id": "mycumskg-yj0zkm",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-mkcjh4",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-nowb1q",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskg-zvo9h3",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskg-m7w78u",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            70
+          ]
+        },
+        {
+          "id": "mycumskg-dnblld",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskg-cc4x3n",
+      "notes": [
+        {
+          "id": "fix-b30-0",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b30-1",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b30-2",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b30-3",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b30-4",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "fix-b30-5",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskg-7ivydx",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskg-zmab62",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-n9148y",
+          "midi": 62,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-cmzrxq",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            43,
+            67
+          ]
+        },
+        {
+          "id": "mycumskg-ljshhg",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-0juaoj",
+          "midi": 60,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            65
+          ]
+        },
+        {
+          "id": "mycumskg-z3bhh1",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-janrnb",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskg-9tpy9s",
+      "notes": [
+        {
+          "id": "fix-b31-0",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b31-1",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b31-2",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b31-3",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b31-4",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b31-5",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b31-6",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskg-16933h",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskg-jd3icr",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            38,
+            62
+          ]
+        },
+        {
+          "id": "mycumskg-tvdy6f",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            65
+          ]
+        },
+        {
+          "id": "mycumskg-88iy4l",
+          "midi": 36,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskg-om8r10",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskg-5b2aqr",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            65
+          ]
+        },
+        {
+          "id": "mycumskg-8u5kop",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60
+          ]
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "mycumskg-5kb1iy",
+      "notes": [
+        {
+          "id": "mycumskg-67trv6",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-q6zk6t",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-l9bmoz",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskg-opa9uf",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskg-pzldwi",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-sgzttb",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-z2y79y",
+          "midi": 57,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-xj30y2",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskg-0gkzok",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskg-hr4ybd",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-9pf5wc",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskg-vj2i8d",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "mycumskh-zxs3sh",
+      "notes": [
+        {
+          "id": "fix-b33-0",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b33-1",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b33-2",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "fix-b33-3",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskh-dg0bw9",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            58
+          ]
+        },
+        {
+          "id": "mycumskh-vcfn3v",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            58
+          ]
+        },
+        {
+          "id": "mycumskh-gok10c",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-b3clwz",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskh-5v3eos",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-h81u8n",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumskh-oxhmvi",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumskh-md16ma",
+          "midi": 57,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60
+          ]
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskh-empihg",
+      "notes": [
+        {
+          "id": "fix-b34-0",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b34-1",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b34-2",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b34-3",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b34-4",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b34-5",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskh-5vy4wj",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53
+          ]
+        },
+        {
+          "id": "mycumskh-ugu45x",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            60
+          ]
+        },
+        {
+          "id": "mycumskh-5lx2w1",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-hwf1gc",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            58
+          ]
+        },
+        {
+          "id": "mycumskh-n438mi",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-eq7wt1",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskh-84rbye",
+          "midi": 43,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            53,
+            58
+          ]
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskh-jco3iy",
+      "notes": [
+        {
+          "id": "mycumskh-9hncpx",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-irk8ak",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-mcvn1p",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "mycumskh-2d3imh",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-1qp6db",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskh-5iu78l",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskh-iqyqbo",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-g5xenj",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62,
+            65
+          ]
+        },
+        {
+          "id": "mycumskh-je7hfq",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-vpfr8a",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62,
+            65
+          ]
+        },
+        {
+          "id": "mycumskh-n234np",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-7ujka5",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            65
+          ]
+        },
+        {
+          "id": "mycumskh-3ctinu",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskh-7nkhxo",
+      "notes": [
+        {
+          "id": "mycumskh-853ac8",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-egdjzj",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskh-tzaubz",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        },
+        {
+          "id": "mycumskh-4cdtrj",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskh-uiaw39",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            63
+          ]
+        },
+        {
+          "id": "mycumskh-njrwor",
+          "midi": 57,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-n7herw",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskh-vyuso6",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            45,
+            62
+          ]
+        },
+        {
+          "id": "mycumskh-v9i3h3",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-awjeig",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-xvy5j1",
+          "midi": 53,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumski-7r2aqf",
+      "notes": [
+        {
+          "id": "mycumskh-uunxlc",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskh-a6yrff",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-wlz0iy",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-qyi9lg",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskh-cud59n",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskh-hydsxg",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumski-29ck10",
+          "midi": 45,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumski-z5886s",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumski-dwg8nl",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-2gnwc3",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-a2hrk1",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-vpbv6c",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            58
+          ]
+        },
+        {
+          "id": "mycumski-wpr20w",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "mycumski-ygy7ve",
+      "notes": [
+        {
+          "id": "fix-b38-0",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b38-1",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b38-2",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b38-3",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b38-4",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b38-5",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b38-6",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumski-9dwi4d",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-7w280b",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-ybstx8",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumski-so0r95",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            62
+          ]
+        },
+        {
+          "id": "mycumski-enrzrk",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-74oup6",
+          "midi": 62,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-aq8f9g",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-scpofp",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "mycumski-sr1b31",
+      "notes": [
+        {
+          "id": "fix-b39-0",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b39-1",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b39-2",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b39-3",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b39-4",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b39-5",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b39-6",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumski-35u3ei",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            62
+          ]
+        },
+        {
+          "id": "mycumski-5jzcjs",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-3hfv5s",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62
+          ]
+        },
+        {
+          "id": "mycumski-uq1n3m",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            74
+          ]
+        },
+        {
+          "id": "mycumski-swbb0c",
+          "midi": 58,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-4ucbso",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            72
+          ]
+        },
+        {
+          "id": "mycumski-lh7mp0",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            58
+          ]
+        },
+        {
+          "id": "mycumski-qot6s4",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "mycumski-7o72db",
+      "notes": [
+        {
+          "id": "fix-b40-0",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b40-1",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b40-2",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "fix-b40-3",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b40-4",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumski-vser4v",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-0s50ql",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumski-hd2iff",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-ctg45g",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            57
+          ]
+        },
+        {
+          "id": "mycumski-3x1ikg",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-tvjz53",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62
+          ]
+        },
+        {
+          "id": "mycumski-qigeaa",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-jj5ert",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumski-wn3b75",
+      "notes": [
+        {
+          "id": "mycumski-gm7ch8",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-zi9vzz",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumski-6q6o3u",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-s3uomg",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-1i17gk",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumski-f3xxg9",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            45,
+            62
+          ]
+        },
+        {
+          "id": "mycumski-bwfzp1",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumski-ot62yc",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-yoygt2",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumski-et71e9",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-qnx34u",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            60
+          ]
+        },
+        {
+          "id": "mycumski-a5f1eh",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            60
+          ]
+        },
+        {
+          "id": "mycumski-icymui",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            60
+          ]
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "mycumski-m18zwx",
+      "notes": [
+        {
+          "id": "fix-b42-0",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b42-1",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b42-2",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b42-3",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b42-4",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumski-ibqh5y",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-rwxhhr",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumski-9xxapg",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-9gwl4s",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            67
+          ]
+        },
+        {
+          "id": "mycumski-g9l921",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-1lal0h",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumski-24qq1v",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-b6dn1u",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58,
+            62
+          ]
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskj-zqlrxv",
+      "notes": [
+        {
+          "id": "mycumski-nimgl4",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-1mmkjq",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumski-5jpw9l",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumski-ujhnn9",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskj-jbkcvi",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            60
+          ]
+        },
+        {
+          "id": "mycumskj-7fb3us",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumskj-egbc1s",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51
+          ]
+        },
+        {
+          "id": "mycumskj-b07v58",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumskj-f4kil9",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskj-30grdp",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            60
+          ]
+        },
+        {
+          "id": "mycumskj-jsmrba",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            60
+          ]
+        },
+        {
+          "id": "mycumskj-d0uwmi",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            60
+          ]
+        }
+      ],
+      "chord": "Eb"
+    },
+    {
+      "id": "mycumskj-7poyba",
+      "notes": [
+        {
+          "id": "fix-b44-0",
+          "midi": 82,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "fix-b44-1",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b44-2",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskj-v5p4ld",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskj-0i1wjd",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumskj-juyqm8",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskj-saxtzs",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            70
+          ]
+        },
+        {
+          "id": "mycumskj-0b8rk3",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            58
+          ]
+        },
+        {
+          "id": "mycumskj-blqz1w",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskj-xp22m2",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            58
+          ]
+        },
+        {
+          "id": "mycumskj-dx92gf",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskj-mi33ff",
+      "notes": [
+        {
+          "id": "mycumskj-ij5je4",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskj-ajztq0",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "mycumskj-r0c71l",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskj-3b1xk6",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            67
+          ]
+        },
+        {
+          "id": "mycumskj-lfm9jl",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskj-250xgr",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskj-864p0e",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            67
+          ]
+        },
+        {
+          "id": "mycumskj-rzxzp7",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskj-racl62",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            67
+          ]
+        },
+        {
+          "id": "mycumskj-rzuigf",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            62
+          ]
+        },
+        {
+          "id": "mycumskj-b7i2nm",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ab"
+    },
+    {
+      "id": "mycumskj-93oxxm",
+      "notes": [
+        {
+          "id": "fix-b46-0",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b46-1",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b46-2",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b46-3",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        },
+        {
+          "id": "fix-b46-4",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskj-g06mk3",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskj-6h4d8l",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskj-fd7faw",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskj-uq3u95",
+          "midi": 38,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskj-ml9aha",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            60
+          ]
+        },
+        {
+          "id": "mycumskj-vkelyv",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            58
+          ]
+        },
+        {
+          "id": "mycumskj-we2a68",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskj-78vp4k",
+      "notes": [
+        {
+          "id": "mycumskj-vh12pe",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskj-6uj3zd",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskj-tllexi",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskj-m0jrm2",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskj-6pkb3v",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskj-37mfnw",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskj-xs251i",
+          "midi": 36,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskj-kobdcd",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskj-ajnvhu",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskj-hzpqq5",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53
+          ]
+        },
+        {
+          "id": "mycumskj-jrzxne",
+          "midi": 38,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskk-x94fje",
+      "notes": [
+        {
+          "id": "mycumskj-683i3v",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskj-uyi9ka",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskj-zqtvbd",
+          "midi": 38,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskj-uoc57l",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            58
+          ]
+        },
+        {
+          "id": "mycumskj-7l1rt3",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58,
+            63
+          ]
+        },
+        {
+          "id": "mycumskk-8qcln5",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            63
+          ]
+        },
+        {
+          "id": "mycumskk-lxem3i",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-lbn3dk",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            60
+          ]
+        },
+        {
+          "id": "mycumskk-zg8lmn",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Eb"
+    },
+    {
+      "id": "mycumskk-4iumfr",
+      "notes": [
+        {
+          "id": "fix-b49-0",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b49-1",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b49-2",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b49-3",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b49-4",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-5zmety",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            60
+          ]
+        },
+        {
+          "id": "mycumskk-l3qm3p",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-5o63o8",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            58
+          ]
+        },
+        {
+          "id": "mycumskk-n4246z",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-nbiumb",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            58
+          ]
+        },
+        {
+          "id": "mycumskk-r6q40b",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            70
+          ]
+        },
+        {
+          "id": "mycumskk-9seubm",
+          "midi": 53,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            58
+          ]
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "mycumskk-djvagc",
+      "notes": [
+        {
+          "id": "mycumskk-xs5zcg",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-s9tu07",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-46cxdk",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "mycumskk-z73wll",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-tifxxm",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-k8ie1b",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskk-glsxzu",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-5flpz5",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62,
+            70
+          ]
+        },
+        {
+          "id": "mycumskk-wne9x0",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            65
+          ]
+        },
+        {
+          "id": "mycumskk-1hnj9w",
+          "midi": 62,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            65
+          ]
+        },
+        {
+          "id": "mycumskk-5jar4h",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-d5za6v",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            63
+          ]
+        },
+        {
+          "id": "mycumskk-y7d0zx",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskk-za98b0",
+      "notes": [
+        {
+          "id": "fix-b51-0",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b51-1",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b51-2",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "fix-b51-3",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-u4md3u",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            63
+          ]
+        },
+        {
+          "id": "mycumskk-24c84v",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57,
+            62
+          ]
+        },
+        {
+          "id": "mycumskk-oh0h1t",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-dqw0lc",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-g2igk0",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-2ij6nw",
+          "midi": 45,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "mycumskk-9pcbri",
+      "notes": [
+        {
+          "id": "fix-b52-0",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b52-1",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "fix-b52-2",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "fix-b52-3",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-zjqxox",
+          "midi": 45,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskk-8mfbc9",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumskk-0kpzc8",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-o9tuok",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            58
+          ]
+        },
+        {
+          "id": "mycumskk-wh2uho",
+          "midi": 46,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-0ctky9",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskk-zwaiua",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-xwzzb6",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Eb"
+    },
+    {
+      "id": "mycumskk-fg2x5p",
+      "notes": [
+        {
+          "id": "fix-b53-0",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b53-1",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b53-2",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "fix-b53-3",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "fix-b53-4",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-ao28gi",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            48,
+            57
+          ]
+        },
+        {
+          "id": "mycumskk-wq6du3",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        },
+        {
+          "id": "mycumskk-21wanj",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            57
+          ]
+        },
+        {
+          "id": "mycumskk-pqpp8b",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55
+          ]
+        },
+        {
+          "id": "mycumskk-ysy5k5",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53
+          ]
+        },
+        {
+          "id": "mycumskk-3skvok",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            70
+          ]
+        },
+        {
+          "id": "mycumskk-fxk7l3",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-aad811",
+          "midi": 55,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "mycumskk-nxg7fs",
+      "notes": [
+        {
+          "id": "mycumskk-w1uzc7",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-mc2dmo",
+          "midi": 89,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskk-6dxyfr",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskk-1o4uau",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-ywboml",
+          "midi": 62,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-wzreku",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60,
+            65
+          ]
+        },
+        {
+          "id": "mycumskk-08o7lt",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-3yruek",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            65
+          ]
+        },
+        {
+          "id": "mycumskk-8na57e",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-l79m9l",
+          "midi": 36,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskk-cx2qok",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        }
+      ],
+      "chord": "Dm7"
+    },
+    {
+      "id": "mycumskk-pj6yeg",
+      "notes": [
+        {
+          "id": "mycumskk-j1idn6",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-s1ey9x",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskk-711p15",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-dqn45r",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-gip77w",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-go8xrb",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-djf33w",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-4fvykk",
+          "midi": 50,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            62,
+            65
+          ]
+        },
+        {
+          "id": "mycumskk-uqffqk",
+          "midi": 36,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            48,
+            60
+          ]
+        },
+        {
+          "id": "mycumskk-i2z1lp",
+          "midi": 38,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            50,
+            62
+          ]
+        },
+        {
+          "id": "mycumskk-gf095t",
+          "midi": 53,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            65
+          ]
+        },
+        {
+          "id": "mycumskk-qa3zfu",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            60
+          ]
+        },
+        {
+          "id": "mycumskk-xavjlr",
+          "midi": 48,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-iskg42",
+          "midi": 57,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            58
+          ]
+        }
+      ],
+      "chord": "Dm7"
+    },
+    {
+      "id": "mycumskk-lf5tou",
+      "notes": [
+        {
+          "id": "mycumskk-bxqu7c",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "mycumskk-o6ynvm",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-fa3d53",
+          "midi": 39,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            51,
+            58
+          ]
+        },
+        {
+          "id": "mycumskk-i5xolt",
+          "midi": 51,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumskk-utxjrm",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            46,
+            63
+          ]
+        },
+        {
+          "id": "mycumskk-xz43ds",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            63,
+            70
+          ]
+        },
+        {
+          "id": "mycumskk-bvb0pc",
+          "midi": 63,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            67,
+            70
+          ]
+        },
+        {
+          "id": "mycumskk-zt1hhx",
+          "midi": 63,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            67,
+            70
+          ]
+        },
+        {
+          "id": "mycumskk-6ezihs",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            67
+          ]
+        }
+      ],
+      "chord": "Eb"
+    },
+    {
+      "id": "mycumskk-cpx0db",
+      "notes": [
+        {
+          "id": "fix-b57-0",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "fix-b57-1",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-98s794",
+          "midi": 39,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            46,
+            70
+          ]
+        },
+        {
+          "id": "mycumskk-ah15ao",
+          "midi": 39,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            51,
+            63
+          ]
+        },
+        {
+          "id": "mycumskk-c1krhk",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            60
+          ]
+        },
+        {
+          "id": "mycumskk-xp4qhb",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53
+          ]
+        },
+        {
+          "id": "mycumskk-5k3xxl",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            53,
+            72
+          ]
+        },
+        {
+          "id": "mycumskk-5nnpbz",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            67
+          ]
+        },
+        {
+          "id": "mycumskk-6g4dza",
+          "midi": 41,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            72
+          ]
+        }
+      ],
+      "chord": "F",
+      "sectionLabel": "Outro (Backing)"
+    },
+    {
+      "id": "mycumskk-amg22w",
+      "notes": [
+        {
+          "id": "fix-b58-0",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ]
+    },
+    {
+      "id": "mycumskk-cffs7v",
+      "notes": [
+        {
+          "id": "mycumskk-bjxh6t",
+          "midi": null,
+          "isRest": true,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "mycumskk-yftypq",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskk-p4im63",
+          "midi": 41,
+          "isRest": false,
+          "duration": "half",
+          "harmonyMidis": [
+            53,
+            72
+          ]
+        },
+        {
+          "id": "mycumskk-vzji6o",
+          "midi": 67,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "mycumskk-vz1vek",
+          "midi": 41,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "harmonyMidis": [
+            53,
+            62
+          ]
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "mycumskl-gs9htd",
+      "notes": [
+        {
+          "id": "mycumskk-k3ggr4",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "mycumskk-f5gec0",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        }
+      ],
+      "backingNotes": [
+        {
+          "id": "mycumskl-mczmgu",
+          "midi": 43,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "harmonyMidis": [
+            55,
+            58
+          ]
+        },
+        {
+          "id": "mycumskl-bvv2a2",
+          "midi": 43,
+          "isRest": false,
+          "duration": "half",
+          "tied": true,
+          "harmonyMidis": [
+            55,
+            62
+          ]
+        },
+        {
+          "id": "mycumskl-qvycrh",
+          "midi": 43,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            55,
+            62
+          ]
+        }
+      ],
+      "chord": "Gm"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": false,
+  "showChords": true,
+  "showGuitarChords": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "piano",
+    "style": "off",
+    "volume": 0.72,
+    "leadVolume": 0.92,
+    "muteLead": false,
+    "muteBacking": false
+  },
+  "showBackingTrack": true,
+  "hideBackingOnSheet": false,
+  "track2Clef": "bass",
+  "backingTrackVoice": "piano"
+}
