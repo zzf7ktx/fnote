@@ -2810,6 +2810,22 @@ export default function App() {
             )}
             <button
               type="button"
+              className={`ribbon-btn ${score.showJianpu ? "is-active" : ""}`}
+              onClick={() => {
+                const next = !score.showJianpu;
+                handleUpdateScore({ showJianpu: next });
+                showToast(
+                  next
+                    ? "Jianpu (1 2 3 5 6) numbered notation ON"
+                    : "Jianpu numbered notation OFF"
+                );
+              }}
+              title="Toggle Jianpu (movable-Do numbered musical notation: 1 2 3 5 6)"
+            >
+              123 Jianpu
+            </button>
+            <button
+              type="button"
               className={`ribbon-btn coach-toggle-btn ${coachEnabled ? "is-active" : ""}`}
               onClick={() => {
                 setCoachEnabled((v) => {
@@ -3194,6 +3210,22 @@ export default function App() {
               <option value="minimal">Chords / Lyrics</option>
             )}
           </select>
+          <button
+            type="button"
+            className={`ribbon-btn ${score.showJianpu ? "is-active" : ""}`}
+            onClick={() => {
+              const next = !score.showJianpu;
+              handleUpdateScore({ showJianpu: next });
+              showToast(
+                next
+                  ? "Jianpu (1 2 3 5 6) numbered notation ON"
+                  : "Jianpu numbered notation OFF"
+              );
+            }}
+            title="Toggle Jianpu (movable-Do numbered musical notation: 1 2 3 5 6)"
+          >
+            123 Jianpu
+          </button>
           {availableBarsPerRow.length > 1 && (
             <select
               className="ribbon-select"

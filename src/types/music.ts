@@ -195,6 +195,8 @@ export interface ScoreDocument {
   showFingeringTabs: boolean;
   showLyrics: boolean;
   showStaff: boolean;
+  /** Show Jianpu (numbered musical notation: 1 2 3 5 6) row beneath note names */
+  showJianpu?: boolean;
   showChords?: boolean;
   /** Show 6-string guitar chord fretboard diagrams in a strip below the header */
   showGuitarChords?: boolean;

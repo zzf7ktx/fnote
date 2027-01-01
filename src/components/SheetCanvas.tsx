@@ -13,6 +13,7 @@ import {
 import { getGuitarStringFret, INSTRUMENT_KEYS, INSTRUMENTS } from "../music/fingerings";
 import { parseMeasureChords } from "../music/chords";
 import { applyCapoToChord, getUniqueScoreChords } from "../music/guitarChords";
+import { getJianpuDurationDecor, midiToJianpu } from "../music/jianpu";
 import { FingeringDiagram } from "./FingeringDiagram";
 import { GuitarChordDiagram } from "./GuitarChordDiagram";
 
@@ -791,6 +792,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
     score.instrument === "tin-whistle";
   const isGuitarLead = score.instrument === "guitar";
   const noteNameH = score.showNoteNames ? 20 : 0;
+  const jianpuH = score.showJianpu ? 30 : 0;
   const tabH = score.showFingeringTabs ? (isTallWindLead ? 66 : isGuitarLead ? 52 : 54) : 0;
   const lyricH = score.showLyrics ? 22 : 0;
 
@@ -850,7 +852,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
       (score.showStaff
         ? (hasAnyChords ? 54 : 40) + (hasSectionInRow ? 22 : 0)
         : (hasAnyChords ? 28 : 14) + (hasSectionInRow ? 22 : 0)) + extraLeadAbove;
-    const leadSectionH = topPad + staffH + postStaffPad + extraPostStaff + noteNameH + tabH + lyricH;
+    const leadSectionH = topPad + staffH + postStaffPad + extraPostStaff + noteNameH + jianpuH + tabH + lyricH;
 
     const extraT2Above = Math.max(0, (maxT2Pos - 9) * HALF_SPACE);
     const track2TopPad = 26 + extraT2Above;
@@ -1130,8 +1132,9 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
             const rowDrawnW = preambleW + measureW * row.items.length;
 
             const noteNameY = staffBottomY + postStaffPad + rl.extraPostStaff + 12;
-            const tabY = staffBottomY + postStaffPad + rl.extraPostStaff + noteNameH + 2;
-            const lyricY = staffBottomY + postStaffPad + rl.extraPostStaff + noteNameH + tabH + 14;
+            const jianpuY = staffBottomY + postStaffPad + rl.extraPostStaff + noteNameH + 15;
+            const tabY = staffBottomY + postStaffPad + rl.extraPostStaff + noteNameH + jianpuH + 2;
+            const lyricY = staffBottomY + postStaffPad + rl.extraPostStaff + noteNameH + jianpuH + tabH + 14;
 
             const track2StaffTopY = rowY + rl.leadSectionH + rl.track2TopPad;
             const track2StaffBottomY = track2StaffTopY + track2StaffH;
@@ -2593,6 +2596,109 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                                 )}
                               </text>
                             )}
+
+                            {/* Jianpu (Numbered Musical Notation) */}
+                            {score.showJianpu && (() => {
+                              const jp = midiToJianpu(
+                                ev.isRest ? null : ev.midi,
+                                activeKeyFifths,
+                                ev.accidentalPref
+                              );
+                              const decor = getJianpuDurationDecor(
+                                ev.duration,
+                                ev.dotted,
+                                ev.doubleDotted
+                              );
+                              const jpFontSize = noteCount >= 8 ? 11.5 : 13;
+                              const jpColor = ev.isRest ? "#a39482" : activeColor;
+                              const accGlyph =
+                                jp.accidental === "#" ? "♯" : jp.accidental === "b" ? "♭" : "";
+                              const dotCount = Math.min(Math.abs(jp.octaveOffset), 2);
+                              const dotStep = 3.2;
+                              const baseTopY = jianpuY - jpFontSize + 1.5;
+                              const baseBotY = jianpuY + 4 + (decor.underlines > 0 ? decor.underlines * 2.5 : 0);
+                              const suffixText =
+                                !ev.isRest && decor.dashes > 0
+                                  ? decor.dashes === 1
+                                    ? " -"
+                                    : " - - -"
+                                  : "";
+                              const dotText =
+                                decor.dots === 2 ? "··" : decor.dots === 1 ? "·" : "";
+                              return (
+                                <g className="jianpu-glyph">
+                                  {/* Accidental */}
+                                  {accGlyph && !ev.isRest && (
+                                    <text
+                                      x={nx - (jpFontSize * 0.42)}
+                                      y={jianpuY - jpFontSize * 0.35}
+                                      textAnchor="end"
+                                      fontSize={jpFontSize * 0.68}
+                                      fontWeight={700}
+                                      fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+                                      fill={jpColor}
+                                    >
+                                      {accGlyph}
+                                    </text>
+                                  )}
+                                  {/* Main degree digit (1..7 or 0) */}
+                                  <text
+                                    x={nx}
+                                    y={jianpuY}
+                                    textAnchor="middle"
+                                    fontSize={jpFontSize}
+                                    fontWeight={isSelected || isPlaying ? 800 : 700}
+                                    fontFamily="'JetBrains Mono', 'Plus Jakarta Sans', system-ui, sans-serif"
+                                    fill={jpColor}
+                                  >
+                                    {jp.digit}
+                                    {(dotText || suffixText) && (
+                                      <tspan fontSize={jpFontSize * 0.85} fontWeight={600}>
+                                        {dotText}
+                                        {suffixText}
+                                      </tspan>
+                                    )}
+                                  </text>
+                                  {/* Underlines for 8th / 16th / 32nd */}
+                                  {Array.from({ length: decor.underlines }).map((_, ui) => (
+                                    <line
+                                      key={`jpu-${ui}`}
+                                      x1={nx - 5.5}
+                                      y1={jianpuY + 2.5 + ui * 2.5}
+                                      x2={nx + 5.5}
+                                      y2={jianpuY + 2.5 + ui * 2.5}
+                                      stroke={jpColor}
+                                      strokeWidth={1.15}
+                                      strokeLinecap="round"
+                                    />
+                                  ))}
+                                  {/* Octave dots above (high) */}
+                                  {jp.octaveOffset > 0 &&
+                                    !ev.isRest &&
+                                    Array.from({ length: dotCount }).map((_, di) => (
+                                      <circle
+                                        key={`jpda-${di}`}
+                                        cx={nx}
+                                        cy={baseTopY - di * dotStep}
+                                        r={1.35}
+                                        fill={jpColor}
+                                      />
+                                    ))}
+                                  {/* Octave dots below (low) */}
+                                  {jp.octaveOffset < 0 &&
+                                    !ev.isRest &&
+                                    Array.from({ length: dotCount }).map((_, di) => (
+                                      <circle
+                                        key={`jpdb-${di}`}
+                                        cx={nx}
+                                        cy={baseBotY + di * dotStep}
+                                        r={1.35}
+                                        fill={jpColor}
+                                      />
+                                    ))}
+                                </g>
+                              );
+                            })()}
 
                             {/* Synced Instrument Fingering Diagram OR 6-String Guitar TAB Fret Numbers */}
                             {score.showFingeringTabs && !isCueNote && !ev.isRest && ev.midi !== null && (
