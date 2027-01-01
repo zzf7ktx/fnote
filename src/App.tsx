@@ -1313,6 +1313,97 @@ export default function App() {
     [commitScore, score.measures]
   );
 
+  const barCompareTimerRef = useRef<number | null>(null);
+  const cancelPendingBarCompare = useCallback(() => {
+    if (barCompareTimerRef.current !== null) {
+      window.clearTimeout(barCompareTimerRef.current);
+      barCompareTimerRef.current = null;
+    }
+  }, []);
+
+  const handlePlayMeasureSynth = useCallback(
+    (measureId: string) => {
+      cancelPendingBarCompare();
+      const idx = score.measures.findIndex((m) => m.id === measureId);
+      if (idx < 0) return;
+      setIsPaused(false);
+      setIsPlaying(true);
+      setPlayingNoteId(null);
+      setPlayingBackingNoteId(null);
+      synth.playSingleMeasure(
+        score,
+        idx,
+        (noteId, track) => {
+          if (track === "backing") setPlayingBackingNoteId(noteId);
+          else setPlayingNoteId(noteId);
+        },
+        () => {
+          setIsPlaying(false);
+          setPlayingNoteId(null);
+          setPlayingBackingNoteId(null);
+        }
+      );
+    },
+    [cancelPendingBarCompare, score]
+  );
+
+  const handlePlayMeasureAudio = useCallback(
+    (measureId: string) => {
+      cancelPendingBarCompare();
+      if (!externalAudio?.url) {
+        showToast("Attach a reference MP3/WAV in Backing tab first");
+        return;
+      }
+      const idx = score.measures.findIndex((m) => m.id === measureId);
+      if (idx < 0) return;
+      setIsPaused(false);
+      setIsPlaying(true);
+      setPlayingNoteId(null);
+      setPlayingBackingNoteId(null);
+      synth.playBarAudioSlice(score, idx, externalAudio, () => {
+        setIsPlaying(false);
+      });
+    },
+    [cancelPendingBarCompare, externalAudio, score, showToast]
+  );
+
+  const handleCompareMeasureAB = useCallback(
+    (measureId: string) => {
+      cancelPendingBarCompare();
+      if (!externalAudio?.url) {
+        handlePlayMeasureSynth(measureId);
+        return;
+      }
+      const idx = score.measures.findIndex((m) => m.id === measureId);
+      if (idx < 0) return;
+      showToast(`Bar ${idx + 1}: Reference MP3 → Synth`);
+      setIsPaused(false);
+      setIsPlaying(true);
+      setPlayingNoteId(null);
+      setPlayingBackingNoteId(null);
+      synth.playBarAudioSlice(score, idx, externalAudio, () => {
+        barCompareTimerRef.current = window.setTimeout(() => {
+          barCompareTimerRef.current = null;
+          setIsPlaying(true);
+          synth.playSingleMeasure(
+            score,
+            idx,
+            (noteId, track) => {
+              if (track === "backing") setPlayingBackingNoteId(noteId);
+              else setPlayingNoteId(noteId);
+            },
+            () => {
+              setIsPlaying(false);
+              setPlayingNoteId(null);
+              setPlayingBackingNoteId(null);
+            }
+          );
+        }, 180);
+      });
+    },
+    [cancelPendingBarCompare, externalAudio, handlePlayMeasureSynth, score, showToast]
+  );
+
   const handleTranspose = useCallback(
     (semitones: number, updateKey: boolean) => {
       commitScore((prev) => transposeScore(prev, semitones, updateKey));
@@ -3971,6 +4062,9 @@ export default function App() {
               onDuplicateMeasure={handleDuplicateMeasure}
               onClearMeasure={handleClearMeasure}
               onDeleteMeasure={handleDeleteMeasure}
+              onPlayMeasureSynth={handlePlayMeasureSynth}
+              onPlayMeasureAudio={handlePlayMeasureAudio}
+              onCompareMeasureAB={handleCompareMeasureAB}
               onTranspose={handleTranspose}
               onAutoFit={handleAutoFit}
             />

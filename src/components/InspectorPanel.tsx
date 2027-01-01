@@ -9,6 +9,7 @@ import {
   Headphones,
   Mic,
   Music,
+  Play,
   Plus,
   Sparkles,
   Square,
@@ -82,6 +83,9 @@ interface InspectorPanelProps {
   onDuplicateMeasure: (measureId: string) => void;
   onClearMeasure: (measureId: string) => void;
   onDeleteMeasure: (measureId: string) => void;
+  onPlayMeasureSynth?: (measureId: string) => void;
+  onPlayMeasureAudio?: (measureId: string) => void;
+  onCompareMeasureAB?: (measureId: string) => void;
   onTranspose: (semitones: number, updateKey: boolean) => void;
   onAutoFit: () => void;
 }
@@ -206,6 +210,9 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onDuplicateMeasure,
   onClearMeasure,
   onDeleteMeasure,
+  onPlayMeasureSynth,
+  onPlayMeasureAudio,
+  onCompareMeasureAB,
   onTranspose,
   onAutoFit,
 }) => {
@@ -1231,6 +1238,38 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   />
                   <span>Pickup / Anacrusis Bar</span>
                 </label>
+
+                <div className="btn-grid-2" style={{ marginBottom: 6 }}>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    onClick={() => onPlayMeasureSynth?.(selectedMeasure.id)}
+                    title="Audition this bar only with the built-in synth"
+                  >
+                    <Play size={12} /> Play Bar
+                  </button>
+                  {externalAudio?.url && (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-chip"
+                        onClick={() => onPlayMeasureAudio?.(selectedMeasure.id)}
+                        title="Play the matching slice from the attached reference MP3/WAV"
+                      >
+                        <Headphones size={12} /> Hear MP3
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-chip"
+                        style={{ gridColumn: "1 / -1" }}
+                        onClick={() => onCompareMeasureAB?.(selectedMeasure.id)}
+                        title="Play the reference MP3 bar slice first, then the synth bar for direct A/B pitch comparison"
+                      >
+                        <AudioWaveform size={12} /> A/B Compare (MP3 → Synth)
+                      </button>
+                    </>
+                  )}
+                </div>
 
                 <div className="btn-grid-2">
                   <button

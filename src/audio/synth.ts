@@ -2263,6 +2263,112 @@ class WindSynthEngine {
   }
 
   /**
+   * Compute the exact [startSec, durationSec] playback window for a single measure at score tempo.
+   */
+  public getMeasureTimeWindow(
+    score: ScoreDocument,
+    measureIndex: number
+  ): { startSec: number; durationSec: number } {
+    const safeIdx = Math.max(0, Math.min(score.measures.length - 1, measureIndex));
+    const backing: BackingConfig = {
+      ...DEFAULT_BACKING_CONFIG,
+      ...(score.backing ?? {}),
+    };
+    const { totalDurationSec, skippedSec } = this.buildScoreEvents(
+      score,
+      safeIdx,
+      false,
+      backing,
+      safeIdx,
+      0
+    );
+    return {
+      startSec: skippedSec,
+      durationSec: Math.max(0.25, totalDurationSec - 0.12),
+    };
+  }
+
+  /**
+   * Play a single measure using synthesized lead & backing voices (no external MP3).
+   */
+  public playSingleMeasure(
+    score: ScoreDocument,
+    measureIndex: number,
+    onNoteChange?: (noteId: string | null, track?: "lead" | "backing") => void,
+    onComplete?: () => void
+  ): void {
+    const safeIdx = Math.max(0, Math.min(score.measures.length - 1, measureIndex));
+    this.playScore(score, {
+      startMeasureIndex: safeIdx,
+      endMeasureIndex: safeIdx,
+      metronome: false,
+      loop: false,
+      externalAudio: null,
+      onNoteChange,
+      onComplete,
+    });
+  }
+
+  /**
+   * Play only the slice of an attached external MP3/WAV matching a single measure.
+   */
+  public playBarAudioSlice(
+    score: ScoreDocument,
+    measureIndex: number,
+    externalAudio: ExternalAudioTrackState,
+    onComplete?: () => void
+  ): void {
+    this.haltActiveAudio();
+    this.isPausedFlag = false;
+    this.pausedAtSec = 0;
+    const gen = this.playGeneration;
+    this.isPlayingFlag = true;
+
+    const { startSec, durationSec } = this.getMeasureTimeWindow(score, measureIndex);
+    const rate = Math.max(0.5, Math.min(2.0, externalAudio.playbackRate ?? 1.0));
+    const fileStart = Math.max(0, externalAudio.offsetSec + startSec * rate);
+    const slicePlayMs = Math.max(200, Math.round(durationSec * 1000));
+
+    void this.ensureContextReady().then(({ ctx, bus }) => {
+      if (!this.isPlayingFlag || this.playGeneration !== gen) return;
+      if (!externalAudio.url) {
+        this.stop();
+        onComplete?.();
+        return;
+      }
+
+      const el = new Audio(externalAudio.url);
+      el.crossOrigin = "anonymous";
+      el.volume = 1.0;
+      el.playbackRate = rate;
+      if ("preservesPitch" in el) {
+        (el as HTMLAudioElement & { preservesPitch: boolean }).preservesPitch = true;
+      }
+      this.audioEl = el;
+
+      try {
+        this.attachExternalAudioGraph(ctx, bus, el, {
+          ...externalAudio,
+          muted: false,
+          volume: Math.max(0.35, externalAudio.volume),
+        });
+      } catch {
+        el.volume = Math.max(0.35, Math.min(1, externalAudio.volume));
+      }
+
+      el.currentTime = Math.min(externalAudio.durationSec || 9999, fileStart);
+      el.play().catch(() => {});
+
+      const stopTimer = window.setTimeout(() => {
+        if (!this.isPlayingFlag || this.playGeneration !== gen) return;
+        this.stop();
+        onComplete?.();
+      }, slicePlayMs);
+      this.timers.push(stopTimer);
+    });
+  }
+
+  /**
    * Play the full score using a rock-solid 50ms Web Audio lookahead scheduler
    * with seamless pause/resume and optional A-B bar loop + count-in support.
    */
