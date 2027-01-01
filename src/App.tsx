@@ -90,6 +90,20 @@ import { SelectionState, SheetCanvas } from "./components/SheetCanvas";
 import { PitchPalette } from "./components/PitchPalette";
 import { InspectorPanel } from "./components/InspectorPanel";
 import { LibraryPanel, LibrarySourceTab } from "./components/LibraryPanel";
+import {
+  createSetlist,
+  deleteSetlist,
+  exportLibraryPack,
+  getScoreKey,
+  loadPracticeStore,
+  mergePracticeStores,
+  parseLibraryPack,
+  PracticeStoreData,
+  recordPracticeResult,
+  savePracticeStore,
+  toggleFavorite,
+  toggleScoreInSetlist,
+} from "./library/practiceStore";
 import { BookCover } from "./components/BookCover";
 import { FingeringDiagram } from "./components/FingeringDiagram";
 import { GuitarChordDiagram } from "./components/GuitarChordDiagram";
@@ -244,6 +258,17 @@ export default function App() {
   );
   const [showLibrary, setShowLibrary] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth > 960 : true
+  );
+  const [practiceStore, setPracticeStore] = useState<PracticeStoreData>(() => loadPracticeStore());
+  const updatePracticeStore = useCallback(
+    (updater: (prev: PracticeStoreData) => PracticeStoreData) => {
+      setPracticeStore((prev) => {
+        const next = updater(prev);
+        savePracticeStore(next);
+        return next;
+      });
+    },
+    []
   );
   const [showMobileInspector, setShowMobileInspector] = useState(false);
   const [showMobileMoreMenu, setShowMobileMoreMenu] = useState(false);
@@ -1656,8 +1681,19 @@ export default function App() {
       return report;
     });
     setShowReviewModal(true);
+    updatePracticeStore((prev) =>
+      recordPracticeResult(prev, {
+        scoreKey: getScoreKey({ title: score.title, id: score.id }),
+        title: score.title || "Untitled",
+        instrument: score.instrument,
+        accuracyPct: Math.round(report.overallScore),
+        grade: report.grade,
+        timestampMs: Date.now(),
+        tempo: effectiveBpm,
+      })
+    );
     showToast(`Take reviewed — Score: ${report.overallScore}/100 (Grade ${report.grade})`);
-  }, [appMode, cancelCoachSession, guitarPlayMode, practiceSpeed, score, showToast]);
+  }, [appMode, cancelCoachSession, guitarPlayMode, practiceSpeed, score, showToast, updatePracticeStore]);
 
   const startCoachTakeFrom = useCallback(
     async (startMeasureIndex: number) => {
@@ -3452,6 +3488,59 @@ export default function App() {
               void (librarySource === "shared" ? refreshSharedLibrary() : refreshLibrary())
             }
             onSaveCurrentToLibrary={handleSaveCurrentToLibrary}
+            practiceStore={practiceStore}
+            onToggleFavorite={(scoreKey) => {
+              updatePracticeStore((prev) => toggleFavorite(prev, scoreKey));
+            }}
+            onCreateSetlist={(name) => {
+              updatePracticeStore((prev) => createSetlist(prev, name).store);
+              showToast(`Created setlist "${name}"`);
+            }}
+            onDeleteSetlist={(setlistId) => {
+              updatePracticeStore((prev) => deleteSetlist(prev, setlistId));
+              showToast("Deleted setlist");
+            }}
+            onToggleScoreInSetlist={(setlistId, scoreKey) => {
+              updatePracticeStore((prev) => toggleScoreInSetlist(prev, setlistId, scoreKey));
+            }}
+            onExportPack={() => {
+              const slug = getScoreKey({ title: score.title, id: score.id });
+              const json = exportLibraryPack(practiceStore, [
+                { fileName: `${slug}.fnote.json`, score },
+              ]);
+              const blob = new Blob([json], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `fnote-backup-${new Date().toISOString().slice(0, 10)}.fnote-pack.json`;
+              a.click();
+              window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+              showToast("Exported .fnote-pack.json backup");
+            }}
+            onImportPack={(file) => {
+              void file.text().then((raw) => {
+                try {
+                  const pack = parseLibraryPack(raw);
+                  updatePracticeStore((prev) => mergePracticeStores(prev, pack.practiceStore));
+                  if (pack.scores.length > 0 && window.confirm(`Open "${pack.scores[0].score.title}" from this backup pack?`)) {
+                    const loaded = pack.scores[0].score;
+                    setScore(loaded);
+                    setHistoryPast([]);
+                    setHistoryFuture([]);
+                    setSelection({
+                      measureId: loaded.measures[0]?.id ?? null,
+                      noteId: loaded.measures[0]?.notes[0]?.id ?? null,
+                      track: "lead",
+                    });
+                  }
+                  showToast(
+                    `Imported pack: ${pack.practiceStore.favorites.length} fav, ${pack.practiceStore.setlists.length} setlist(s), ${pack.practiceStore.history.length} take(s)`
+                  );
+                } catch (err) {
+                  showToast(err instanceof Error ? err.message : "Could not import pack");
+                }
+              });
+            }}
           />
         )}
 

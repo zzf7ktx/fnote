@@ -1,17 +1,31 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
+  ChevronDown,
+  ChevronRight,
+  Download,
   FolderCog,
   FolderOpen,
   Globe,
+  History,
   Link2,
+  ListMusic,
   Music2,
+  Plus,
   RefreshCw,
   RotateCcw,
   Save,
   Search,
+  Star,
+  Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { LibraryItem } from "../library/libraryService";
+import {
+  getBestHistoryForScore,
+  getScoreKey,
+  PracticeStoreData,
+} from "../library/practiceStore";
 import { INSTRUMENT_KEYS, INSTRUMENTS } from "../music/fingerings";
 import { InstrumentKey, InstrumentType } from "../types/music";
 
@@ -38,6 +52,13 @@ interface LibraryPanelProps {
   onResetDefaultFolder: () => void;
   onRefresh: () => void;
   onSaveCurrentToLibrary: () => void;
+  practiceStore: PracticeStoreData;
+  onToggleFavorite: (scoreKey: string) => void;
+  onCreateSetlist: (name: string) => void;
+  onDeleteSetlist: (setlistId: string) => void;
+  onToggleScoreInSetlist: (setlistId: string, scoreKey: string) => void;
+  onExportPack: () => void;
+  onImportPack: (file: File) => void;
 }
 
 export const LibraryPanel: React.FC<LibraryPanelProps> = ({
@@ -61,20 +82,39 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
   onResetDefaultFolder,
   onRefresh,
   onSaveCurrentToLibrary,
+  practiceStore,
+  onToggleFavorite,
+  onCreateSetlist,
+  onDeleteSetlist,
+  onToggleScoreInSetlist,
+  onExportPack,
+  onImportPack,
 }) => {
   const [query, setQuery] = useState("");
-  const [filterCat, setFilterCat] = useState<"all" | "ocarina" | "flute" | "whistle" | "guitar">("all");
+  const [filterCat, setFilterCat] = useState<"all" | "fav" | "ocarina" | "flute" | "whistle" | "guitar">("all");
+  const [selectedSetlistId, setSelectedSetlistId] = useState<string>("");
+  const [addingSetlist, setAddingSetlist] = useState(false);
+  const [newSetlistName, setNewSetlistName] = useState("");
+  const [showHistory, setShowHistory] = useState(false);
   const [editingPath, setEditingPath] = useState(false);
   const [pathDraft, setPathDraft] = useState(folderLabel);
   const [editingServer, setEditingServer] = useState(false);
   const [serverDraft, setServerDraft] = useState(sharedServerUrl);
+  const packInputRef = useRef<HTMLInputElement | null>(null);
 
   const items = activeSource === "shared" ? sharedItems : localItems;
   const loading = activeSource === "shared" ? sharedLoading : localLoading;
+  const activeSetlist = useMemo(
+    () => practiceStore.setlists.find((s) => s.id === selectedSetlistId) ?? null,
+    [practiceStore.setlists, selectedSetlistId]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
+      const sk = getScoreKey(item);
+      if (filterCat === "fav" && !practiceStore.favorites.includes(sk)) return false;
+      if (activeSetlist && !activeSetlist.scoreKeys.includes(sk)) return false;
       const isFlute = item.instrument === "sao-truc-6" || item.instrument === "sao-truc-10";
       const isWhistle = item.instrument === "tin-whistle" || item.instrument === "recorder";
       const isGuitar = item.instrument === "guitar";
@@ -90,7 +130,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
         item.fileName.toLowerCase().includes(q)
       );
     });
-  }, [filterCat, items, query]);
+  }, [activeSetlist, filterCat, items, practiceStore.favorites, query]);
 
   const serverDisplay =
     sharedServerUrl ||
@@ -287,13 +327,21 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <div className="btn-grid-5" style={{ marginTop: 6 }}>
+        <div className="btn-grid-5 lib-cat-row" style={{ marginTop: 6 }}>
           <button
             type="button"
             className={`btn-chip ${filterCat === "all" ? "is-active" : ""}`}
             onClick={() => setFilterCat("all")}
           >
             All
+          </button>
+          <button
+            type="button"
+            className={`btn-chip ${filterCat === "fav" ? "is-active" : ""}`}
+            onClick={() => setFilterCat("fav")}
+            title="Show favorited songs"
+          >
+            ★ Fav
           </button>
           <button
             type="button"
@@ -314,7 +362,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
             className={`btn-chip ${filterCat === "whistle" ? "is-active" : ""}`}
             onClick={() => setFilterCat("whistle")}
           >
-            Whistle
+            Wind
           </button>
           <button
             type="button"
@@ -324,6 +372,71 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
             Guitar
           </button>
         </div>
+
+        {/* Setlists Bar */}
+        <div className="lib-setlist-bar">
+          <ListMusic size={12} className="lib-setlist-icon" />
+          <select
+            className="lib-setlist-select"
+            value={selectedSetlistId}
+            onChange={(e) => setSelectedSetlistId(e.target.value)}
+            aria-label="Filter by Setlist"
+          >
+            <option value="">All Setlists</option>
+            {practiceStore.setlists.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.scoreKeys.length})
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="icon-btn-sm"
+            onClick={() => setAddingSetlist((v) => !v)}
+            title="Create a new setlist"
+          >
+            <Plus size={12} />
+          </button>
+          {activeSetlist && (
+            <button
+              type="button"
+              className="icon-btn-sm"
+              onClick={() => {
+                onDeleteSetlist(activeSetlist.id);
+                setSelectedSetlistId("");
+              }}
+              title={`Delete setlist "${activeSetlist.name}"`}
+            >
+              <Trash2 size={12} />
+            </button>
+          )}
+        </div>
+        {addingSetlist && (
+          <form
+            className="path-edit-form"
+            style={{ marginTop: 5 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (newSetlistName.trim()) {
+                onCreateSetlist(newSetlistName.trim());
+                setNewSetlistName("");
+                setAddingSetlist(false);
+              }
+            }}
+          >
+            <input
+              type="text"
+              className="text-input"
+              placeholder="Setlist name (e.g. Ghibli Night)"
+              value={newSetlistName}
+              onChange={(e) => setNewSetlistName(e.target.value)}
+              autoFocus
+            />
+            <button type="submit" className="btn-chip is-active">
+              Add
+            </button>
+          </form>
+        )}
       </div>
 
       {/* Song List */}
@@ -343,10 +456,10 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
         ) : filtered.length === 0 ? (
           <div className="library-empty">
             {activeSource === "shared" ? (
-              <>No shared sheets published yet.</>
+              <>No matching shared sheets.</>
             ) : (
               <>
-                No sheets found in this folder.
+                No matching sheets found.
                 <br />
                 Click <strong>Save Current Sheet to Library</strong> or drop{" "}
                 <code>.fnote.json</code> / <code>.musicxml</code> files here.
@@ -358,18 +471,67 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
             const isActive = activeFilePath === item.filePath;
             const instDef = INSTRUMENTS[item.instrument as InstrumentType];
             const keyCfg = INSTRUMENT_KEYS[item.instrumentKey as InstrumentKey];
+            const sk = getScoreKey(item);
+            const isFav = practiceStore.favorites.includes(sk);
+            const inSetlist = activeSetlist ? activeSetlist.scoreKeys.includes(sk) : false;
+            const best = getBestHistoryForScore(practiceStore, sk);
             return (
-              <button
+              <div
                 key={item.filePath}
-                type="button"
+                role="button"
+                tabIndex={0}
                 className={`library-card ${isActive ? "is-active" : ""}`}
                 onClick={() => onOpenItem(item)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onOpenItem(item);
+                  }
+                }}
               >
                 <div className="library-card-top">
                   <span className="library-card-title">{item.title}</span>
-                  <span className={`format-pill fmt-${item.format}`}>
-                    {item.format === "fnote" ? "FNote" : "XML"}
-                  </span>
+                  <div className="lib-card-badges">
+                    {best && (
+                      <span
+                        className="lib-grade-pill"
+                        title={`Best Coach Take: Grade ${best.grade} (${best.accuracyPct}%) at ${best.tempo} BPM`}
+                      >
+                        {best.grade} · {best.accuracyPct}%
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className={`lib-fav-btn ${isFav ? "is-fav" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleFavorite(sk);
+                      }}
+                      title={isFav ? "Remove from Favorites" : "Add to Favorites"}
+                    >
+                      <Star size={12} fill={isFav ? "currentColor" : "none"} />
+                    </button>
+                    {activeSetlist && (
+                      <button
+                        type="button"
+                        className={`lib-fav-btn ${inSetlist ? "is-fav" : ""}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleScoreInSetlist(activeSetlist.id, sk);
+                        }}
+                        title={
+                          inSetlist
+                            ? `Remove from "${activeSetlist.name}"`
+                            : `Add to "${activeSetlist.name}"`
+                        }
+                      >
+                        {inSetlist ? "✓" : "+"}
+                      </button>
+                    )}
+                    <span className={`format-pill fmt-${item.format}`}>
+                      {item.format === "fnote" ? "FNote" : "XML"}
+                    </span>
+                  </div>
                 </div>
                 {item.subtitle && (
                   <div className="library-card-sub">{item.subtitle}</div>
@@ -383,10 +545,68 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
                     ♩={item.tempo} · {item.measureCount} bars
                   </span>
                 </div>
-              </button>
+              </div>
             );
           })
         )}
+      </div>
+
+      {/* Collapsible Recent Practice History + Library Pack Backup */}
+      <div className="lib-footer-box">
+        {practiceStore.history.length > 0 && (
+          <div className="lib-history-wrap">
+            <button
+              type="button"
+              className="lib-history-toggle"
+              onClick={() => setShowHistory((v) => !v)}
+            >
+              {showHistory ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+              <History size={12} />
+              <span>Practice History ({practiceStore.history.length})</span>
+            </button>
+            {showHistory && (
+              <div className="lib-history-list">
+                {practiceStore.history.slice(0, 5).map((h) => (
+                  <div key={h.id} className="lib-history-row">
+                    <span className="lib-history-title">{h.title}</span>
+                    <span className="lib-grade-pill">
+                      {h.grade} · {h.accuracyPct}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <div className="lib-pack-actions">
+          <button
+            type="button"
+            className="btn-chip"
+            onClick={onExportPack}
+            title="Export Favorites, Setlists, Practice History, and current score to a portable .fnote-pack.json backup"
+          >
+            <Download size={12} /> Export Pack
+          </button>
+          <button
+            type="button"
+            className="btn-chip"
+            onClick={() => packInputRef.current?.click()}
+            title="Import a .fnote-pack.json backup from another device (Windows ↔ Android)"
+          >
+            <Upload size={12} /> Import Pack
+          </button>
+          <input
+            ref={packInputRef}
+            type="file"
+            accept=".json,.fnote-pack.json"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onImportPack(f);
+              e.target.value = "";
+            }}
+          />
+        </div>
       </div>
     </aside>
   );
