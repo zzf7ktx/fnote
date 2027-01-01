@@ -5753,3 +5753,187 @@ body,
   background: var(--celadon-soft);
   color: var(--celadon-dark);
 }
+
+/* ---------- Live Chromatic Breath Tuner & Wait-for-Note ---------- */
+.tuner-modal {
+  max-width: 440px;
+}
+
+.tuner-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.tuner-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  color: var(--danger);
+  padding: 18px 8px;
+}
+
+.tuner-readout {
+  text-align: center;
+  padding: 12px 24px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  min-width: 210px;
+}
+
+.tuner-readout.is-in-tune {
+  border-color: var(--celadon);
+  background: var(--celadon-soft);
+}
+
+.tuner-note-big {
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.0;
+  color: var(--text-primary);
+}
+
+.tuner-metrics {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tuner-metrics .is-green {
+  color: var(--celadon-dark);
+  font-weight: 700;
+}
+
+.tuner-meter-wrap {
+  width: 100%;
+}
+
+.tuner-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.tuner-meter-track {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.tuner-sweet-spot {
+  position: absolute;
+  left: 35%;
+  width: 30%;
+  top: 0;
+  bottom: 0;
+  background: rgba(15, 118, 110, 0.22);
+}
+
+.tuner-center-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--celadon-dark);
+}
+
+.tuner-needle {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: left 70ms linear;
+}
+
+.tuner-needle.is-in-tune {
+  background: var(--celadon-dark);
+}
+
+.tuner-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tuner-hint.is-in-tune {
+  color: var(--celadon-dark);
+}
+
+.tuner-fingering-preview {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: #fffdf9;
+}
+
+.wait-mode-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--celadon);
+  background: var(--bg-card);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+
+.wait-hud-target,
+.wait-hud-heard {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.wait-hud-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.wait-hud-target strong {
+  font-size: 18px;
+  color: var(--celadon-dark);
+}
+
+.wait-hud-heard strong {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.wait-hud-bar,
+.wait-hud-cents,
+.wait-hud-progress {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}

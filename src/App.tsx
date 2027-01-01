@@ -11,6 +11,7 @@ import {
   FileJson,
   FileText,
   FolderOpen,
+  Gauge,
   Guitar,
   Headphones,
   Keyboard,
@@ -93,6 +94,8 @@ import { BookCover } from "./components/BookCover";
 import { FingeringDiagram } from "./components/FingeringDiagram";
 import { GuitarChordDiagram } from "./components/GuitarChordDiagram";
 import { PracticeReviewModal } from "./components/PracticeReviewModal";
+import { liveTuner, LiveTunerReading } from "./audio/liveTuner";
+import { TunerModal } from "./components/TunerModal";
 import { UpdateModal } from "./components/UpdateModal";
 import {
   APP_VERSION,
@@ -265,6 +268,11 @@ export default function App() {
   const [showChartModal, setShowChartModal] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [showTunerModal, setShowTunerModal] = useState(false);
+  const [waitModeActive, setWaitModeActive] = useState(false);
+  const [waitQueueIdx, setWaitQueueIdx] = useState(0);
+  const [waitReading, setWaitReading] = useState<LiveTunerReading | null>(null);
+  const waitHoldSinceRef = useRef<number | null>(null);
   const [stageDark, setStageDark] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem("fnote.stageDark") === "1";
@@ -1310,6 +1318,115 @@ export default function App() {
     [commitScore, showToast]
   );
 
+  // Build Wait-for-Note pitched target queue
+  const waitTargets = useMemo(() => {
+    const startBarIdx = abLoopEnabled
+      ? Math.max(0, Math.min(score.measures.length - 1, Math.min(abLoopStart, abLoopEnd) - 1))
+      : selectedMeasure
+      ? Math.max(0, score.measures.findIndex((m) => m.id === selectedMeasure.id))
+      : 0;
+    const endBarIdx = abLoopEnabled
+      ? Math.max(startBarIdx, Math.min(score.measures.length - 1, Math.max(abLoopStart, abLoopEnd) - 1))
+      : score.measures.length - 1;
+    const mode = score.notationMode ?? "transposing";
+    const items: Array<{
+      noteId: string;
+      barNumber: number;
+      writtenMidi: number;
+      soundingMidi: number;
+      label: string;
+    }> = [];
+    let skipTieMidi: number | null = null;
+    for (let mi = startBarIdx; mi <= endBarIdx; mi++) {
+      const m = score.measures[mi];
+      if (!m || m.isBackingOnly) continue;
+      for (const n of m.notes) {
+        if (n.isRest || n.isCue || n.midi === null) {
+          skipTieMidi = null;
+          continue;
+        }
+        if (skipTieMidi !== null && n.midi === skipTieMidi) {
+          skipTieMidi = n.tied ? n.midi : null;
+          continue;
+        }
+        const soundingMidi = getSoundingMidi(n.midi, score.instrument, score.instrumentKey, mode);
+        const spelled = spellMidiNote(n.midi, m.keyFifths ?? score.keyFifths);
+        items.push({
+          noteId: n.id,
+          barNumber: mi + 1,
+          writtenMidi: n.midi,
+          soundingMidi,
+          label: `${spelled.letter}${spelled.accidental === "#" ? "♯" : spelled.accidental === "b" ? "♭" : ""}${spelled.octave}`,
+        });
+        skipTieMidi = n.tied ? n.midi : null;
+      }
+    }
+    return items;
+  }, [abLoopEnabled, abLoopEnd, abLoopStart, score, selectedMeasure]);
+
+  const stopWaitMode = useCallback(() => {
+    setWaitModeActive(false);
+    setWaitReading(null);
+    waitHoldSinceRef.current = null;
+    liveTuner.stop();
+    setPlayingNoteId(null);
+  }, []);
+
+  const toggleWaitMode = useCallback(async () => {
+    if (waitModeActive) {
+      stopWaitMode();
+      return;
+    }
+    if (waitTargets.length === 0) {
+      showToast("No lead notes found in this section for Wait-for-Note.");
+      return;
+    }
+    synth.stop();
+    setIsPlaying(false);
+    setIsPaused(false);
+    setWaitQueueIdx(0);
+    setPlayingNoteId(waitTargets[0].noteId);
+    waitHoldSinceRef.current = null;
+    try {
+      await liveTuner.start((r) => setWaitReading(r));
+      setWaitModeActive(true);
+    } catch (err) {
+      showToast(`Microphone unavailable: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }, [showToast, stopWaitMode, waitModeActive, waitTargets]);
+
+  useEffect(() => {
+    if (!waitModeActive) return;
+    const target = waitTargets[waitQueueIdx];
+    if (!target) {
+      stopWaitMode();
+      showToast("Wait-for-Note complete! Great job!");
+      return;
+    }
+    setPlayingNoteId(target.noteId);
+    if (waitReading && waitReading.clarity >= 0.72) {
+      const diffCents = Math.abs((waitReading.midiFloat - target.soundingMidi) * 100);
+      if (diffCents <= 45) {
+        const now = performance.now();
+        if (waitHoldSinceRef.current === null) {
+          waitHoldSinceRef.current = now;
+        } else if (now - waitHoldSinceRef.current >= 85) {
+          waitHoldSinceRef.current = null;
+          setWaitQueueIdx((idx) => idx + 1);
+        }
+      } else {
+        waitHoldSinceRef.current = null;
+      }
+    } else {
+      waitHoldSinceRef.current = null;
+    }
+  }, [showToast, stopWaitMode, waitModeActive, waitQueueIdx, waitReading, waitTargets]);
+
+  // Stop Wait Mode if user leaves Play mode
+  useEffect(() => {
+    if (appMode !== "play" && waitModeActive) stopWaitMode();
+  }, [appMode, stopWaitMode, waitModeActive]);
+
   const handleAutoFit = useCallback(() => {
     const res = findBestAutoFitShift(score);
     if (res.shift === 0) {
@@ -2023,7 +2140,15 @@ export default function App() {
           onChooseFolder={() => void handleChooseLibraryFolder()}
           onCheckUpdates={() => void handleCheckUpdates(true)}
         />
-        {showUpdateModal && (
+        {showTunerModal && (
+        <TunerModal
+          instrument={score.instrument}
+          instrumentKey={score.instrumentKey}
+          notationMode={score.notationMode}
+          onClose={() => setShowTunerModal(false)}
+        />
+      )}
+      {showUpdateModal && (
           <UpdateModal
             checking={checkingUpdate}
             error={updateError}
@@ -2507,6 +2632,17 @@ export default function App() {
             <>
               <button
                 type="button"
+                className="top-btn"
+                onClick={() => {
+                  if (waitModeActive) stopWaitMode();
+                  setShowTunerModal(true);
+                }}
+                title="Open live Chromatic Breath Tuner"
+              >
+                <Gauge size={14} /> Tuner
+              </button>
+              <button
+                type="button"
                 className={`top-btn ${stageDark ? "is-active-stage" : ""}`}
                 onClick={() => setStageDark((v) => !v)}
                 title={stageDark ? "Switch to Parchment Light Mode" : "Switch to Dark / Stage Mode"}
@@ -2835,6 +2971,14 @@ export default function App() {
                 </button>
               </div>
             )}
+            <button
+              type="button"
+              className={`ribbon-btn ${waitModeActive ? "is-active" : ""}`}
+              onClick={() => void toggleWaitMode()}
+              title="Pause playhead on each note until you play the matching pitch into your microphone"
+            >
+              <Mic size={14} /> {waitModeActive ? "Stop Wait" : "Wait Mode"}
+            </button>
             <button
               type="button"
               className={`ribbon-btn ${stageDualView ? "is-active" : ""}`}
@@ -3954,6 +4098,14 @@ export default function App() {
           onAttachGuitarAsBacking={handleAttachCoachGuitarAsBacking}
         />
       )}
+      {showTunerModal && (
+        <TunerModal
+          instrument={score.instrument}
+          instrumentKey={score.instrumentKey}
+          notationMode={score.notationMode}
+          onClose={() => setShowTunerModal(false)}
+        />
+      )}
       {showUpdateModal && (
         <UpdateModal
           checking={checkingUpdate}
@@ -3962,6 +4114,39 @@ export default function App() {
           onRecheck={() => void handleCheckUpdates(true)}
           onClose={() => setShowUpdateModal(false)}
         />
+      )}
+
+      {/* Wait-for-Note Live HUD */}
+      {waitModeActive && waitTargets[waitQueueIdx] && (
+        <div className="wait-mode-hud" data-editor-only="true">
+          <div className="wait-hud-target">
+            <span className="wait-hud-label">PLAY</span>
+            <strong>{waitTargets[waitQueueIdx].label}</strong>
+            <span className="wait-hud-bar">Bar {waitTargets[waitQueueIdx].barNumber}</span>
+          </div>
+          <div className="wait-hud-heard">
+            <span className="wait-hud-label">HEARD</span>
+            <strong>{waitReading ? waitReading.noteLabel : "—"}</strong>
+            <span className="wait-hud-cents">
+              {waitReading
+                ? `${waitReading.centsOff > 0 ? "+" : ""}${waitReading.centsOff}¢`
+                : "Listening…"}
+            </span>
+          </div>
+          <div className="wait-hud-progress">
+            {waitQueueIdx + 1} / {waitTargets.length}
+          </div>
+          <button
+            type="button"
+            className="ab-chip-btn"
+            onClick={() => setWaitQueueIdx((i) => i + 1)}
+          >
+            Skip
+          </button>
+          <button type="button" className="ab-chip-btn" onClick={stopWaitMode}>
+            Stop
+          </button>
+        </div>
       )}
 
       {/* Toast Notification */}
