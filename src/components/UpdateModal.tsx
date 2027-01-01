@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Download,
@@ -10,9 +10,13 @@ import {
 } from "lucide-react";
 import {
   APP_VERSION,
+  cancelAppUpdateInstall,
+  canSelfUpdateInApp,
+  installAppUpdateInPlace,
   openExternalUrl,
   RELEASES_PAGE_URL,
   UpdateCheckResult,
+  UpdateInstallProgress,
 } from "../services/updater";
 
 interface UpdateModalProps {
@@ -36,6 +40,20 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   onClose,
 }) => {
   const [openingName, setOpeningName] = useState<string | null>(null);
+  const [canSelfUpdate, setCanSelfUpdate] = useState(false);
+  const [installing, setInstalling] = useState(false);
+  const [installProgress, setInstallProgress] = useState<UpdateInstallProgress | null>(null);
+  const [installError, setInstallError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void canSelfUpdateInApp().then((ok) => {
+      if (active) setCanSelfUpdate(ok);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleOpenLink = async (url: string, label: string) => {
     setOpeningName(label);
@@ -48,15 +66,54 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
     }
   };
 
+  const handleInstallInPlace = async () => {
+    if (!result?.recommendedAsset || installing) return;
+    setInstalling(true);
+    setInstallError(null);
+    setInstallProgress({
+      pct: 0,
+      downloadedBytes: 0,
+      totalBytes: result.recommendedAsset.sizeBytes || 0,
+      stage: "Preparing update...",
+    });
+    try {
+      await installAppUpdateInPlace(result.recommendedAsset, (p) => {
+        setInstallProgress(p);
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/cancelled/i.test(msg)) {
+        setInstallError(msg);
+      }
+      setInstalling(false);
+      setInstallProgress(null);
+    }
+  };
+
+  const handleCancelInstall = () => {
+    void cancelAppUpdateInstall();
+  };
+
+  const handleSafeClose = () => {
+    if (installing) return;
+    onClose();
+  };
+
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" onClick={handleSafeClose}>
       <div className="modal-card update-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
             <h2>FNote App Updates</h2>
             <p className="modal-subtitle">Installed version: v{APP_VERSION}</p>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} title="Close">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={handleSafeClose}
+            disabled={installing}
+            title="Close"
+          >
             <X size={16} />
           </button>
         </div>
@@ -98,25 +155,88 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               </div>
 
               {result.recommendedAsset && result.hasUpdate && (
-                <button
-                  type="button"
-                  className="update-download-primary"
-                  onClick={() =>
-                    void handleOpenLink(
-                      result.recommendedAsset!.downloadUrl,
-                      result.recommendedAsset!.name
+                <>
+                  {canSelfUpdate ? (
+                    installing ? (
+                      <div className="update-install-progress">
+                        <div className="update-install-progress-head">
+                          <strong>{installProgress?.stage || "Downloading update..."}</strong>
+                          <span>
+                            {installProgress && installProgress.totalBytes > 0
+                              ? `${formatSize(installProgress.downloadedBytes)} / ${formatSize(
+                                  installProgress.totalBytes
+                                )} · ${installProgress.pct}%`
+                              : `${installProgress?.pct ?? 0}%`}
+                          </span>
+                        </div>
+                        <div className="update-progress-track">
+                          <div
+                            className="update-progress-fill"
+                            style={{ width: `${Math.max(2, installProgress?.pct ?? 0)}%` }}
+                          />
+                        </div>
+                        <div className="update-install-progress-foot">
+                          <span>FNote will restart automatically once verified.</span>
+                          {(installProgress?.pct ?? 0) < 97 && (
+                            <button
+                              type="button"
+                              className="update-cancel-btn"
+                              onClick={handleCancelInstall}
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="update-primary-wrap">
+                        <button
+                          type="button"
+                          className="update-download-primary"
+                          onClick={() => void handleInstallInPlace()}
+                        >
+                          <Sparkles size={16} />
+                          {`Update & Restart Now (v${result.latestVersion}${
+                            result.recommendedAsset.sizeBytes > 0
+                              ? ` · ${formatSize(result.recommendedAsset.sizeBytes)}`
+                              : ""
+                          })`}
+                        </button>
+                        <p className="update-install-note">
+                          Downloads &amp; upgrades in-place automatically — no need to uninstall or
+                          re-download HD models.
+                        </p>
+                      </div>
                     )
-                  }
-                >
-                  <Download size={16} />
-                  {openingName === result.recommendedAsset.name
-                    ? "Opening download in browser…"
-                    : `Download ${result.recommendedAsset.name}${
-                        result.recommendedAsset.sizeBytes > 0
-                          ? ` (${formatSize(result.recommendedAsset.sizeBytes)})`
-                          : ""
-                      }`}
-                </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="update-download-primary"
+                      onClick={() =>
+                        void handleOpenLink(
+                          result.recommendedAsset!.downloadUrl,
+                          result.recommendedAsset!.name
+                        )
+                      }
+                    >
+                      <Download size={16} />
+                      {openingName === result.recommendedAsset.name
+                        ? "Opening download in browser…"
+                        : `Download ${result.recommendedAsset.name}${
+                            result.recommendedAsset.sizeBytes > 0
+                              ? ` (${formatSize(result.recommendedAsset.sizeBytes)})`
+                              : ""
+                          }`}
+                    </button>
+                  )}
+
+                  {installError && (
+                    <div className="update-install-error">
+                      <strong>In-app update failed:</strong> {installError} You can retry above or
+                      download the installer manually below.
+                    </div>
+                  )}
+                </>
               )}
 
               {result.notes && (
@@ -175,10 +295,20 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             <ExternalLink size={13} /> All GitHub Releases
           </button>
           <div className="review-footer-actions">
-            <button type="button" className="btn-secondary" onClick={onRecheck} disabled={checking}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onRecheck}
+              disabled={checking || installing}
+            >
               <RefreshCw size={13} className={checking ? "spin" : ""} /> Check Again
             </button>
-            <button type="button" className="btn-primary" onClick={onClose}>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleSafeClose}
+              disabled={installing}
+            >
               Done
             </button>
           </div>

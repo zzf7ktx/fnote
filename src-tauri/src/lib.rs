@@ -1,3 +1,4 @@
+mod app_updater;
 mod hd_onnx;
 
 use serde::Serialize;
@@ -179,7 +180,10 @@ pub fn run() {
             hd_onnx::hd_delete_models,
             hd_onnx::hd_cancel_job,
             hd_onnx::hd_run_rmvpe,
-            hd_onnx::hd_run_yourmt3
+            hd_onnx::hd_run_yourmt3,
+            app_updater::app_can_self_update,
+            app_updater::app_download_and_install_update,
+            app_updater::app_cancel_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -11,6 +11,14 @@ export interface ReleaseAssetInfo {
   name: string;
   downloadUrl: string;
   sizeBytes: number;
+  digest?: string | null;
+}
+
+export interface UpdateInstallProgress {
+  pct: number;
+  downloadedBytes: number;
+  totalBytes: number;
+  stage: string;
 }
 
 export interface UpdateCheckResult {
@@ -124,6 +132,7 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
       name: string;
       browser_download_url: string;
       size: number;
+      digest?: string | null;
     }>;
   };
 
@@ -132,6 +141,7 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
     name: a.name,
     downloadUrl: a.browser_download_url,
     sizeBytes: a.size || 0,
+    digest: a.digest ?? null,
   }));
 
   return {
@@ -146,4 +156,46 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
     recommendedAsset: pickRecommendedAsset(allAssets, platform),
     allAssets,
   };
+}
+
+export async function canSelfUpdateInApp(): Promise<boolean> {
+  if (!isTauriRuntime()) return false;
+  try {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return await invoke<boolean>("app_can_self_update");
+  } catch {
+    return false;
+  }
+}
+
+export async function installAppUpdateInPlace(
+  asset: ReleaseAssetInfo,
+  onProgress?: (p: UpdateInstallProgress) => void
+): Promise<void> {
+  const { invoke } = await import("@tauri-apps/api/core");
+  const { listen } = await import("@tauri-apps/api/event");
+  const unlisten = await listen<UpdateInstallProgress>("app-update-progress", (ev) => {
+    if (onProgress && ev.payload) {
+      onProgress(ev.payload);
+    }
+  });
+  try {
+    await invoke("app_download_and_install_update", {
+      url: asset.downloadUrl,
+      fileName: asset.name,
+      expectedSha256: asset.digest ?? null,
+    });
+  } finally {
+    unlisten();
+  }
+}
+
+export async function cancelAppUpdateInstall(): Promise<void> {
+  if (!isTauriRuntime()) return;
+  try {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("app_cancel_update");
+  } catch {
+    // ignore
+  }
 }
