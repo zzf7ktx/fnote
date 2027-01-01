@@ -767,6 +767,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
   const isTrack2Wind =
     track2Voice === "ocarina-12" ||
     track2Voice === "tin-whistle" ||
+    track2Voice === "recorder" ||
     track2Voice === "sao-truc-6";
   const track2Label =
     track2Voice === "guitar"
@@ -777,6 +778,8 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
       ? "12-Hole Duet"
       : track2Voice === "tin-whistle"
       ? "Whistle Duet"
+      : track2Voice === "recorder"
+      ? "Recorder Duet"
       : track2Voice === "sao-truc-6"
       ? "Sáo Trúc Duet"
       : "Piano";
@@ -789,7 +792,8 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
   const isTallWindLead =
     score.instrument === "sao-truc-6" ||
     score.instrument === "sao-truc-10" ||
-    score.instrument === "tin-whistle";
+    score.instrument === "tin-whistle" ||
+    score.instrument === "recorder";
   const isGuitarLead = score.instrument === "guitar";
   const noteNameH = score.showNoteNames ? 20 : 0;
   const jianpuH = score.showJianpu ? 30 : 0;
@@ -3311,6 +3315,8 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                                     instrumentKey={
                                       track2Voice === "tin-whistle"
                                         ? "D"
+                                        : track2Voice === "recorder"
+                                        ? "RecSoprano"
                                         : track2Voice === "sao-truc-6"
                                         ? "SaoC"
                                         : "AC"

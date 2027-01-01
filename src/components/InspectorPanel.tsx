@@ -165,6 +165,7 @@ const TRACK2_VOICES: { id: BackingTrackVoice; label: string }[] = [
   { id: "ocarina-12", label: "12-Hole Duet" },
   { id: "sao-truc-6", label: "Sáo Trúc Duet" },
   { id: "tin-whistle", label: "Whistle Duet" },
+  { id: "recorder", label: "Recorder Duet" },
 ];
 
 export const InspectorPanel: React.FC<InspectorPanelProps> = ({

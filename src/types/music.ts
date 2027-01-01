@@ -5,6 +5,7 @@ export type InstrumentType =
   | "ocarina-double"
   | "ocarina-triple"
   | "tin-whistle"
+  | "recorder"
   | "sao-truc-6"
   | "sao-truc-10"
   | "guitar";
@@ -20,6 +21,8 @@ export type InstrumentKey =
   | "G"  // Tin Whistle in G
   | "Bb" // Tin Whistle in Bb
   | "LowD" // Low D Tin Whistle
+  | "RecSoprano" // Soprano Recorder in C (standard Baroque)
+  | "RecAlto"    // Alto Recorder in F (-7 semitones, Baroque fingering)
   | "SaoC" // Sáo Trúc C5 (Đô chuẩn)
   | "SaoBb" // Sáo Trúc Bb4 (Si giáng)
   | "SaoA" // Sáo Trúc A4 (La trầm)
@@ -39,6 +42,7 @@ export type BackingTrackVoice =
   | BackingInstrument
   | "ocarina-12"
   | "tin-whistle"
+  | "recorder"
   | "sao-truc-6";
 
 export type BackingStyle = "arpeggio" | "ballad" | "strum" | "block" | "off";

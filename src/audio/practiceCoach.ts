@@ -803,7 +803,7 @@ function generateLeadCoachingTips(ctx: {
 }): CoachFeedbackTip[] {
   const tips: CoachFeedbackTip[] = [];
   const isSao = ctx.score.instrument.startsWith("sao-truc");
-  const isWhistle = ctx.score.instrument === "tin-whistle";
+  const isWhistle = ctx.score.instrument === "tin-whistle" || ctx.score.instrument === "recorder";
   const isGuitarLead = ctx.score.instrument === "guitar";
   const isOcarina = !isSao && !isWhistle && !isGuitarLead;
 

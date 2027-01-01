@@ -626,6 +626,7 @@ export default function App() {
         if (
           track2Voice === "ocarina-12" ||
           track2Voice === "tin-whistle" ||
+          track2Voice === "recorder" ||
           track2Voice === "sao-truc-6"
         ) {
           synth.playNote(midi, track2Voice, score.instrumentKey, 0.42, 0, 0.25, mode);

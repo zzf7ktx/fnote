@@ -377,6 +377,127 @@ function renderPendant4(spec: FingeringSpec, uid: string, highlight: boolean) {
 }
 
 /**
+ * 8-hole vertical Baroque Recorder (Soprano / Alto) in 88x58 viewBox.
+ * Features offset upper-left thumb hole (T), 5 single holes (H1..H5), and 2 double holes (H6, H7).
+ */
+function renderRecorder(spec: FingeringSpec, uid: string, highlight: boolean) {
+  const h = spec.holes;
+  const stroke = highlight ? "#0f766e" : "#432818";
+  const closed = highlight ? "#115e59" : "#2b1910";
+  const woodBody = highlight ? "#e8f6f2" : "#f5e3c6";
+  const woodHead = highlight ? "#ccfbf1" : "#e3c598";
+  const labiumFill = highlight ? "#0f766e" : "#6f4518";
+
+  const renderDoubleHole = (cx: number, cy: number, state: HoleState, id: string) => {
+    const leftClosed = state === 1 || state === 2;
+    const rightClosed = state === 1;
+    return (
+      <g key={id}>
+        <circle
+          cx={cx - 2.1}
+          cy={cy}
+          r={1.75}
+          fill={leftClosed ? closed : "#ffffff"}
+          stroke={stroke}
+          strokeWidth={1.05}
+        />
+        <circle
+          cx={cx + 2.1}
+          cy={cy}
+          r={1.45}
+          fill={rightClosed ? closed : "#ffffff"}
+          stroke={stroke}
+          strokeWidth={1.05}
+        />
+      </g>
+    );
+  };
+
+  return (
+    <g>
+      {/* Curved Baroque wooden mouthpiece & headjoint */}
+      <path
+        d="M 39 1 L 49 1 L 51.5 9.5 L 36.5 9.5 Z"
+        fill={woodHead}
+        stroke={stroke}
+        strokeWidth={1.35}
+        strokeLinejoin="round"
+      />
+      {/* Windway window (labium) */}
+      <rect x={41} y={4.8} width={6} height={3.2} rx={0.6} fill={labiumFill} />
+
+      {/* Main wooden cylindrical barrel */}
+      <rect
+        x={35.5}
+        y={9.5}
+        width={17}
+        height={47}
+        rx={3}
+        fill={woodBody}
+        stroke={stroke}
+        strokeWidth={1.4}
+      />
+
+      {/* Joint rings */}
+      <line x1={34.5} y1={13} x2={53.5} y2={13} stroke={stroke} strokeWidth={1.1} strokeOpacity={0.55} />
+      <line x1={34.5} y1={43.5} x2={53.5} y2={43.5} stroke={stroke} strokeWidth={1.1} strokeOpacity={0.55} />
+
+      {/* Rear thumb hole (T) offset upper-left */}
+      <HoleCircle
+        cx={27}
+        cy={16.5}
+        r={3.2}
+        state={h.T ?? 0}
+        clipPrefix={`${uid}-T`}
+        stroke={stroke}
+        fillClosed={closed}
+        strokeWidth={1.25}
+      />
+      <text
+        x={27}
+        y={25.5}
+        textAnchor="middle"
+        fontSize={6.2}
+        fontWeight={700}
+        fontFamily="system-ui, sans-serif"
+        fill={stroke}
+        opacity={0.75}
+      >
+        T
+      </text>
+
+      {/* Left hand front holes H1..H3 */}
+      <HoleCircle cx={44} cy={17.2} r={2.55} state={h.H1 ?? 0} clipPrefix={`${uid}-H1`} stroke={stroke} fillClosed={closed} strokeWidth={1.2} />
+      <HoleCircle cx={44} cy={23.2} r={2.55} state={h.H2 ?? 0} clipPrefix={`${uid}-H2`} stroke={stroke} fillClosed={closed} strokeWidth={1.2} />
+      <HoleCircle cx={44} cy={29.2} r={2.55} state={h.H3 ?? 0} clipPrefix={`${uid}-H3`} stroke={stroke} fillClosed={closed} strokeWidth={1.2} />
+
+      {/* Hand separator */}
+      <line x1={33} y1={32.8} x2={55} y2={32.8} stroke={stroke} strokeWidth={1.0} strokeOpacity={0.7} />
+
+      {/* Right hand front holes H4..H5 (single) + H6..H7 (double) */}
+      <HoleCircle cx={44} cy={36.3} r={2.55} state={h.H4 ?? 0} clipPrefix={`${uid}-H4`} stroke={stroke} fillClosed={closed} strokeWidth={1.2} />
+      <HoleCircle cx={44} cy={41.6} r={2.2} state={h.H5 ?? 0} clipPrefix={`${uid}-H5`} stroke={stroke} fillClosed={closed} strokeWidth={1.15} />
+      {renderDoubleHole(44, 47.4, h.H6 ?? 0, `${uid}-H6`)}
+      {renderDoubleHole(44, 52.8, h.H7 ?? 0, `${uid}-H7`)}
+
+      {/* High register / pinched thumb indicator */}
+      {spec.octaveMark && spec.octaveMark > 0 && (
+        <text
+          x={57}
+          y={17.5}
+          fontSize={11.5}
+          fontWeight={800}
+          fontFamily="system-ui, sans-serif"
+          fill={spec.octaveMark === 2 ? "#b45309" : "#0f766e"}
+        >
+          {spec.octaveMark === 2 ? "++" : "+"}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/**
  * 6-hole vertical Tin Whistle (Irish pennywhistle) in 88x58 viewBox.
  */
 function renderTinWhistle(spec: FingeringSpec, uid: string, highlight: boolean) {
@@ -856,6 +977,8 @@ export const FingeringDiagram: React.FC<FingeringDiagramProps> = ({
         : renderSaoTruc(spec, uid, highlight, true);
   } else if (instrument === "guitar") {
     inner = renderGuitarFretboard(spec, highlight);
+  } else if (instrument === "recorder") {
+    inner = renderRecorder(spec, uid, highlight);
   } else {
     inner = renderTinWhistle(spec, uid, highlight);
   }

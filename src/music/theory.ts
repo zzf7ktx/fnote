@@ -465,7 +465,8 @@ export function getMaxBarsPerRow(score: ScoreDocument, availableWidthPx: number)
   const isTallWind =
     score.instrument === "sao-truc-6" ||
     score.instrument === "sao-truc-10" ||
-    score.instrument === "tin-whistle";
+    score.instrument === "tin-whistle" ||
+    score.instrument === "recorder";
 
   const pxPerNote = score.showFingeringTabs
     ? isTallWind

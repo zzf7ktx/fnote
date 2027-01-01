@@ -76,7 +76,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
       const isFlute = item.instrument === "sao-truc-6" || item.instrument === "sao-truc-10";
-      const isWhistle = item.instrument === "tin-whistle";
+      const isWhistle = item.instrument === "tin-whistle" || item.instrument === "recorder";
       const isGuitar = item.instrument === "guitar";
       if (filterCat === "ocarina" && (isFlute || isWhistle || isGuitar)) return false;
       if (filterCat === "flute" && !isFlute) return false;

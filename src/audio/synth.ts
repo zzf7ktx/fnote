@@ -364,9 +364,10 @@ class WindSynthEngine {
     const freq = midiToFrequency(soundingMidi);
 
     const isWhistle = instrument === "tin-whistle";
+    const isRecorder = instrument === "recorder";
 
-    const attack = Math.min(isWhistle ? 0.014 : 0.048, safeDur * 0.28);
-    const release = Math.min(isWhistle ? 0.05 : 0.085, safeDur * 0.3);
+    const attack = Math.min(isWhistle ? 0.014 : isRecorder ? 0.028 : 0.048, safeDur * 0.28);
+    const release = Math.min(isWhistle ? 0.05 : isRecorder ? 0.065 : 0.085, safeDur * 0.3);
     const tAttack = t0 + attack;
     const tSustainEnd = Math.max(tAttack + 0.01, t0 + safeDur - release);
     const tEnd = Math.max(tSustainEnd + 0.028, t0 + safeDur + 0.025);
@@ -375,7 +376,7 @@ class WindSynthEngine {
     voiceGain.gain.value = 0;
     voiceGain.gain.setValueAtTime(0, t0);
     voiceGain.gain.linearRampToValueAtTime(safeVol, tAttack);
-    voiceGain.gain.linearRampToValueAtTime(safeVol * (isWhistle ? 0.94 : 0.92), tSustainEnd);
+    voiceGain.gain.linearRampToValueAtTime(safeVol * (isWhistle ? 0.94 : isRecorder ? 0.93 : 0.92), tSustainEnd);
     voiceGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
     voiceGain.gain.linearRampToValueAtTime(0, tEnd + 0.008);
 
@@ -392,6 +393,12 @@ class WindSynthEngine {
       toneBus.frequency.setValueAtTime(Math.min(5000, freq * 2.2), t0);
       toneBus.gain.setValueAtTime(5.5, t0);
       toneBus.connect(tremoloGain);
+    } else if (isRecorder) {
+      // Warm wooden Baroque recorder: gentle lowpass removing harsh overtones
+      toneBus.type = "lowpass";
+      toneBus.frequency.setValueAtTime(Math.min(5200, Math.max(1400, freq * 3.1)), t0);
+      toneBus.Q.setValueAtTime(0.75, t0);
+      toneBus.connect(tremoloGain);
     } else {
       // Ocarina: smooth Helmholtz clay lowpass keeping tone velvety & hollow
       toneBus.type = "lowpass";
@@ -406,23 +413,25 @@ class WindSynthEngine {
     osc1.type = "sine";
     osc2.type = "sine";
 
-    // Upper harmonics (3rd & 4th) for Tin Whistle brilliance
+    // Upper harmonics (3rd & 4th) for Tin Whistle brilliance & Recorder woody odd-harmonic warmth
     let osc3: OscillatorNode | null = null;
     let osc4: OscillatorNode | null = null;
-    if (isWhistle) {
+    if (isWhistle || isRecorder) {
       osc3 = ctx.createOscillator();
       osc3.type = "sine";
       const g3 = ctx.createGain();
-      g3.gain.setValueAtTime(0.17, t0);
+      g3.gain.setValueAtTime(isWhistle ? 0.17 : 0.11, t0);
       osc3.connect(g3);
       g3.connect(toneBus);
 
-      osc4 = ctx.createOscillator();
-      osc4.type = "sine";
-      const g4 = ctx.createGain();
-      g4.gain.setValueAtTime(0.075, t0);
-      osc4.connect(g4);
-      g4.connect(toneBus);
+      if (isWhistle) {
+        osc4 = ctx.createOscillator();
+        osc4.type = "sine";
+        const g4 = ctx.createGain();
+        g4.gain.setValueAtTime(0.075, t0);
+        osc4.connect(g4);
+        g4.connect(toneBus);
+      }
     }
 
     // Helper to apply coherent pitch gesture across ALL active partials simultaneously
@@ -448,6 +457,9 @@ class WindSynthEngine {
     if (isWhistle) {
       // Tiny crisp upward fipple pop settling immediately onto pitch
       setCoherentPitch(1.009, 0.016);
+    } else if (isRecorder) {
+      // Soft wooden fipple articulation settling gently
+      setCoherentPitch(1.004, 0.022);
     } else if (safeDur > 0.18) {
       // Soft clay ocarina breath-pressure rise
       setCoherentPitch(0.991, Math.min(0.036, safeDur * 0.2));
@@ -457,8 +469,8 @@ class WindSynthEngine {
 
     const g1 = ctx.createGain();
     const g2 = ctx.createGain();
-    g1.gain.setValueAtTime(isWhistle ? 0.78 : 1.0, t0);
-    g2.gain.setValueAtTime(isWhistle ? 0.36 : 0.045, t0);
+    g1.gain.setValueAtTime(isWhistle ? 0.78 : isRecorder ? 0.9 : 1.0, t0);
+    g2.gain.setValueAtTime(isWhistle ? 0.36 : isRecorder ? 0.14 : 0.045, t0);
     osc1.connect(g1);
     osc2.connect(g2);
     g1.connect(toneBus);
@@ -1408,6 +1420,8 @@ class WindSynthEngine {
     const phrase =
       instrument === "tin-whistle"
         ? [74, 78, 81] // D5 F#5 A5
+        : instrument === "recorder"
+        ? [72, 76, 79] // C5 E5 G5
         : instrument === "guitar"
         ? [52, 59, 64] // E3 B3 E4 open guitar arpeggio
         : [72, 76, 79]; // C5 E5 G5
@@ -2205,6 +2219,7 @@ class WindSynthEngine {
     const isTrack2Wind =
       track2Voice === "ocarina-12" ||
       track2Voice === "tin-whistle" ||
+      track2Voice === "recorder" ||
       track2Voice === "sao-truc-6";
     let skipTrack2Tied = false;
     for (let i = 0; i < flatTrack2Notes.length; i++) {

@@ -26,6 +26,8 @@ export const INSTRUMENT_KEYS: Record<InstrumentKey, KeyConfig> = {
   Bb: { id: "Bb", label: "Whistle in Bb", shortLabel: "Key of Bb", audioOffset: -4 },
   G: { id: "G", label: "Whistle in G", shortLabel: "Key of G", audioOffset: -7 },
   LowD: { id: "LowD", label: "Low D Whistle", shortLabel: "Low D", audioOffset: -12 },
+  RecSoprano: { id: "RecSoprano", label: "Soprano Recorder (C)", shortLabel: "Soprano C", audioOffset: 0 },
+  RecAlto: { id: "RecAlto", label: "Alto Recorder (F)", shortLabel: "Alto F", audioOffset: -7 },
   SaoC: { id: "SaoC", label: "Sáo Đô (C5)", shortLabel: "C5 (Đô)", audioOffset: 0 },
   SaoBb: { id: "SaoBb", label: "Sáo Si Giáng (Bb4)", shortLabel: "Bb4 (Si♭)", audioOffset: -2 },
   SaoA: { id: "SaoA", label: "Sáo La Trầm (A4)", shortLabel: "A4 (La)", audioOffset: -3 },
@@ -106,6 +108,17 @@ export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
     defaultKey: "D",
     minMidi: 74, // D5 (adjusted dynamically by whistle key)
     maxMidi: 98, // D7
+  },
+  recorder: {
+    id: "recorder",
+    name: "Recorder (Baroque 8-Hole)",
+    shortName: "Recorder",
+    category: "whistle",
+    description: "Soprano (C) & Alto (F) Baroque recorder with thumb & double holes (C5 – D7 written)",
+    availableKeys: ["RecSoprano", "RecAlto"],
+    defaultKey: "RecSoprano",
+    minMidi: 72, // C5 written (F4 sounding on Alto F)
+    maxMidi: 98, // D7 written (G6 sounding on Alto F)
   },
   "sao-truc-6": {
     id: "sao-truc-6",
@@ -594,6 +607,57 @@ export function getFingering(
     if (!entry) return null;
     const holes: Record<string, HoleState> = {};
     WHISTLE_IDS.forEach((id, i) => {
+      holes[id] = entry.states[i];
+    });
+    return {
+      instrument,
+      holes,
+      octaveMark: entry.octave,
+      hint: entry.hint,
+    };
+  }
+
+  if (instrument === "recorder") {
+    const RECORDER_IDS = ["T", "H1", "H2", "H3", "H4", "H5", "H6", "H7"] as const;
+    // Standard Baroque 8-hole recorder chart (relative to written C5 = 72).
+    // T: 0=open, 1=closed, 2=half-pinched thumb. H6/H7: 2=one double-hole closed.
+    const RECORDER_RELATIVE: Record<
+      number,
+      { states: [HoleState, HoleState, HoleState, HoleState, HoleState, HoleState, HoleState, HoleState]; octave: 0 | 1 | 2; hint?: string }
+    > = {
+      0:  { states: [1, 1, 1, 1, 1, 1, 1, 1], octave: 0, hint: "All closed (thumb + 7 holes)" },
+      1:  { states: [1, 1, 1, 1, 1, 1, 1, 2], octave: 0, hint: "Half-cover bottom double hole (H7)" },
+      2:  { states: [1, 1, 1, 1, 1, 1, 1, 0], octave: 0 },
+      3:  { states: [1, 1, 1, 1, 1, 1, 2, 0], octave: 0, hint: "Half-cover double hole (H6)" },
+      4:  { states: [1, 1, 1, 1, 1, 1, 0, 0], octave: 0 },
+      5:  { states: [1, 1, 1, 1, 1, 0, 1, 1], octave: 0, hint: "Baroque forked F" },
+      6:  { states: [1, 1, 1, 1, 0, 1, 1, 1], octave: 0 },
+      7:  { states: [1, 1, 1, 1, 0, 0, 0, 0], octave: 0 },
+      8:  { states: [1, 1, 1, 0, 1, 1, 2, 0], octave: 0 },
+      9:  { states: [1, 1, 1, 0, 0, 0, 0, 0], octave: 0 },
+      10: { states: [1, 1, 0, 1, 1, 0, 0, 0], octave: 0, hint: "Baroque forked Bb" },
+      11: { states: [1, 1, 0, 0, 0, 0, 0, 0], octave: 0 },
+      12: { states: [1, 0, 1, 0, 0, 0, 0, 0], octave: 0 },
+      13: { states: [0, 1, 1, 0, 0, 0, 0, 0], octave: 1, hint: "Thumb open" },
+      14: { states: [0, 0, 1, 0, 0, 0, 0, 0], octave: 1, hint: "Thumb open, middle finger down" },
+      15: { states: [0, 0, 1, 1, 1, 1, 1, 0], octave: 1, hint: "Thumb open" },
+      16: { states: [2, 1, 1, 1, 1, 1, 0, 0], octave: 1, hint: "Pinch thumb hole (half)" },
+      17: { states: [2, 1, 1, 1, 1, 0, 1, 0], octave: 1, hint: "Pinch thumb hole (half)" },
+      18: { states: [2, 1, 1, 1, 0, 1, 0, 0], octave: 1, hint: "Pinch thumb hole (half)" },
+      19: { states: [2, 1, 1, 1, 0, 0, 0, 0], octave: 1, hint: "Pinch thumb hole (half)" },
+      20: { states: [2, 1, 1, 0, 1, 0, 0, 0], octave: 1, hint: "Pinch thumb hole (half)" },
+      21: { states: [2, 1, 1, 0, 0, 0, 0, 0], octave: 1, hint: "Pinch thumb hole (half)" },
+      22: { states: [2, 1, 1, 0, 1, 1, 1, 0], octave: 1, hint: "Pinch thumb hole (half)" },
+      23: { states: [2, 1, 1, 0, 1, 1, 0, 0], octave: 1, hint: "Pinch thumb hole (half)" },
+      24: { states: [2, 1, 0, 0, 1, 1, 0, 0], octave: 2, hint: "Pinch thumb hole (high register)" },
+      25: { states: [2, 1, 0, 1, 1, 0, 1, 2], octave: 2, hint: "Pinch thumb + half H7" },
+      26: { states: [2, 1, 0, 1, 1, 0, 1, 0], octave: 2, hint: "Pinch thumb (top D)" },
+    };
+    const rel = canonicalMidi - 72;
+    const entry = RECORDER_RELATIVE[rel];
+    if (!entry) return null;
+    const holes: Record<string, HoleState> = {};
+    RECORDER_IDS.forEach((id, i) => {
       holes[id] = entry.states[i];
     });
     return {
