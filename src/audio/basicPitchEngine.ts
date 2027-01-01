@@ -41,6 +41,7 @@ const BP_ANNOT_N_FRAMES = BP_ANNOTATIONS_FPS * BP_AUDIO_WINDOW_LENGTH; // 172
 const BP_AUDIO_N_SAMPLES = BP_SAMPLE_RATE * BP_AUDIO_WINDOW_LENGTH - BP_FFT_HOP; // 43844
 const BP_WINDOW_OFFSET =
   (BP_FFT_HOP / BP_SAMPLE_RATE) * (BP_ANNOT_N_FRAMES - BP_AUDIO_N_SAMPLES / BP_FFT_HOP) + 0.0018;
+const BP_WINDOW_DUR_SEC = (BP_ANNOT_N_FRAMES * BP_FFT_HOP) / BP_SAMPLE_RATE - BP_WINDOW_OFFSET;
 
 export function bpFrameToTimeSec(frame: number): number {
   return (
@@ -50,8 +51,14 @@ export function bpFrameToTimeSec(frame: number): number {
 }
 
 export function bpTimeSecToFrame(sec: number, numFrames: number): number {
-  const approx = Math.round((sec * BP_SAMPLE_RATE) / BP_FFT_HOP);
-  return Math.max(0, Math.min(numFrames, approx));
+  if (sec <= 0 || numFrames <= 0) return 0;
+  const winIdx = Math.floor(sec / BP_WINDOW_DUR_SEC);
+  const remSec = sec - winIdx * BP_WINDOW_DUR_SEC;
+  const frameInWin = Math.min(
+    BP_ANNOT_N_FRAMES - 1,
+    Math.round((remSec * BP_SAMPLE_RATE) / BP_FFT_HOP)
+  );
+  return Math.max(0, Math.min(numFrames - 1, winIdx * BP_ANNOT_N_FRAMES + frameInWin));
 }
 
 // Minimal interface matching @spotify/basic-pitch's BasicPitch class to avoid bundling tfjs eagerly

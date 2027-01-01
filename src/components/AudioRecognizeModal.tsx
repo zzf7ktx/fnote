@@ -337,16 +337,17 @@ export const AudioRecognizeModal: React.FC<AudioRecognizeModalProps> = ({
     const durTag = (d: string, dotted?: boolean) =>
       `${d === "whole" ? "1" : d === "half" ? "2" : d === "quarter" ? "4" : d === "eighth" ? "8" : "16"}${dotted ? "." : ""}`;
 
+    const maxBars = Math.min(64, preview.score.measures.length);
     const lines: string[] = [
       `File: ${analysis.fileName} (${analysis.durationSec.toFixed(1)}s, musicEnd=${analysis.musicEndSec.toFixed(1)}s)`,
       `Engine: ${options.useBasicPitch && analysis.basicPitch ? "basic-pitch" : "dsp-fallback"}${analysis.basicPitchError ? ` (err=${analysis.basicPitchError})` : ""}`,
       `Tempo: ${options.bpm} BPM (float=${analysis.detectedBpmFloat}), Key: ${analysis.detectedKeyLabel} (fifths=${options.keyFifths}), Target: ${options.leadTarget}, Sens: ${options.leadSensitivity}, Grid: ${options.gridStepBeats}`,
       `Range: ${options.rangeStartSec ?? "start"}..${options.rangeEndSec ?? "end"}, firstBeat=${options.firstBeatSec}s, effOffset=${preview.effectiveOffsetSec}s, autoFitShift=${preview.autoFitShift}${preview.firstLeadDiag ? `, ${preview.firstLeadDiag}` : ""}`,
       `Sections: ${analysis.sections.map((s) => `${s.label}[${s.startSec}-${s.endSec}s]`).join(" | ")}`,
-      `Bars (${preview.bars.length} total, showing first 28):`,
+      `Bars (${preview.bars.length} total, showing first ${maxBars}):`,
     ];
 
-    preview.score.measures.slice(0, 28).forEach((m, idx) => {
+    preview.score.measures.slice(0, maxBars).forEach((m, idx) => {
       const b = preview.bars[idx];
       const tokens = m.notes
         .map((n) =>
