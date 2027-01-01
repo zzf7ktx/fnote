@@ -95,6 +95,7 @@ import { FingeringDiagram } from "./components/FingeringDiagram";
 import { GuitarChordDiagram } from "./components/GuitarChordDiagram";
 import { PracticeReviewModal } from "./components/PracticeReviewModal";
 import { liveTuner, LiveTunerReading } from "./audio/liveTuner";
+import { MidiImportModal } from "./components/MidiImportModal";
 import { TunerModal } from "./components/TunerModal";
 import { UpdateModal } from "./components/UpdateModal";
 import {
@@ -269,6 +270,7 @@ export default function App() {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showTunerModal, setShowTunerModal] = useState(false);
+  const [showMidiModal, setShowMidiModal] = useState(false);
   const [waitModeActive, setWaitModeActive] = useState(false);
   const [waitQueueIdx, setWaitQueueIdx] = useState(0);
   const [waitReading, setWaitReading] = useState<LiveTunerReading | null>(null);
@@ -2140,7 +2142,29 @@ export default function App() {
           onChooseFolder={() => void handleChooseLibraryFolder()}
           onCheckUpdates={() => void handleCheckUpdates(true)}
         />
-        {showTunerModal && (
+        {showMidiModal && (
+        <MidiImportModal
+          defaultInstrument={score.instrument}
+          defaultInstrumentKey={score.instrumentKey}
+          onImport={(imported) => {
+            setShowMidiModal(false);
+            setShowCover(false);
+            setScore(imported);
+            setHistoryPast([]);
+            setHistoryFuture([]);
+            setSelection({
+              measureId: imported.measures[0]?.id ?? null,
+              noteId: null,
+              track: "lead",
+            });
+            showToast(
+              `Imported MIDI "${imported.title}" (${imported.measures.length} bars)`
+            );
+          }}
+          onClose={() => setShowMidiModal(false)}
+        />
+      )}
+      {showTunerModal && (
         <TunerModal
           instrument={score.instrument}
           instrumentKey={score.instrumentKey}
@@ -3124,6 +3148,14 @@ export default function App() {
           <button
             type="button"
             className="ribbon-btn"
+            onClick={() => setShowMidiModal(true)}
+            title="Import a .mid / .midi file and pick Lead + Backing tracks"
+          >
+            <Music size={14} /> MIDI → Sheet
+          </button>
+          <button
+            type="button"
+            className="ribbon-btn"
             onClick={openAudioRecognizeModal}
             title="Upload an MP3/WAV audio file to auto-recognize Lead melody & Backing chords"
           >
@@ -4096,6 +4128,28 @@ export default function App() {
           onDrillMeasure={handleDrillMeasureFromReview}
           onDownloadTake={handleDownloadCoachTake}
           onAttachGuitarAsBacking={handleAttachCoachGuitarAsBacking}
+        />
+      )}
+      {showMidiModal && (
+        <MidiImportModal
+          defaultInstrument={score.instrument}
+          defaultInstrumentKey={score.instrumentKey}
+          onImport={(imported) => {
+            setShowMidiModal(false);
+            setShowCover(false);
+            setScore(imported);
+            setHistoryPast([]);
+            setHistoryFuture([]);
+            setSelection({
+              measureId: imported.measures[0]?.id ?? null,
+              noteId: null,
+              track: "lead",
+            });
+            showToast(
+              `Imported MIDI "${imported.title}" (${imported.measures.length} bars)`
+            );
+          }}
+          onClose={() => setShowMidiModal(false)}
         />
       )}
       {showTunerModal && (
