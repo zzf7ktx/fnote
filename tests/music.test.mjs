@@ -529,6 +529,136 @@ describe("theory.ts", () => {
       spec.checkFn(score);
     }
   });
+
+  it("validates Qian Qian Que Ge (Double AC), Laughing at the Mortal World (Triple AG) & Always With Me Sojiro (12-AC/SC)", () => {
+    const specs = [
+      {
+        file: "qian-qian-que-ge-double-ac.fnote.json",
+        instrument: "ocarina-double",
+        key: "AC",
+        mode: "transposing",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: 0,
+        bars: 40,
+        checkFn: (score) => {
+          assert.equal(score.measures[0].isPickup, true);
+          let hasCh2 = false;
+          let hasTuplet3 = false;
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (ev.tuplet === 3) hasTuplet3 = true;
+              if (!ev.isRest && ev.midi !== null) {
+                const f = getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode);
+                if (f?.chamber === 2) hasCh2 = true;
+              }
+            }
+          }
+          assert.ok(hasCh2, "Qian Qian Que Ge should use Double AC Chamber 2");
+          assert.ok(hasTuplet3, "Qian Qian Que Ge should include triplet embellishments");
+        },
+      },
+      {
+        file: "xiao-hong-chen-triple-ag.fnote.json",
+        instrument: "ocarina-triple",
+        key: "AG",
+        mode: "concert",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: 0,
+        bars: 59,
+        checkFn: (score) => {
+          assert.equal(expandPlaybackOrder(score.measures, 0).length, 80);
+          assert.equal(score.measures[31].multiRest, 4);
+          let hasCh2 = false;
+          let hasGrace = false;
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (ev.graceNotes?.length) hasGrace = true;
+              if (!ev.isRest && ev.midi !== null) {
+                const f = getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode);
+                if (f?.chamber === 2) hasCh2 = true;
+              }
+            }
+          }
+          assert.ok(hasCh2, "Laughing at the Mortal World should use Triple AG Chamber 2");
+          assert.ok(hasGrace, "Laughing at the Mortal World should include grace notes");
+        },
+      },
+      {
+        file: "always-with-me-sojiro-12ac.fnote.json",
+        instrument: "ocarina-12",
+        key: "AC",
+        mode: "transposing",
+        timeSignature: { beats: 3, beatValue: 4 },
+        keyFifths: -1,
+        bars: 47,
+        checkFn: (score) => {
+          assert.equal(expandPlaybackOrder(score.measures, 0).length, 77);
+          assert.ok(
+            score.measures.some((m) => m.notes.some((ev) => ev.breathMark)),
+            "Always With Me Sojiro should include breath marks"
+          );
+          const orig = JSON.parse(fs.readFileSync(path.resolve("scores", "always-with-me.fnote.json"), "utf8"));
+          assert.equal(orig.id, "always-with-me-12ac");
+          assert.notEqual(score.id, orig.id, "Sojiro version must have a distinct score id");
+        },
+      },
+    ];
+
+    for (const spec of specs) {
+      const score = JSON.parse(fs.readFileSync(path.resolve("scores", spec.file), "utf8"));
+      assert.equal(score.instrument, spec.instrument, `${spec.file}: instrument`);
+      assert.equal(score.instrumentKey, spec.key, `${spec.file}: instrumentKey`);
+      assert.equal(score.notationMode, spec.mode, `${spec.file}: notationMode`);
+      assert.deepEqual(score.timeSignature, spec.timeSignature, `${spec.file}: timeSignature`);
+      assert.equal(score.keyFifths, spec.keyFifths, `${spec.file}: keyFifths`);
+      assert.equal(score.measures.length, spec.bars, `${spec.file}: bar count`);
+      assert.ok(score.arranger.includes("FNote Studio"), `${spec.file}: arranger credits FNote Studio`);
+
+      const mIds = new Set();
+      const nIds = new Set();
+      for (let idx = 0; idx < score.measures.length; idx++) {
+        const m = score.measures[idx];
+        assert.ok(!mIds.has(m.id), `${spec.file}: duplicate measure id ${m.id}`);
+        mIds.add(m.id);
+
+        const expectedBeats = m.isPickup && idx === 0 ? 1 : spec.timeSignature.beats;
+        const leadBeats = m.notes.reduce((sum, ev) => sum + getEventBeats(ev), 0);
+        assert.ok(
+          Math.abs(leadBeats - expectedBeats) < 1e-6,
+          `${spec.file} B${idx + 1}: expected ${expectedBeats} beats, got ${leadBeats}`
+        );
+
+        for (const ev of m.notes) {
+          assert.ok(!nIds.has(ev.id), `${spec.file}: duplicate note id ${ev.id}`);
+          nIds.add(ev.id);
+          if (!m.isBackingOnly && !ev.isCue && !ev.isRest && ev.midi !== null) {
+            assert.ok(
+              getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode),
+              `${spec.file} B${idx + 1}: MIDI ${ev.midi} not playable on ${score.instrument} ${score.instrumentKey} (${score.notationMode})`
+            );
+            for (const gm of ev.graceNotes ?? []) {
+              assert.ok(
+                getFingering(gm, score.instrument, score.instrumentKey, score.notationMode),
+                `${spec.file} B${idx + 1}: grace MIDI ${gm} not playable`
+              );
+            }
+          }
+        }
+      }
+
+      spec.checkFn(score);
+    }
+
+    // All score IDs across scores/ must remain globally unique (27 total)
+    const ids = new Map();
+    const scoreFiles = fs.readdirSync(path.resolve("scores")).filter((f) => f.endsWith(".fnote.json"));
+    assert.equal(scoreFiles.length, 27);
+    for (const f of scoreFiles) {
+      const id = JSON.parse(fs.readFileSync(path.resolve("scores", f), "utf8")).id;
+      assert.ok(!ids.has(id), `Duplicate score id "${id}" in ${ids.get(id)} and ${f}`);
+      ids.set(id, f);
+    }
+  });
 });
 
 describe("repeats.ts", () => {

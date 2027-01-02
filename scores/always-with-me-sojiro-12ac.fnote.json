@@ -1,0 +1,1485 @@
+{
+  "version": 1,
+  "id": "always-with-me-sojiro-12ac",
+  "title": "Always With Me (いつも何度でも) — Sojiro 12-AC/SC",
+  "subtitle": "1=C 3/4 · 12孔AC/SC陶笛F调指法 (风雅陶笛 · 宗次郎版)",
+  "composer": "Youmi Kimura (木村弓)",
+  "arranger": "风雅陶笛 / 江维峰 / FNote Studio",
+  "instrument": "ocarina-12",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 132,
+  "timeSignature": {
+    "beats": 3,
+    "beatValue": 4
+  },
+  "keyFifths": -1,
+  "measures": [
+    {
+      "id": "awms-m-1",
+      "notes": [
+        {
+          "id": "awms-n-1",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-2",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-3",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "sectionLabel": "前奏 Intro",
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-2",
+      "notes": [
+        {
+          "id": "awms-n-4",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-5",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-6",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-3",
+      "notes": [
+        {
+          "id": "awms-n-7",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-8",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-9",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-4",
+      "notes": [
+        {
+          "id": "awms-n-10",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "awms-n-11",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "awms-n-12",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-13",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-5",
+      "notes": [
+        {
+          "id": "awms-n-14",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-15",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-16",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-17",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "repeatStart": true,
+      "sectionLabel": "主歌 Verse (AC)",
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-6",
+      "notes": [
+        {
+          "id": "awms-n-18",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-19",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-20",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-7",
+      "notes": [
+        {
+          "id": "awms-n-21",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-22",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-23",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-24",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "awms-m-8",
+      "notes": [
+        {
+          "id": "awms-n-25",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "breathMark": true
+        },
+        {
+          "id": "awms-n-26",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-27",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "awms-m-9",
+      "notes": [
+        {
+          "id": "awms-n-28",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-29",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-30",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-31",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "awms-m-10",
+      "notes": [
+        {
+          "id": "awms-n-32",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-33",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-34",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-35",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-11",
+      "notes": [
+        {
+          "id": "awms-n-36",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-37",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-38",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-39",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-40",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "awms-m-12",
+      "notes": [
+        {
+          "id": "awms-n-41",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "breathMark": true
+        },
+        {
+          "id": "awms-n-42",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-43",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-13",
+      "notes": [
+        {
+          "id": "awms-n-44",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-45",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-46",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-47",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-14",
+      "notes": [
+        {
+          "id": "awms-n-48",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-49",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-50",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-15",
+      "notes": [
+        {
+          "id": "awms-n-51",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-52",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-53",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-54",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-55",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "awms-m-16",
+      "notes": [
+        {
+          "id": "awms-n-56",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "awms-n-57",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "awms-n-58",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "awms-m-17",
+      "notes": [
+        {
+          "id": "awms-n-59",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-60",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-61",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-62",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "awms-m-18",
+      "notes": [
+        {
+          "id": "awms-n-63",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-64",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-65",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-66",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-19",
+      "notes": [
+        {
+          "id": "awms-n-67",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-68",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-69",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-70",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-71",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-20",
+      "notes": [
+        {
+          "id": "awms-n-72",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "breathMark": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-21",
+      "notes": [
+        {
+          "id": "awms-n-73",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        },
+        {
+          "id": "awms-n-74",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-75",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "副歌 Chorus",
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-22",
+      "notes": [
+        {
+          "id": "awms-n-76",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-77",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-78",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-23",
+      "notes": [
+        {
+          "id": "awms-n-79",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-80",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-81",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-82",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-83",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-24",
+      "notes": [
+        {
+          "id": "awms-n-84",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-85",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-86",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "awms-m-25",
+      "notes": [
+        {
+          "id": "awms-n-87",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-88",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-89",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-90",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-91",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "awms-m-26",
+      "notes": [
+        {
+          "id": "awms-n-92",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-93",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "breathMark": true
+        },
+        {
+          "id": "awms-n-94",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-95",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "awms-m-27",
+      "notes": [
+        {
+          "id": "awms-n-96",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-97",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-98",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-99",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "awms-m-28",
+      "notes": [
+        {
+          "id": "awms-n-100",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-101",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-102",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-103",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-104",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-29",
+      "notes": [
+        {
+          "id": "awms-n-105",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "breathMark": true
+        },
+        {
+          "id": "awms-n-106",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-107",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-30",
+      "notes": [
+        {
+          "id": "awms-n-108",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-109",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-110",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-31",
+      "notes": [
+        {
+          "id": "awms-n-111",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-112",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-113",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-114",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-115",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-32",
+      "notes": [
+        {
+          "id": "awms-n-116",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-117",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-118",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "awms-m-33",
+      "notes": [
+        {
+          "id": "awms-n-119",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-120",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-121",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-122",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-123",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-124",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "awms-m-34",
+      "notes": [
+        {
+          "id": "awms-n-125",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "breathMark": true
+        },
+        {
+          "id": "awms-n-126",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-127",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-128",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-129",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "awms-m-35",
+      "notes": [
+        {
+          "id": "awms-n-130",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-131",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-132",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-133",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "ending": 1,
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-36",
+      "notes": [
+        {
+          "id": "awms-n-134",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "awms-n-135",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "awms-n-136",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-137",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "ending": 1,
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-37",
+      "notes": [
+        {
+          "id": "awms-n-138",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "ending": 1,
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-38",
+      "notes": [
+        {
+          "id": "awms-n-139",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-140",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-141",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "ending": 1,
+      "isBackingOnly": true,
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-39",
+      "notes": [
+        {
+          "id": "awms-n-142",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-143",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-144",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "ending": 1,
+      "isBackingOnly": true,
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-40",
+      "notes": [
+        {
+          "id": "awms-n-145",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "awms-n-146",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "isCue": true
+        },
+        {
+          "id": "awms-n-147",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-148",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "ending": 1,
+      "repeatEnd": true,
+      "sectionLabel": "换SC陶笛 Switch to 12-SC",
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-41",
+      "notes": [
+        {
+          "id": "awms-n-149",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-150",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "awms-n-151",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "ending": 2,
+      "sectionLabel": "尾声 Coda (2.)",
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-42",
+      "notes": [
+        {
+          "id": "awms-n-152",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-153",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-154",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-155",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "ending": 2,
+      "chord": "Bb"
+    },
+    {
+      "id": "awms-m-43",
+      "notes": [
+        {
+          "id": "awms-n-156",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half",
+          "breathMark": true
+        },
+        {
+          "id": "awms-n-157",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-158",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "ending": 2,
+      "chord": "Am"
+    },
+    {
+      "id": "awms-m-44",
+      "notes": [
+        {
+          "id": "awms-n-159",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-160",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-161",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-162",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "ending": 2,
+      "chord": "Bb"
+    },
+    {
+      "id": "awms-m-45",
+      "notes": [
+        {
+          "id": "awms-n-163",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-164",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-165",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-166",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "ending": 2,
+      "chord": "F"
+    },
+    {
+      "id": "awms-m-46",
+      "notes": [
+        {
+          "id": "awms-n-167",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "awms-n-168",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-169",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "awms-n-170",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "awms-n-171",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "ending": 2,
+      "chord": "C"
+    },
+    {
+      "id": "awms-m-47",
+      "notes": [
+        {
+          "id": "awms-n-172",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "ending": 2,
+      "barline": "final",
+      "chord": "F"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "piano",
+    "style": "arpeggio",
+    "volume": 0.6,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}
