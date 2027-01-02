@@ -1873,9 +1873,12 @@ export default function App() {
         noteId: null,
       };
     });
+    const details: string[] = [];
+    if (res.voltaBlocks > 0) details.push(`${res.voltaBlocks} with 1./2. endings`);
+    if (res.dsBlocks > 0) details.push(`${res.dsBlocks} D.S. al Coda`);
     showToast(
       `Collapsed ${res.collapsedBlocks} repeat${res.collapsedBlocks > 1 ? "s" : ""}${
-        res.voltaBlocks > 0 ? ` (${res.voltaBlocks} with 1./2. endings)` : ""
+        details.length > 0 ? ` (${details.join(", ")})` : ""
       }: ${res.beforeBars} → ${res.afterBars} bars (Undo to revert)`
     );
   }, [commitScore, score, showToast]);

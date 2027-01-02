@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -176,6 +177,109 @@ describe("repeats.ts", () => {
       { id: "b2", notes: [{ id: "n4", midi: 62, isRest: false, duration: "whole", tied: true }] },
     ]);
     assert.equal(collapseRepeats(tied).savedBars, 0);
+  });
+
+  it("collapses asymmetric multi-bar volta endings (4-bar A + 4-bar E1 + 4-bar A + 3-bar E2)", () => {
+    const A1 = [bar("a1", 64), bar("a2", 66), bar("a3", 67), bar("a4", 71)];
+    const E1 = [bar("e1_1", 60), bar("e1_2", 64), bar("e1_3", 66), bar("e1_4", 63)];
+    const A2 = [bar("a2_1", 64), bar("a2_2", 66), bar("a2_3", 67), bar("a2_4", 71)];
+    const E2 = [bar("e2_1", 61), bar("e2_2", 69), bar("e2_3", 64)];
+    const src = baseScore([...A1, ...E1, ...A2, ...E2]);
+
+    const col = collapseRepeats(src);
+    assert.equal(col.voltaBlocks, 1);
+    assert.equal(col.savedBars, 4);
+    assert.equal(col.afterBars, 11);
+    assert.equal(col.score.measures[0].repeatStart, true);
+    for (let k = 4; k < 8; k++) {
+      assert.equal(col.score.measures[k].ending, 1);
+    }
+    assert.equal(col.score.measures[7].repeatEnd, true);
+    assert.equal(col.score.measures[8].ending, 2);
+
+    const exp = expandRepeats(col.score);
+    assert.equal(exp.afterBars, 15);
+    assert.deepEqual(
+      exp.score.measures.map((m) => m.notes[0].midi),
+      src.measures.map((m) => m.notes[0].midi)
+    );
+  });
+
+  it("selects optimal DP repeat over an earlier overlapping greedy repeat", () => {
+    // Prefix: A(2) + E(2) -> greedy would fold 2 bars? Better: exact 4-bar repeat at 0..7 vs 10-bar repeat starting at 4..23
+    const p = [60, 62, 64, 65];
+    const q = [67, 69, 71, 72, 74, 76];
+    // 0..3 == 4..7 (saves 4), AND 4..13 == 14..23 (saves 10)
+    const seq = [...p, ...p, ...q, ...p, ...q];
+    const src = baseScore(seq.map((midi, i) => bar(`b${i}`, midi)));
+    const col = collapseRepeats(src);
+    assert.equal(col.savedBars, 10);
+    assert.equal(col.afterBars, seq.length - 10);
+    assert.deepEqual(
+      expandRepeats(col.score).score.measures.map((m) => m.notes[0].midi),
+      seq
+    );
+  });
+
+  it("collapses non-adjacent section repeats with D.S. al Coda losslessly", () => {
+    const intro = [55, 57];
+    const chorus = [60, 62, 64, 65, 67, 69, 71, 72];
+    const bridge = [74, 75, 76, 77, 78, 79, 80, 81, 82, 83];
+    const coda = [84, 86, 88];
+    const seq = [...intro, ...chorus, ...bridge, ...chorus, ...coda];
+    const src = baseScore(seq.map((midi, i) => bar(`m${i}`, midi)));
+
+    const col = collapseRepeats(src);
+    assert.equal(col.dsBlocks, 1);
+    assert.equal(col.savedBars, 8);
+    assert.ok(col.score.measures.some((m) => m.marker === "segno"));
+    assert.ok(col.score.measures.some((m) => m.jump === "to-coda"));
+    assert.ok(col.score.measures.some((m) => m.jump === "ds-coda"));
+    assert.ok(col.score.measures.some((m) => m.marker === "coda"));
+
+    const exp = expandRepeats(col.score);
+    assert.equal(exp.afterBars, seq.length);
+    assert.deepEqual(
+      exp.score.measures.map((m) => m.notes[0].midi),
+      seq
+    );
+  });
+
+  it("treats empty backingNotes array identically to undefined", () => {
+    const src = baseScore([
+      bar("a1", 60, { backingNotes: [] }),
+      bar("a2", 62),
+      bar("b1", 60),
+      bar("b2", 62, { backingNotes: [] }),
+    ]);
+    const col = collapseRepeats(src);
+    assert.equal(col.savedBars, 2);
+    assert.equal(col.afterBars, 2);
+  });
+
+  it("collapses real songbook scores losslessly", () => {
+    const checks = [
+      { file: "carrying-you.fnote.json", minSaved: 20 },
+      { file: "always-with-me.fnote.json", minSaved: 15 },
+      { file: "da-yu-big-fish.fnote.json", minSaved: 15 },
+      { file: "than-thoai.fnote.json", minSaved: 16 },
+    ];
+    for (const { file, minSaved } of checks) {
+      const score = JSON.parse(fs.readFileSync(path.resolve("scores", file), "utf8"));
+      const origMidis = score.measures.map((m) => m.notes.map((n) => (n.isRest ? null : n.midi)));
+      const col = collapseRepeats(score);
+      assert.ok(
+        col.savedBars >= minSaved,
+        `${file}: expected savedBars >= ${minSaved}, got ${col.savedBars}`
+      );
+      const exp = expandRepeats(col.score);
+      assert.equal(exp.afterBars, score.measures.length, `${file}: expanded bar count mismatch`);
+      assert.deepEqual(
+        exp.score.measures.map((m) => m.notes.map((n) => (n.isRest ? null : n.midi))),
+        origMidis,
+        `${file}: expanded lead MIDI mismatch`
+      );
+    }
   });
 });
 

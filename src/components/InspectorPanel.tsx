@@ -1973,8 +1973,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 {repeatPreview.hasRepeats
                   ? `Contains repeats (${repeatPreview.currentBars} written → ${repeatPreview.expandedBars} played bars).`
                   : repeatPreview.collapsibleSavedBars > 0
-                  ? `Detected ${repeatPreview.collapsibleBlocks} repeated section(s) — saves ${repeatPreview.collapsibleSavedBars} bars (${repeatPreview.currentBars} → ${repeatPreview.currentBars - repeatPreview.collapsibleSavedBars}).`
-                  : `Linear score (${repeatPreview.currentBars} bars) — no exact consecutive repeats detected.`}
+                  ? `Detected ${repeatPreview.collapsibleBlocks} repeated section(s)${
+                      repeatPreview.dsBlocks > 0 ? " (incl. D.S.)" : ""
+                    } — saves ${repeatPreview.collapsibleSavedBars} bars (${repeatPreview.currentBars} → ${repeatPreview.currentBars - repeatPreview.collapsibleSavedBars}).`
+                  : `Linear score (${repeatPreview.currentBars} bars) — no collapsible repeats detected.`}
               </p>
               <div className="field-row-2">
                 <button
@@ -1982,7 +1984,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   className="btn-chip"
                   onClick={onCollapseRepeats}
                   disabled={!onCollapseRepeats || repeatPreview.collapsibleSavedBars === 0}
-                  title="Automatically fold repeated sections into |: ... :| repeat barlines & 1./2. endings"
+                  title="Automatically fold repeated sections into |: ... :|, 1./2. endings, or D.S. al Coda"
                 >
                   <FoldVertical size={13} /> Collapse
                 </button>
