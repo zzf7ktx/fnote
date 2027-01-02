@@ -6387,6 +6387,7 @@ body,
 :root[data-theme="stage-dark"] .fingering-preview-card svg,
 :root[data-theme="stage-dark"] .chart-card svg,
 :root[data-theme="stage-dark"] .tuner-fingering-preview svg,
+:root[data-theme="stage-dark"] .trainer-fingering svg,
 :root[data-theme="stage-dark"] .spotlight-hud svg,
 :root[data-theme="stage-dark"] .dual-live-card svg {
   filter: invert(0.9) hue-rotate(180deg) brightness(0.98) contrast(0.95);
@@ -7469,6 +7470,274 @@ body,
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
   background: #fffdf9;
+}
+
+/* ---------- Warmups & Flashcard Trainer Modal ---------- */
+.trainer-modal {
+  max-width: 540px;
+}
+
+.trainer-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.trainer-tabs button {
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.trainer-tabs button.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: var(--bg-card);
+}
+
+.trainer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trainer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.trainer-controls .inspector-select {
+  flex: 1;
+  min-width: 130px;
+}
+
+.trainer-queue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.trainer-queue-pill {
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.trainer-queue-pill.is-done {
+  background: var(--celadon-soft);
+  border-color: var(--celadon);
+  color: var(--celadon-dark);
+}
+
+.trainer-queue-pill.is-now {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.trainer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+}
+
+.trainer-card.is-complete {
+  text-align: center;
+}
+
+.trainer-complete-icon {
+  color: var(--celadon);
+}
+
+.trainer-target-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.trainer-target-note {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.trainer-target-sub {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.trainer-fingering {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: #fffdf9;
+}
+
+.trainer-flashcard-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.trainer-staff-svg {
+  width: 210px;
+  height: auto;
+  color: var(--text-primary);
+}
+
+.trainer-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.trainer-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trainer-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.trainer-stat strong {
+  color: var(--text-primary);
+}
+
+.trainer-weak-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.trainer-meter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+}
+
+.trainer-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.trainer-mic-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.trainer-intune-tag {
+  font-weight: 700;
+  color: var(--celadon-dark);
+}
+
+.trainer-meter {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.trainer-meter-center {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--celadon);
+}
+
+.trainer-meter-needle {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 6px;
+  border-radius: 3px;
+  transform: translateX(-50%);
+  background: var(--accent);
+  transition: left 60ms linear;
+}
+
+.trainer-meter-needle.is-in-tune {
+  background: var(--celadon);
+}
+
+.trainer-hold-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.trainer-hold-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--celadon), #2dd4bf);
+  transition: width 60ms linear;
+}
+
+:root[data-theme="stage-dark"] .trainer-fingering {
+  background: #1b1713;
+  border-color: var(--border-strong);
+}
+
+:root[data-theme="stage-dark"] .trainer-queue-pill.is-done,
+:root[data-theme="stage-dark"] .trainer-intune-tag {
+  color: #5eead4;
+}
+
+:root[data-theme="stage-dark"] .trainer-queue-pill.is-now {
+  color: #fde68a;
 }
 
 .wait-mode-hud {

@@ -123,6 +123,7 @@ import { midiInput } from "./audio/midiInput";
 import { MidiImportModal } from "./components/MidiImportModal";
 import { MetronomeDrumWidget } from "./components/MetronomeDrumWidget";
 import { TunerModal } from "./components/TunerModal";
+import { PracticeTrainerModal } from "./components/PracticeTrainerModal";
 import { UpdateModal } from "./components/UpdateModal";
 import {
   APP_VERSION,
@@ -563,6 +564,7 @@ export default function App() {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showTunerModal, setShowTunerModal] = useState(false);
+  const [showTrainerModal, setShowTrainerModal] = useState(false);
   const [showRhythmWidget, setShowRhythmWidget] = useState(false);
   const [rhythmSyncedMetro, setRhythmSyncedMetro] = useState(false);
   const [showMidiModal, setShowMidiModal] = useState(false);
@@ -2791,6 +2793,15 @@ export default function App() {
           onClose={() => setShowTunerModal(false)}
         />
       )}
+      {showTrainerModal && (
+        <PracticeTrainerModal
+          instrument={score.instrument}
+          instrumentKey={score.instrumentKey}
+          notationMode={score.notationMode}
+          keyFifths={score.keyFifths}
+          onClose={() => setShowTrainerModal(false)}
+        />
+      )}
       <MetronomeDrumWidget
         isOpen={showRhythmWidget}
         onClose={() => setShowRhythmWidget(false)}
@@ -3230,6 +3241,17 @@ export default function App() {
                       type="button"
                       onClick={() => {
                         setShowMobileMoreMenu(false);
+                        if (waitModeActive) stopWaitMode();
+                        setShowTunerModal(false);
+                        setShowTrainerModal(true);
+                      }}
+                    >
+                      <Award size={15} /> Warmups &amp; Flashcards
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
                         setShowRhythmWidget(true);
                       }}
                     >
@@ -3369,6 +3391,18 @@ export default function App() {
                 title="Open live Chromatic Breath Tuner"
               >
                 <Gauge size={14} /> Tuner
+              </button>
+              <button
+                type="button"
+                className="top-btn"
+                onClick={() => {
+                  if (waitModeActive) stopWaitMode();
+                  setShowTunerModal(false);
+                  setShowTrainerModal(true);
+                }}
+                title="Scales, Breath Warmups & Flashcard Trainer"
+              >
+                <Award size={14} /> Drills
               </button>
               <button
                 type="button"
@@ -3774,6 +3808,18 @@ export default function App() {
                   title="Open live Chromatic Breath Tuner"
                 >
                   <Gauge size={14} /> Tuner
+                </button>
+                <button
+                  type="button"
+                  className="ribbon-btn"
+                  onClick={() => {
+                    if (waitModeActive) stopWaitMode();
+                    setShowTunerModal(false);
+                    setShowTrainerModal(true);
+                  }}
+                  title="Scales, Breath Warmups & Flashcard Trainer"
+                >
+                  <Award size={14} /> Drills
                 </button>
                 <button
                   type="button"
@@ -5183,6 +5229,15 @@ export default function App() {
           instrumentKey={score.instrumentKey}
           notationMode={score.notationMode}
           onClose={() => setShowTunerModal(false)}
+        />
+      )}
+      {showTrainerModal && (
+        <PracticeTrainerModal
+          instrument={score.instrument}
+          instrumentKey={score.instrumentKey}
+          notationMode={score.notationMode}
+          keyFifths={score.keyFifths}
+          onClose={() => setShowTrainerModal(false)}
         />
       )}
       <MetronomeDrumWidget
