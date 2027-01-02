@@ -94,28 +94,66 @@ function HoleCircle({
 const OCARINA_SWEET_POTATO_PATH =
   "M 10 35 C 8 24, 19 13, 38 9 C 54 6, 70 4, 78 5 C 81 5.5, 81 8.5, 78 13 C 71 23, 59 34, 48 39 L 45.5 52 C 45 54.5, 42.5 55.5, 40 55 C 37.5 54.5, 36.5 52.5, 36 50 L 34.5 41.5 C 22 43, 11 41.5, 10 35 Z";
 
-/**
- * Renders 2 (Double) or 3 (Triple) tiny mouthpiece windway indicators highlighting the active chamber.
- */
-function renderWindwayDots(
+const OCARINA_DOUBLE_PATH =
+  "M 8 36 C 6 24, 16 11, 35 6 C 53 2, 72 2, 81 6 C 85 8.5, 84 15, 79 22 C 72 31, 60 39, 48 41.5 L 46 53.5 C 45.2 55.5, 42.5 56, 39.5 56 L 35.5 55.5 C 33 55, 32 53, 31.8 50.5 L 31.2 42.5 C 19 43.5, 9.5 42, 8 36 Z";
+
+const OCARINA_TRIPLE_PATH =
+  "M 7 37 C 5 24, 15 10, 34 5 C 53 1, 74 1, 83 5 C 86.5 7.5, 86 15, 81 24 C 74 33, 62 40.5, 49.5 42.5 L 47.8 53.8 C 47.2 55.6, 44.5 56.2, 41.0 56.2 L 33.5 56.0 C 30.8 55.6, 29.8 53.8, 29.6 51.2 L 29.2 43.2 C 17.5 44, 8.5 42.5, 7 37 Z";
+
+function renderChamberBadge(
+  chamber: 1 | 2 | 3,
+  stroke: string,
+  textFill: string,
+  bgFill: string
+) {
+  return (
+    <g>
+      <circle cx={8} cy={7.5} r={6} fill={bgFill} stroke={stroke} strokeWidth={1.0} />
+      <text
+        x={8}
+        y={10.1}
+        textAnchor="middle"
+        fontSize={7.8}
+        fontWeight={800}
+        fontFamily="system-ui, sans-serif"
+        fill={textFill}
+      >
+        {chamber}
+      </text>
+    </g>
+  );
+}
+
+function renderMouthpieceWindways(
   totalChambers: 2 | 3,
   activeChamber: 1 | 2 | 3,
   stroke: string,
   activeFill: string
 ) {
-  const xs = totalChambers === 2 ? [39.2, 43.0] : [37.9, 41.1, 44.3];
-  const r = totalChambers === 2 ? 1.45 : 1.25;
+  const slots =
+    totalChambers === 2
+      ? [
+          { x: 34.5, y: 48.8, w: 3.6, h: 4.4, rx: 1.1 },
+          { x: 40.0, y: 48.8, w: 3.6, h: 4.4, rx: 1.1 },
+        ]
+      : [
+          { x: 32.2, y: 49.0, w: 3.2, h: 4.4, rx: 0.9 },
+          { x: 37.2, y: 49.0, w: 3.2, h: 4.4, rx: 0.9 },
+          { x: 42.2, y: 49.0, w: 3.2, h: 4.4, rx: 0.9 },
+        ];
   return (
     <g>
-      {xs.map((cx, idx) => {
+      {slots.map((s, idx) => {
         const ch = (idx + 1) as 1 | 2 | 3;
         const isActive = ch === activeChamber;
         return (
-          <circle
+          <rect
             key={ch}
-            cx={cx}
-            cy={48.6}
-            r={r}
+            x={s.x}
+            y={s.y}
+            width={s.w}
+            height={s.h}
+            rx={s.rx}
             fill={isActive ? activeFill : "#fffdf9"}
             stroke={stroke}
             strokeWidth={isActive ? 0.95 : 0.75}
@@ -127,13 +165,7 @@ function renderWindwayDots(
   );
 }
 
-function renderOcarina12Body(
-  spec: FingeringSpec,
-  uid: string,
-  highlight: boolean,
-  chamberBadge?: 1 | 2 | 3,
-  totalChambers: 1 | 2 | 3 = 1
-) {
+function renderOcarina12Body(spec: FingeringSpec, uid: string, highlight: boolean) {
   const h = spec.holes;
   const stroke = highlight ? "#0f766e" : "#1e1813";
   const closed = highlight ? "#115e59" : "#1c1714";
@@ -141,33 +173,6 @@ function renderOcarina12Body(
 
   return (
     <g>
-      {/* Optional multi-chamber badge tucked cleanly at top-left in warm archival tones */}
-      {chamberBadge && (
-        <g transform="translate(2, 1)">
-          <rect
-            x={0}
-            y={0}
-            width={24}
-            height={11}
-            rx={3.5}
-            fill={highlight ? "#ccfbf1" : "#f5efe3"}
-            stroke={highlight ? "#0f766e" : "#8c745c"}
-            strokeWidth={0.9}
-          />
-          <text
-            x={12}
-            y={8}
-            textAnchor="middle"
-            fontSize={7.2}
-            fontWeight={800}
-            fontFamily="system-ui, sans-serif"
-            fill={highlight ? "#115e59" : "#3b2d1f"}
-          >
-            CH{chamberBadge}
-          </text>
-        </g>
-      )}
-
       {/* Classic tilted sweet-potato 12-hole ocarina contour */}
       <path
         d={OCARINA_SWEET_POTATO_PATH}
@@ -196,118 +201,212 @@ function renderOcarina12Body(
       {/* Underside thumb holes flanking the mouthpiece */}
       <HoleCircle cx={28.0} cy={48.5} r={3.4} state={h.LT ?? 0} clipPrefix={`${uid}-LT`} stroke={stroke} fillClosed={closed} strokeWidth={1.45} />
       <HoleCircle cx={55.5} cy={43.0} r={3.4} state={h.RT ?? 0} clipPrefix={`${uid}-RT`} stroke={stroke} fillClosed={closed} strokeWidth={1.45} />
-
-      {/* Mouthpiece windway indicator dots for Double (2) or Triple (3) ocarinas */}
-      {totalChambers > 1 && renderWindwayDots(totalChambers as 2 | 3, chamberBadge ?? 1, stroke, closed)}
     </g>
   );
 }
 
 /**
- * Multi-chamber upper chambers (CH2 / CH3) rendered on the same unified diagonal sweet-potato
- * ocarina silhouette as CH1, showing the right-hand upper chamber holes & active mouthpiece windway.
+ * Authentic Double Ocarina diagram showing both chambers simultaneously (lower CH1 + upper CH2),
+ * two rectangular mouthpiece windway slots, and a compact circled chamber badge.
  */
-function renderMultiChamberUpper(
-  spec: FingeringSpec,
-  uid: string,
-  highlight: boolean,
-  totalChambers: 2 | 3
-) {
+function renderDoubleOcarina(spec: FingeringSpec, uid: string, highlight: boolean) {
   const h = spec.holes;
-  const chamber = (spec.chamber ?? 2) as 2 | 3;
-  const isCh2 = chamber === 2;
+  const activeChamber = (spec.chamber ?? 1) as 1 | 2;
+  const isCh2 = activeChamber === 2;
+
   const stroke = isCh2
     ? highlight
       ? "#0d9488"
       : "#0f766e"
     : highlight
-    ? "#c2410c"
-    : "#b45309";
-  const closed = isCh2 ? "#115e59" : "#92400e";
+    ? "#0f766e"
+    : "#1e1813";
+  const closed = isCh2 ? "#115e59" : highlight ? "#115e59" : "#1c1714";
   const bodyFill = isCh2
     ? highlight
       ? "#d7f5f0"
       : "#f0fdfa"
     : highlight
-    ? "#fde8cc"
-    : "#fffbeb";
-  const badgeBg = isCh2 ? "#ccfbf1" : "#fef3c7";
+    ? "#eef8f6"
+    : "#fffdf9";
+  const badgeBg = isCh2 ? "#ccfbf1" : highlight ? "#ccfbf1" : "#f5efe3";
+
+  const ch1Active = activeChamber === 1;
+  const ch2Active = activeChamber === 2;
+  const ch1Stroke = highlight ? "#0f766e" : "#1e1813";
+  const ch1Closed = highlight ? "#115e59" : "#1c1714";
+  const ch2Stroke = highlight ? "#0d9488" : "#0f766e";
+  const ch2Closed = "#115e59";
 
   return (
     <g>
-      {/* Consistent top-left chamber pill matching CH1 */}
-      <g transform="translate(2, 1)">
-        <rect
-          x={0}
-          y={0}
-          width={24}
-          height={11}
-          rx={3.5}
-          fill={badgeBg}
-          stroke={stroke}
-          strokeWidth={0.95}
-        />
-        <text
-          x={12}
-          y={8}
-          textAnchor="middle"
-          fontSize={7.2}
-          fontWeight={800}
-          fontFamily="system-ui, sans-serif"
-          fill={closed}
-        >
-          CH{chamber}
-        </text>
-      </g>
-
-      {/* Unified diagonal sweet-potato ocarina silhouette */}
       <path
-        d={OCARINA_SWEET_POTATO_PATH}
+        d={OCARINA_DOUBLE_PATH}
         fill={bodyFill}
         stroke={stroke}
-        strokeWidth={highlight ? 1.9 : 1.65}
+        strokeWidth={highlight ? 1.85 : 1.65}
         strokeLinejoin="round"
       />
 
-      {/* Subtle chamber divider curve separating left-hand hold from active upper chamber */}
+      {/* Subtle dashed ridge dividing lower CH1 and upper CH2 */}
       <path
-        d="M 41.0 9.4 C 39.8 19.5, 40.6 30.0, 43.0 39.6"
+        d="M 42.5 22.5 Q 60 18.5, 78.5 13.5"
         fill="none"
         stroke={stroke}
         strokeWidth={1.0}
-        strokeOpacity={0.35}
+        strokeOpacity={0.32}
         strokeDasharray="2.2 1.8"
       />
 
-      {/* Faint left-hand anchor reference dots so player keeps instant spatial orientation */}
-      <g fill="none" stroke={stroke} strokeWidth={0.8} strokeOpacity={0.22}>
-        <circle cx={16.5} cy={34.0} r={2.0} />
-        <circle cx={23.0} cy={28.5} r={2.0} />
-        <circle cx={29.5} cy={23.0} r={2.0} />
-        <circle cx={36.0} cy={17.2} r={1.9} />
+      {/* CH1 (Left hand + lower right-hand row + underside thumb holes) */}
+      <g opacity={ch1Active ? 1 : 0.28}>
+        <HoleCircle cx={14.5} cy={35.2} r={2.6} state={ch1Active ? h.L1 ?? 0 : 0} clipPrefix={`${uid}-dL1`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.2} />
+        <HoleCircle cx={20.2} cy={30.2} r={2.7} state={ch1Active ? h.L2 ?? 0 : 0} clipPrefix={`${uid}-dL2`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.2} />
+        <HoleCircle cx={25.9} cy={25.2} r={2.7} state={ch1Active ? h.L3 ?? 0 : 0} clipPrefix={`${uid}-dL3`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.2} />
+        <HoleCircle cx={31.6} cy={20.0} r={2.5} state={ch1Active ? h.L4 ?? 0 : 0} clipPrefix={`${uid}-dL4`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.2} />
+        <HoleCircle cx={25.6} cy={34.4} r={1.6} state={ch1Active ? h.LS ?? 0 : 0} clipPrefix={`${uid}-dLS`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.05} />
+        <HoleCircle cx={23.5} cy={49.5} r={3.1} state={ch1Active ? h.LT ?? 0 : 0} clipPrefix={`${uid}-dLT`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.35} />
+
+        <HoleCircle cx={46.8} cy={34.5} r={2.7} state={ch1Active ? h.R1 ?? 0 : 0} clipPrefix={`${uid}-dR1`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.2} />
+        <HoleCircle cx={54.0} cy={30.5} r={2.7} state={ch1Active ? h.R2 ?? 0 : 0} clipPrefix={`${uid}-dR2`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.2} />
+        <HoleCircle cx={61.2} cy={26.2} r={2.6} state={ch1Active ? h.R3 ?? 0 : 0} clipPrefix={`${uid}-dR3`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.2} />
+        <HoleCircle cx={68.4} cy={21.8} r={2.3} state={ch1Active ? h.R4 ?? 0 : 0} clipPrefix={`${uid}-dR4`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.2} />
+        <HoleCircle cx={48.2} cy={27.6} r={1.55} state={ch1Active ? h.RS ?? 0 : 0} clipPrefix={`${uid}-dRS`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.05} />
+        <HoleCircle cx={56.5} cy={46.5} r={3.1} state={ch1Active ? h.RT ?? 0 : 0} clipPrefix={`${uid}-dRT`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.35} />
       </g>
 
-      {isCh2 ? (
-        <>
-          {/* Chamber 2: 4 right-hand linear holes (index -> pinky) + right subhole */}
-          <HoleCircle cx={47.2} cy={29.0} r={3.35} state={h.C2_1 ?? 0} clipPrefix={`${uid}-c21`} stroke={stroke} fillClosed={closed} strokeWidth={1.35} />
-          <HoleCircle cx={54.8} cy={23.2} r={3.35} state={h.C2_2 ?? 0} clipPrefix={`${uid}-c22`} stroke={stroke} fillClosed={closed} strokeWidth={1.35} />
-          <HoleCircle cx={62.4} cy={17.5} r={3.25} state={h.C2_3 ?? 0} clipPrefix={`${uid}-c23`} stroke={stroke} fillClosed={closed} strokeWidth={1.35} />
-          <HoleCircle cx={69.8} cy={12.0} r={2.85} state={h.C2_4 ?? 0} clipPrefix={`${uid}-c24`} stroke={stroke} fillClosed={closed} strokeWidth={1.35} />
-          <HoleCircle cx={50.0} cy={17.8} r={2.0} state={h.C2_S ?? 0} clipPrefix={`${uid}-c2s`} stroke={stroke} fillClosed={closed} strokeWidth={1.15} />
-        </>
-      ) : (
-        <>
-          {/* Chamber 3: 4 right-hand linear holes (index -> small pinky semitone hole) */}
-          <HoleCircle cx={47.5} cy={28.8} r={3.4} state={h.C3_1 ?? 0} clipPrefix={`${uid}-c31`} stroke={stroke} fillClosed={closed} strokeWidth={1.35} />
-          <HoleCircle cx={55.2} cy={23.0} r={3.4} state={h.C3_2 ?? 0} clipPrefix={`${uid}-c32`} stroke={stroke} fillClosed={closed} strokeWidth={1.35} />
-          <HoleCircle cx={62.8} cy={17.2} r={3.2} state={h.C3_3 ?? 0} clipPrefix={`${uid}-c33`} stroke={stroke} fillClosed={closed} strokeWidth={1.35} />
-          <HoleCircle cx={70.2} cy={11.8} r={2.5} state={h.C3_4 ?? 0} clipPrefix={`${uid}-c34`} stroke={stroke} fillClosed={closed} strokeWidth={1.3} />
-        </>
-      )}
+      {/* CH2 (Upper right-hand row + subhole) */}
+      <g opacity={ch2Active ? 1 : 0.32}>
+        <HoleCircle cx={45.5} cy={16.2} r={2.7} state={ch2Active ? h.C2_1 ?? 0 : 0} clipPrefix={`${uid}-dC21`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.2} />
+        <HoleCircle cx={53.2} cy={13.5} r={2.7} state={ch2Active ? h.C2_2 ?? 0 : 0} clipPrefix={`${uid}-dC22`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.2} />
+        <HoleCircle cx={61.0} cy={10.9} r={2.6} state={ch2Active ? h.C2_3 ?? 0 : 0} clipPrefix={`${uid}-dC23`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.2} />
+        <HoleCircle cx={68.8} cy={8.6} r={2.35} state={ch2Active ? h.C2_4 ?? 0 : 0} clipPrefix={`${uid}-dC24`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.2} />
+        <HoleCircle cx={50.2} cy={7.8} r={1.55} state={ch2Active ? h.C2_S ?? 0 : 0} clipPrefix={`${uid}-dC2S`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.05} />
+      </g>
 
-      {/* Active mouthpiece windway indicator dots */}
-      {renderWindwayDots(totalChambers, chamber, stroke, closed)}
+      {renderMouthpieceWindways(2, activeChamber, stroke, closed)}
+      {renderChamberBadge(activeChamber, stroke, closed, badgeBg)}
+    </g>
+  );
+}
+
+/**
+ * Authentic Triple Ocarina diagram showing all three chambers simultaneously (CH1, CH2, CH3),
+ * three rectangular mouthpiece windway slots, and a compact circled chamber badge.
+ */
+function renderTripleOcarina(spec: FingeringSpec, uid: string, highlight: boolean) {
+  const h = spec.holes;
+  const activeChamber = (spec.chamber ?? 1) as 1 | 2 | 3;
+
+  const stroke =
+    activeChamber === 2
+      ? highlight
+        ? "#0d9488"
+        : "#0f766e"
+      : activeChamber === 3
+      ? highlight
+        ? "#c2410c"
+        : "#b45309"
+      : highlight
+      ? "#0f766e"
+      : "#1e1813";
+  const closed =
+    activeChamber === 2
+      ? "#115e59"
+      : activeChamber === 3
+      ? "#92400e"
+      : highlight
+      ? "#115e59"
+      : "#1c1714";
+  const bodyFill =
+    activeChamber === 2
+      ? highlight
+        ? "#d7f5f0"
+        : "#f0fdfa"
+      : activeChamber === 3
+      ? highlight
+        ? "#fde8cc"
+        : "#fffbeb"
+      : highlight
+      ? "#eef8f6"
+      : "#fffdf9";
+  const badgeBg =
+    activeChamber === 2 ? "#ccfbf1" : activeChamber === 3 ? "#fef3c7" : highlight ? "#ccfbf1" : "#f5efe3";
+
+  const ch1Active = activeChamber === 1;
+  const ch2Active = activeChamber === 2;
+  const ch3Active = activeChamber === 3;
+  const ch1Stroke = highlight ? "#0f766e" : "#1e1813";
+  const ch1Closed = highlight ? "#115e59" : "#1c1714";
+  const ch2Stroke = highlight ? "#0d9488" : "#0f766e";
+  const ch2Closed = "#115e59";
+  const ch3Stroke = highlight ? "#c2410c" : "#b45309";
+  const ch3Closed = "#92400e";
+
+  return (
+    <g>
+      <path
+        d={OCARINA_TRIPLE_PATH}
+        fill={bodyFill}
+        stroke={stroke}
+        strokeWidth={highlight ? 1.85 : 1.65}
+        strokeLinejoin="round"
+      />
+
+      {/* Two subtle dashed ridges dividing CH3 / CH2 / CH1 */}
+      <path
+        d="M 42.0 13.5 Q 61 10.5, 81.0 8.5"
+        fill="none"
+        stroke={stroke}
+        strokeWidth={0.95}
+        strokeOpacity={0.3}
+        strokeDasharray="2.2 1.8"
+      />
+      <path
+        d="M 42.5 25.5 Q 61 22.0, 79.5 17.5"
+        fill="none"
+        stroke={stroke}
+        strokeWidth={0.95}
+        strokeOpacity={0.3}
+        strokeDasharray="2.2 1.8"
+      />
+
+      {/* CH1 */}
+      <g opacity={ch1Active ? 1 : 0.26}>
+        <HoleCircle cx={13.8} cy={35.8} r={2.45} state={ch1Active ? h.L1 ?? 0 : 0} clipPrefix={`${uid}-tL1`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.15} />
+        <HoleCircle cx={19.2} cy={30.8} r={2.5} state={ch1Active ? h.L2 ?? 0 : 0} clipPrefix={`${uid}-tL2`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.15} />
+        <HoleCircle cx={24.6} cy={25.8} r={2.5} state={ch1Active ? h.L3 ?? 0 : 0} clipPrefix={`${uid}-tL3`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.15} />
+        <HoleCircle cx={30.0} cy={20.8} r={2.35} state={ch1Active ? h.L4 ?? 0 : 0} clipPrefix={`${uid}-tL4`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.15} />
+        <HoleCircle cx={24.2} cy={34.8} r={1.45} state={ch1Active ? h.LS ?? 0 : 0} clipPrefix={`${uid}-tLS`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.0} />
+        <HoleCircle cx={21.5} cy={49.8} r={2.9} state={ch1Active ? h.LT ?? 0 : 0} clipPrefix={`${uid}-tLT`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.3} />
+
+        <HoleCircle cx={47.0} cy={36.2} r={2.45} state={ch1Active ? h.R1 ?? 0 : 0} clipPrefix={`${uid}-tR1`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.15} />
+        <HoleCircle cx={54.2} cy={32.5} r={2.45} state={ch1Active ? h.R2 ?? 0 : 0} clipPrefix={`${uid}-tR2`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.15} />
+        <HoleCircle cx={61.4} cy={28.6} r={2.4} state={ch1Active ? h.R3 ?? 0 : 0} clipPrefix={`${uid}-tR3`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.15} />
+        <HoleCircle cx={68.6} cy={24.6} r={2.15} state={ch1Active ? h.R4 ?? 0 : 0} clipPrefix={`${uid}-tR4`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.15} />
+        <HoleCircle cx={48.2} cy={29.8} r={1.4} state={ch1Active ? h.RS ?? 0 : 0} clipPrefix={`${uid}-tRS`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.0} />
+        <HoleCircle cx={57.5} cy={47.2} r={2.9} state={ch1Active ? h.RT ?? 0 : 0} clipPrefix={`${uid}-tRT`} stroke={ch1Stroke} fillClosed={ch1Closed} strokeWidth={1.3} />
+      </g>
+
+      {/* CH2 */}
+      <g opacity={ch2Active ? 1 : 0.26}>
+        <HoleCircle cx={46.0} cy={20.2} r={2.45} state={ch2Active ? h.C2_1 ?? 0 : 0} clipPrefix={`${uid}-tC21`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.15} />
+        <HoleCircle cx={53.5} cy={17.9} r={2.45} state={ch2Active ? h.C2_2 ?? 0 : 0} clipPrefix={`${uid}-tC22`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.15} />
+        <HoleCircle cx={61.0} cy={15.6} r={2.4} state={ch2Active ? h.C2_3 ?? 0 : 0} clipPrefix={`${uid}-tC23`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.15} />
+        <HoleCircle cx={68.5} cy={13.5} r={2.15} state={ch2Active ? h.C2_4 ?? 0 : 0} clipPrefix={`${uid}-tC24`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.15} />
+        <HoleCircle cx={50.2} cy={13.6} r={1.35} state={ch2Active ? h.C2_S ?? 0 : 0} clipPrefix={`${uid}-tC2S`} stroke={ch2Stroke} fillClosed={ch2Closed} strokeWidth={1.0} />
+      </g>
+
+      {/* CH3 */}
+      <g opacity={ch3Active ? 1 : 0.26}>
+        <HoleCircle cx={45.5} cy={9.2} r={2.3} state={ch3Active ? h.C3_1 ?? 0 : 0} clipPrefix={`${uid}-tC31`} stroke={ch3Stroke} fillClosed={ch3Closed} strokeWidth={1.1} />
+        <HoleCircle cx={53.2} cy={7.6} r={2.3} state={ch3Active ? h.C3_2 ?? 0 : 0} clipPrefix={`${uid}-tC32`} stroke={ch3Stroke} fillClosed={ch3Closed} strokeWidth={1.1} />
+        <HoleCircle cx={61.0} cy={6.2} r={2.2} state={ch3Active ? h.C3_3 ?? 0 : 0} clipPrefix={`${uid}-tC33`} stroke={ch3Stroke} fillClosed={ch3Closed} strokeWidth={1.1} />
+        <HoleCircle cx={68.8} cy={5.2} r={1.95} state={ch3Active ? h.C3_4 ?? 0 : 0} clipPrefix={`${uid}-tC34`} stroke={ch3Stroke} fillClosed={ch3Closed} strokeWidth={1.1} />
+      </g>
+
+      {renderMouthpieceWindways(3, activeChamber, stroke, closed)}
+      {renderChamberBadge(activeChamber, stroke, closed, badgeBg)}
     </g>
   );
 }
@@ -1068,13 +1167,10 @@ export const FingeringDiagram: React.FC<FingeringDiagramProps> = ({
     inner = renderPendant6(spec, uid, highlight);
   } else if (instrument === "ocarina-4") {
     inner = renderPendant4(spec, uid, highlight);
-  } else if (instrument === "ocarina-double" || instrument === "ocarina-triple") {
-    const totalCh: 2 | 3 = instrument === "ocarina-double" ? 2 : 3;
-    if (spec.chamber === 1) {
-      inner = renderOcarina12Body(spec, uid, highlight, 1, totalCh);
-    } else {
-      inner = renderMultiChamberUpper(spec, uid, highlight, totalCh);
-    }
+  } else if (instrument === "ocarina-double") {
+    inner = renderDoubleOcarina(spec, uid, highlight);
+  } else if (instrument === "ocarina-triple") {
+    inner = renderTripleOcarina(spec, uid, highlight);
   } else if (instrument === "sao-truc-6") {
     inner =
       orientation === "angled"

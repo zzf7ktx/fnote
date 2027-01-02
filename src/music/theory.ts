@@ -494,9 +494,14 @@ export function estimateNoteSlotPx(
     score.instrument === "recorder" ||
     score.instrument === "hulusi";
 
+  const isMultiChamber =
+    score.instrument === "ocarina-double" || score.instrument === "ocarina-triple";
+
   const basePx =
     score.showFingeringTabs && !isCue && !ev.isRest
-      ? isTallWind
+      ? isMultiChamber
+        ? 32
+        : isTallWind
         ? 30
         : 28
       : 18;
