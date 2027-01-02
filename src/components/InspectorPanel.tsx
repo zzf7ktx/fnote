@@ -1066,6 +1066,17 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     >
                       2. Ending
                     </button>
+                    <button
+                      type="button"
+                      className={`btn-chip ${selectedMeasure.ending === 3 ? "is-active" : ""}`}
+                      onClick={() =>
+                        onUpdateMeasure(selectedMeasure.id, {
+                          ending: selectedMeasure.ending === 3 ? undefined : 3,
+                        })
+                      }
+                    >
+                      3. Ending
+                    </button>
                   </div>
                 </div>
 

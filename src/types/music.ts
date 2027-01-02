@@ -149,8 +149,8 @@ export interface Measure {
   repeatEnd?: boolean;
   /** Number of times to play repeated section (default 2) */
   repeatCount?: number;
-  /** Volta bracket (1st or 2nd ending) */
-  ending?: 1 | 2;
+  /** Volta bracket (1st, 2nd, or 3rd ending) */
+  ending?: 1 | 2 | 3;
   /** Right barline style */
   barline?: BarlineType;
   /** Navigation jump / stop */

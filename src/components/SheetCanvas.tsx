@@ -1811,9 +1811,9 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                         </g>
                       )}
 
-                      {/* Volta Ending Bracket (1. / 2., multi-bar aware) */}
+                      {/* Volta Ending Bracket (1. / 2. / 3., multi-bar aware) */}
                       {score.showStaff &&
-                        (measure.ending === 1 || measure.ending === 2) &&
+                        (measure.ending === 1 || measure.ending === 2 || measure.ending === 3) &&
                         (() => {
                           const prevInRow = mIdx > 0 ? row.items[mIdx - 1]?.measure : undefined;
                           const nextInRow =
@@ -1824,11 +1824,16 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                             barNumber < visibleItems.length ? visibleItems[barNumber]?.measure : undefined;
                           const continuesFromPrevInRow = prevInRow?.ending === measure.ending;
                           const continuesFromPrevGlobal = prevGlobal?.ending === measure.ending;
+                          const nextEnding = nextGlobal?.ending;
                           const endsHere =
                             Boolean(measure.repeatEnd) ||
+                            (nextInRow?.ending !== measure.ending &&
+                              nextEnding !== measure.ending &&
+                              nextEnding !== undefined &&
+                              nextEnding > measure.ending) ||
                             (measure.ending === 1 &&
                               nextInRow?.ending !== 1 &&
-                              nextGlobal?.ending !== 1);
+                              nextEnding !== 1);
                           const x0 = continuesFromPrevInRow ? mx : mx + 2;
                           const x1 = nextInRow?.ending === measure.ending ? mx + measureW : mx + measureW - 2;
                           const topY = staffTopY - 24;

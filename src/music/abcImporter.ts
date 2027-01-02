@@ -368,9 +368,9 @@ export function parseAbcToScore(
       }
 
       // Barlines & repeats & volta endings
-      if (ch === "|" || ch === ":" || (ch === "[" && (line[i + 1] === "|" || line[i + 1] === "1" || line[i + 1] === "2"))) {
+      if (ch === "|" || ch === ":" || (ch === "[" && (line[i + 1] === "|" || line[i + 1] === "1" || line[i + 1] === "2" || line[i + 1] === "3"))) {
         const rest = line.slice(i);
-        const bm = rest.match(/^(:\|1|:\|2|\[1|\[2|\|1|\|2|:\|\|:|::|\|:|:\||\|\]|\|\||\|\[|\|)/);
+        const bm = rest.match(/^(:\|1|:\|2|:\|3|\[1|\[2|\[3|\|1|\|2|\|3|:\|\|:|::|\|:|:\||\|\]|\|\||\|\[|\|)/);
         if (bm) {
           const tok = bm[1];
           i += tok.length;
@@ -384,6 +384,9 @@ export function parseAbcToScore(
           } else if (tok === ":|2") {
             flushMeasure({ repeatEnd: true });
             currentMeasure.ending = 2;
+          } else if (tok === ":|3") {
+            flushMeasure({ repeatEnd: true });
+            currentMeasure.ending = 3;
           } else if (tok === "::" || tok === ":||:") {
             flushMeasure({ repeatEnd: true });
             currentMeasure.repeatStart = true;
@@ -402,6 +405,9 @@ export function parseAbcToScore(
           } else if (tok === "|2" || tok === "[2") {
             if (currentMeasure.notes.length > 0) flushMeasure();
             currentMeasure.ending = 2;
+          } else if (tok === "|3" || tok === "[3") {
+            if (currentMeasure.notes.length > 0) flushMeasure();
+            currentMeasure.ending = 3;
           } else if (tok === "|" || tok === "|[") {
             flushMeasure();
           }

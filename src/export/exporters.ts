@@ -554,7 +554,10 @@ export function parseMusicXMLToScore(
     const repeatEnd = Boolean(xm.querySelector('repeat[direction="backward"]'));
     const endingEl = xm.querySelector('ending[type="start"]');
     const endingNum = endingEl ? parseInt(endingEl.getAttribute("number") || "0", 10) : 0;
-    const ending = endingNum === 1 || endingNum === 2 ? (endingNum as 1 | 2) : undefined;
+    const ending =
+      endingNum === 1 || endingNum === 2 || endingNum === 3
+        ? (endingNum as 1 | 2 | 3)
+        : undefined;
     const notes: NoteEvent[] = [];
     let pendingGrace: number[] = [];
     xm.querySelectorAll("note").forEach((xn) => {

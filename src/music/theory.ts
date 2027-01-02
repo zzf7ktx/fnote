@@ -360,6 +360,7 @@ export function expandPlaybackOrder(
 
   const order: number[] = [];
   const repeatPassCount = new Map<number, number>();
+  const voltaGroupPassCount = new Map<number, number>();
   const jumpDone = new Set<number>();
   let inJumpReturn = false;
   let i = clampedStart;
@@ -368,19 +369,27 @@ export function expandPlaybackOrder(
   while (i >= 0 && i < n && order.length < maxSteps) {
     const m = measures[i];
 
-    // If we are on a second pass through a repeated section and encounter a 1st ending, skip to 2nd ending
-    if (m.ending === 1) {
-      // Find the matching repeatEnd for this 1st ending block
-      let endOfFirst = i;
-      while (endOfFirst < n && measures[endOfFirst].ending === 1 && !measures[endOfFirst].repeatEnd) {
-        endOfFirst++;
-      }
-      if (endOfFirst < n && measures[endOfFirst].repeatEnd) {
-        const passesSoFar = repeatPassCount.get(endOfFirst) ?? 0;
-        if (passesSoFar >= 1) {
-          i = endOfFirst + 1;
-          continue;
+    // Contiguous volta group dispatch (1., 2., 3. endings)
+    if (m.ending === 1 && (i === 0 || measures[i - 1].ending !== 1)) {
+      const endingStart = new Map<number, number>();
+      let g = i;
+      while (
+        g < n &&
+        (measures[g].ending === 1 || measures[g].ending === 2 || measures[g].ending === 3)
+      ) {
+        const eNum = measures[g].ending!;
+        if (!endingStart.has(eNum)) {
+          endingStart.set(eNum, g);
         }
+        g++;
+      }
+      const groupEnd = g;
+      const pass = voltaGroupPassCount.get(i) ?? 0;
+      voltaGroupPassCount.set(i, pass + 1);
+      const targetEnding = pass + 1;
+      if (targetEnding > 1) {
+        i = endingStart.get(targetEnding) ?? groupEnd;
+        continue;
       }
     }
 
@@ -397,20 +406,29 @@ export function expandPlaybackOrder(
       continue;
     }
 
+    // Handle volta repeat-to-Segno (e.g. 2. ending with :| and D.S.)
+    if (m.repeatEnd && m.jump === "ds" && segnoIndex >= 0 && !jumpDone.has(i)) {
+      jumpDone.add(i);
+      inJumpReturn = true;
+      i = segnoIndex;
+      continue;
+    }
+
     // Handle Repeat End (:|)
     if (m.repeatEnd && !inJumpReturn) {
       const targetPasses = Math.max(2, m.repeatCount ?? 2);
       const donePasses = (repeatPassCount.get(i) ?? 0) + 1;
       repeatPassCount.set(i, donePasses);
       if (donePasses < targetPasses) {
-        // Jump back to nearest preceding repeatStart (or bar 0)
+        // Jump back to nearest preceding repeatStart (or bar 0);
+        // inside a multi-ending volta (e.g. 2. :|), skip earlier volta repeatEnds
         let targetStart = 0;
         for (let k = i; k >= 0; k--) {
           if (measures[k].repeatStart) {
             targetStart = k;
             break;
           }
-          if (k < i && measures[k].repeatEnd) {
+          if (k < i && measures[k].repeatEnd && !(m.ending && measures[k].ending)) {
             targetStart = k + 1;
             break;
           }

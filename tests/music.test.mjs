@@ -108,6 +108,61 @@ describe("theory.ts", () => {
       bar("coda", 67, { marker: "coda" }),
     ];
     assert.deepEqual(expandPlaybackOrder(mDs, 0), [0, 1, 2, 3, 1, 2, 4]);
+
+    // Standard 3-ending volta: ||: A |1 E1 :|2 E2 :|3 E3
+    const mVolta3 = [
+      bar("a", 60, { repeatStart: true }),
+      bar("e1", 62, { ending: 1, repeatEnd: true }),
+      bar("e2", 64, { ending: 2, repeatEnd: true }),
+      bar("e3", 67, { ending: 3 }),
+    ];
+    assert.deepEqual(expandPlaybackOrder(mVolta3, 0), [0, 1, 0, 2, 0, 3]);
+
+    // Segno + 3-ending volta: ||: V | Segno C |1 E1 :|2 E2 :| D.S. |3 E3
+    const mSegnoVolta3 = [
+      bar("v", 60, { repeatStart: true }),
+      bar("c", 62, { marker: "segno" }),
+      bar("e1", 64, { ending: 1, repeatEnd: true }),
+      bar("e2", 65, { ending: 2, repeatEnd: true, jump: "ds" }),
+      bar("e3", 67, { ending: 3 }),
+    ];
+    assert.deepEqual(expandPlaybackOrder(mSegnoVolta3, 0), [0, 1, 2, 0, 1, 3, 1, 4]);
+  });
+
+  it("validates Ban Hu Sha v2 structure, beats, playability, and 69-bar playback expansion", () => {
+    const score = JSON.parse(fs.readFileSync(path.resolve("scores", "ban-hu-sha-v2.fnote.json"), "utf8"));
+    assert.equal(score.measures.length, 47);
+
+    // Every measure ID and note ID is unique
+    const mIds = new Set();
+    const nIds = new Set();
+    for (let idx = 0; idx < score.measures.length; idx++) {
+      const m = score.measures[idx];
+      assert.ok(!mIds.has(m.id), `Duplicate measure id: ${m.id}`);
+      mIds.add(m.id);
+
+      const beats = m.notes.reduce(
+        (sum, ev) => sum + getDurationBeats(ev.duration, Boolean(ev.dotted)),
+        0
+      );
+      const expectedBeats = idx === 0 ? 2 : 4;
+      assert.equal(beats, expectedBeats, `Bar ${idx + 1} expected ${expectedBeats} beats, got ${beats}`);
+
+      for (const ev of m.notes) {
+        assert.ok(!nIds.has(ev.id), `Duplicate note id: ${ev.id}`);
+        nIds.add(ev.id);
+        if (!m.isBackingOnly && !ev.isCue && !ev.isRest && ev.midi !== null) {
+          assert.ok(
+            getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode),
+            `Bar ${idx + 1}: MIDI ${ev.midi} is not playable on ${score.instrument} ${score.instrumentKey} (${score.notationMode})`
+          );
+        }
+      }
+    }
+
+    const order = expandPlaybackOrder(score.measures, 0);
+    assert.equal(order.length, 69);
+    assert.equal(expandRepeats(score).afterBars, 69);
   });
 });
 
