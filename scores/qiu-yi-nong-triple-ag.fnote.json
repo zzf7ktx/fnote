@@ -177,7 +177,8 @@
           "id": "qyn-n-20",
           "midi": 67,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "isBackingOnly": true,
@@ -210,7 +211,8 @@
           "id": "qyn-n-23",
           "midi": 76,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "sectionLabel": "主歌 Verse 1",
@@ -235,7 +237,8 @@
           "id": "qyn-n-26",
           "midi": 77,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "qyn-n-27",
@@ -289,7 +292,8 @@
           "id": "qyn-n-34",
           "midi": 74,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "G"
@@ -344,7 +348,8 @@
           "id": "qyn-n-41",
           "midi": 72,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "F"
@@ -387,7 +392,8 @@
           "id": "qyn-n-47",
           "midi": 72,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -492,7 +498,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "half",
-          "dotted": true
+          "dotted": true,
+          "tied": true
         }
       ],
       "chord": "C"
@@ -546,7 +553,8 @@
           "id": "qyn-n-68",
           "midi": 74,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Am"
@@ -600,7 +608,8 @@
           "id": "qyn-n-75",
           "midi": 72,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "G"
@@ -710,7 +719,8 @@
           "id": "qyn-n-90",
           "midi": 77,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "G"
@@ -735,7 +745,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "half",
-          "dotted": true
+          "dotted": true,
+          "tied": true
         }
       ],
       "chord": "C"
@@ -789,7 +800,8 @@
           "id": "qyn-n-100",
           "midi": 74,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -843,7 +855,8 @@
           "id": "qyn-n-107",
           "midi": 74,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Em"
@@ -911,7 +924,8 @@
           "id": "qyn-n-116",
           "midi": 71,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "F"
@@ -930,7 +944,8 @@
           "id": "qyn-n-118",
           "midi": 69,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "E7"
@@ -1224,7 +1239,8 @@
           "id": "qyn-n-156",
           "midi": 77,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "qyn-n-157",
@@ -1279,7 +1295,8 @@
           "id": "qyn-n-164",
           "midi": 74,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "G"
@@ -1334,7 +1351,8 @@
           "id": "qyn-n-171",
           "midi": 72,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "F"
@@ -1377,7 +1395,8 @@
           "id": "qyn-n-177",
           "midi": 72,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -1482,7 +1501,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "half",
-          "dotted": true
+          "dotted": true,
+          "tied": true
         }
       ],
       "chord": "C"
@@ -1536,7 +1556,8 @@
           "id": "qyn-n-198",
           "midi": 74,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Am"
@@ -1590,7 +1611,8 @@
           "id": "qyn-n-205",
           "midi": 72,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "G"
@@ -1700,7 +1722,8 @@
           "id": "qyn-n-220",
           "midi": 77,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "G"
@@ -1725,7 +1748,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "half",
-          "dotted": true
+          "dotted": true,
+          "tied": true
         }
       ],
       "chord": "C"
@@ -1804,7 +1828,8 @@
           "id": "qyn-n-233",
           "midi": 74,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -1858,7 +1883,8 @@
           "id": "qyn-n-240",
           "midi": 74,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Em"
@@ -1926,7 +1952,8 @@
           "id": "qyn-n-249",
           "midi": 76,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "F"
@@ -1945,7 +1972,8 @@
           "id": "qyn-n-251",
           "midi": 81,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Am"
@@ -1964,7 +1992,8 @@
           "id": "qyn-n-253",
           "midi": 81,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Am"
@@ -2038,7 +2067,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "dotted": true
+          "dotted": true,
+          "tied": true
         }
       ],
       "chord": "G"
@@ -2138,7 +2168,8 @@
           "id": "qyn-n-276",
           "midi": 96,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "sectionLabel": "高潮 Climax (Chamber 3)",
@@ -2181,7 +2212,8 @@
           "id": "qyn-n-282",
           "midi": 91,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Em"
@@ -2230,7 +2262,8 @@
           "id": "qyn-n-288",
           "midi": 86,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -2358,7 +2391,8 @@
           "id": "qyn-n-306",
           "midi": 89,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "G"
@@ -2400,7 +2434,8 @@
           "id": "qyn-n-312",
           "midi": 96,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Am"
@@ -2454,7 +2489,8 @@
           "id": "qyn-n-319",
           "midi": 86,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -2503,7 +2539,8 @@
           "id": "qyn-n-325",
           "midi": 98,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Em"
@@ -2577,7 +2614,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "quarter",
-          "dotted": true
+          "dotted": true,
+          "tied": true
         }
       ],
       "chord": "F"

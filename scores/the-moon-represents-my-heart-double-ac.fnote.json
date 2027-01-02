@@ -164,7 +164,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-20",
@@ -196,7 +197,8 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-24",
@@ -358,7 +360,8 @@
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "Bb"
@@ -512,7 +515,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-64",
@@ -544,7 +548,8 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-68",
@@ -714,7 +719,8 @@
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "Gm"
@@ -732,7 +738,8 @@
           "id": "moon-n-91",
           "midi": 77,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "moon-n-92",
@@ -874,7 +881,8 @@
           "id": "moon-n-110",
           "midi": 84,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "Gm"
@@ -937,7 +945,8 @@
           "id": "moon-n-118",
           "midi": 84,
           "isRest": false,
-          "duration": "quarter"
+          "duration": "quarter",
+          "tied": true
         }
       ],
       "chord": "Am"
@@ -1182,7 +1191,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-150",
@@ -1214,7 +1224,8 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-154",
@@ -1383,7 +1394,8 @@
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "Gm"
@@ -1401,7 +1413,8 @@
           "id": "moon-n-177",
           "midi": 77,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "moon-n-178",
@@ -1524,7 +1537,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-193",
@@ -1962,7 +1976,8 @@
           "id": "moon-n-250",
           "midi": 84,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "Gm"
@@ -2192,7 +2207,8 @@
           "midi": 93,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-281",
@@ -2403,7 +2419,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-307",
@@ -2435,7 +2452,8 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "moon-n-311",
@@ -2605,7 +2623,8 @@
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "Gm"
@@ -2623,7 +2642,8 @@
           "id": "moon-n-334",
           "midi": 77,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "moon-n-335",
@@ -2799,7 +2819,8 @@
           "id": "moon-n-356",
           "midi": 77,
           "isRest": false,
-          "duration": "whole"
+          "duration": "whole",
+          "tied": true
         }
       ],
       "sectionLabel": "尾奏 Outro",

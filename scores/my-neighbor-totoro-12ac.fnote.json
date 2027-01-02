@@ -519,15 +519,13 @@
           "id": "totoro-n-61",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "totoro-n-62",
           "midi": 79,
           "isRest": false,
           "duration": "half",
-          "slurEnd": true,
           "breathMark": true
         }
       ],
@@ -548,14 +546,13 @@
           "midi": 91,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "totoro-n-65",
           "midi": 91,
           "isRest": false,
-          "duration": "quarter",
-          "slurEnd": true
+          "duration": "quarter"
         },
         {
           "id": "totoro-n-66",
@@ -691,29 +688,25 @@
           "id": "totoro-n-81",
           "midi": 82,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "totoro-n-82",
           "midi": 82,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "totoro-n-83",
           "midi": 82,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "totoro-n-84",
           "midi": 82,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "totoro-n-85",
@@ -947,7 +940,8 @@
           "id": "totoro-n-114",
           "midi": 84,
           "isRest": false,
-          "duration": "whole"
+          "duration": "whole",
+          "tied": true
         }
       ],
       "chord": "C"

@@ -298,7 +298,8 @@
           "id": "xhc-n-34",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "xhc-n-35",
@@ -452,7 +453,8 @@
           "midi": 74,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "xhc-n-54",
@@ -526,7 +528,8 @@
           "midi": 74,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "xhc-n-64",
@@ -727,7 +730,8 @@
           "midi": 74,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "xhc-n-89",
@@ -880,7 +884,8 @@
           "id": "xhc-n-107",
           "midi": 76,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "xhc-n-108",
@@ -1044,7 +1049,8 @@
           "midi": 74,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "xhc-n-128",
@@ -1208,7 +1214,8 @@
           "id": "xhc-n-148",
           "midi": 72,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "xhc-n-149",
@@ -1334,7 +1341,8 @@
           "id": "xhc-n-162",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "xhc-n-163",
@@ -1488,7 +1496,8 @@
           "midi": 74,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "xhc-n-182",
@@ -1722,7 +1731,8 @@
           "midi": 74,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "xhc-n-212",
@@ -1875,7 +1885,8 @@
           "id": "xhc-n-230",
           "midi": 76,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "xhc-n-231",
@@ -2039,7 +2050,8 @@
           "midi": 74,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "xhc-n-251",
@@ -2203,7 +2215,8 @@
           "id": "xhc-n-271",
           "midi": 72,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "xhc-n-272",
@@ -2264,7 +2277,8 @@
           "id": "xhc-n-278",
           "midi": 72,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "xhc-n-279",

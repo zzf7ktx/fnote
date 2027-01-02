@@ -342,7 +342,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "qqqg-n-45",
@@ -449,7 +450,8 @@
           "midi": 79,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "qqqg-n-59",
@@ -554,7 +556,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "qqqg-n-73",
@@ -667,7 +670,8 @@
           "midi": 79,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "qqqg-n-88",
@@ -699,7 +703,8 @@
           "midi": 81,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "qqqg-n-92",
@@ -745,7 +750,8 @@
           "midi": 83,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "qqqg-n-99",
@@ -1526,7 +1532,8 @@
           "isRest": false,
           "duration": "eighth",
           "dotted": true,
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "G"

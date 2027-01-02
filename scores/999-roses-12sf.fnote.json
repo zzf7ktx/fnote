@@ -288,7 +288,8 @@
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "r999-n-40",
@@ -357,7 +358,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "r999-n-50",
@@ -474,7 +476,8 @@
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "r999-n-66",
@@ -542,7 +545,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "r999-n-76",
@@ -621,7 +625,8 @@
           "id": "r999-n-86",
           "midi": 69,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         },
         {
           "id": "r999-n-87",
@@ -660,7 +665,8 @@
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "r999-n-92",
@@ -729,7 +735,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "r999-n-102",
@@ -846,7 +853,8 @@
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "r999-n-118",
@@ -914,7 +922,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "sixteenth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         },
         {
           "id": "r999-n-128",

@@ -1344,12 +1344,92 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                 })()}
 
                 {/* Lead Measures */}
-                {row.items.map(({ measure, barNumber }, mIdx) => {
+                {(() => {
+                  const rowMeasureLayouts = row.items.map(({ measure }, li) => {
+                    const mW =
+                      rowMeasureWidths[li] ?? usableW / Math.max(1, row.items.length);
+                    const mX = rowMeasureXs[li] ?? MARGIN_X + preambleW;
+                    const hasMK = score.showStaff && li > 0 && measure.keyFifths !== undefined;
+                    const mKI = hasMK ? getKeySignatureInfo(measure.keyFifths!) : null;
+                    const mKW = mKI ? mKI.accidentals.length * 9 + 6 : 0;
+                    const hasMT =
+                      score.showStaff && Boolean(measure.timeSignature) && !(isFirstRow && li === 0);
+                    const mTW = hasMT ? 20 : 0;
+                    const rSW = measure.repeatStart ? 12 : 0;
+                    const rEW = measure.repeatEnd ? 12 : 0;
+                    const iPL =
+                      (measure.notes[0]?.graceNotes?.length ? 26 : 16) + rSW + mKW + mTW;
+                    const iPR = 14 + rEW;
+                    const iW = Math.max(36, mW - iPL - iPR);
+                    const nSlotPxs = measure.notes.map((ev) =>
+                      estimateNoteSlotPx(ev, score, Boolean(measure.isBackingOnly))
+                    );
+                    const wts = measure.notes.map((ev, ni) => {
+                      const durW =
+                        Math.max(0.85, Math.sqrt(getEventBeats(ev))) +
+                        (ev.graceNotes?.length ? 0.28 * ev.graceNotes.length : 0);
+                      const contentW = nSlotPxs[ni] / 24;
+                      return Math.max(durW, contentW);
+                    });
+                    const tWt = wts.reduce((a, b) => a + b, 0) || 1;
+                    let minLR = 1;
+                    if (score.showLyrics) {
+                      measure.notes.forEach((ev, ni) => {
+                        if (!ev.lyric) return;
+                        const needW = estimateTextWidthPx(ev.lyric.trim(), 13.5) + 4;
+                        const allocW = (wts[ni] / tWt) * iW;
+                        if (needW > allocW && allocW > 0) {
+                          minLR = Math.min(minLR, allocW / needW);
+                        }
+                      });
+                    }
+                    const lFS =
+                      minLR < 1 ? Math.max(10, Math.round(13.5 * minLR * 10) / 10) : 13.5;
+                    let run = 0;
+                    const nXs = measure.notes.map((_, ni) => {
+                      const cx = mX + iPL + ((run + wts[ni] * 0.5) / tWt) * iW;
+                      run += wts[ni];
+                      return cx;
+                    });
+                    return {
+                      measureW: mW,
+                      mx: mX,
+                      hasMidKey: hasMK,
+                      midKeyInfo: mKI,
+                      midKeyW: mKW,
+                      hasMidTs: hasMT,
+                      midTsW: mTW,
+                      repeatStartW: rSW,
+                      repeatEndW: rEW,
+                      innerPadL: iPL,
+                      innerPadR: iPR,
+                      innerW: iW,
+                      weights: wts,
+                      totalWeight: tWt,
+                      lyricFontSize: lFS,
+                      noteXs: nXs,
+                    };
+                  });
+
+                  return row.items.map(({ measure, barNumber }, mIdx) => {
                   const isLastMeasure =
                     barNumber === visibleItems[visibleItems.length - 1]?.barNumber;
-                  const measureW =
-                    rowMeasureWidths[mIdx] ?? usableW / Math.max(1, row.items.length);
-                  const mx = rowMeasureXs[mIdx] ?? MARGIN_X + preambleW;
+                  const {
+                    measureW,
+                    mx,
+                    hasMidKey,
+                    midKeyInfo,
+                    midKeyW,
+                    hasMidTs,
+                    midTsW,
+                    repeatStartW,
+                    repeatEndW,
+                    innerPadL,
+                    innerPadR,
+                    innerW,
+                    lyricFontSize,
+                    noteXs,
+                  } = rowMeasureLayouts[mIdx];
                   const isSelectedMeasure =
                     selection.measureId === measure.id && selection.track === "lead";
                   const zeroIdx = barNumber - 1;
@@ -1370,59 +1450,14 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                     0
                   );
                   const isOverfilled = !measure.isPickup && usedBeats > mCapBeats + 0.01;
-
-                  const hasMidKey = score.showStaff && mIdx > 0 && measure.keyFifths !== undefined;
-                  const midKeyInfo = hasMidKey ? getKeySignatureInfo(measure.keyFifths!) : null;
-                  const midKeyW = midKeyInfo ? midKeyInfo.accidentals.length * 9 + 6 : 0;
-                  const hasMidTs = score.showStaff && Boolean(measure.timeSignature) && !(isFirstRow && mIdx === 0);
-                  const midTsW = hasMidTs ? 20 : 0;
-                  const repeatStartW = measure.repeatStart ? 12 : 0;
-                  const repeatEndW = measure.repeatEnd ? 12 : 0;
-
-                  const innerPadL =
-                    (measure.notes[0]?.graceNotes?.length ? 26 : 16) +
-                    repeatStartW +
-                    midKeyW +
-                    midTsW;
-                  const innerPadR = 14 + repeatEndW;
-                  const innerW = Math.max(36, measureW - innerPadL - innerPadR);
                   const noteCount = measure.notes.length;
-
-                  const noteSlotPxs = measure.notes.map((ev) =>
-                    estimateNoteSlotPx(ev, score, Boolean(measure.isBackingOnly))
-                  );
-                  const weights = measure.notes.map((ev, ni) => {
-                    const durW =
-                      Math.max(0.85, Math.sqrt(getEventBeats(ev))) +
-                      (ev.graceNotes?.length ? 0.28 * ev.graceNotes.length : 0);
-                    const contentW = noteSlotPxs[ni] / 24;
-                    return Math.max(durW, contentW);
-                  });
-                  const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
-                  let minLyricRatio = 1;
-                  if (score.showLyrics) {
-                    measure.notes.forEach((ev, ni) => {
-                      if (!ev.lyric) return;
-                      const needW = estimateTextWidthPx(ev.lyric.trim(), 13.5) + 4;
-                      const allocW = (weights[ni] / totalWeight) * innerW;
-                      if (needW > allocW && allocW > 0) {
-                        minLyricRatio = Math.min(minLyricRatio, allocW / needW);
-                      }
-                    });
-                  }
-                  const lyricFontSize =
-                    minLyricRatio < 1
-                      ? Math.max(10, Math.round(13.5 * minLyricRatio * 10) / 10)
-                      : 13.5;
-                  let running = 0;
-                  const noteXs = measure.notes.map((_, ni) => {
-                    const cx =
-                      mx +
-                      innerPadL +
-                      ((running + weights[ni] * 0.5) / totalWeight) * innerW;
-                    running += weights[ni];
-                    return cx;
-                  });
+                  const sameRowNext =
+                    mIdx + 1 < row.items.length && row.items[mIdx + 1].measure === mCtx?.nextMeasure;
+                  const sameRowPrev =
+                    mIdx > 0 && row.items[mIdx - 1].measure === mCtx?.prevMeasure;
+                  const nextBarFirstX = sameRowNext
+                    ? rowMeasureLayouts[mIdx + 1]?.noteXs?.[0]
+                    : undefined;
 
                   const spelledList = measure.notes.map((ev) =>
                     !ev.isRest && ev.midi !== null
@@ -2606,20 +2641,28 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                                       />
                                     )}
 
-                                    {/* Cross-barline Outgoing Tie */}
-                                    {drawCrossBarOutTie && (
-                                      <path
-                                        d={`M ${nx + 5} ${ny + (stemDown ? -7 : 7)} Q ${(nx + mx + measureW) / 2} ${ny + (stemDown ? -14 : 14)} ${mx + measureW + 2} ${ny + (stemDown ? -7 : 7)}`}
-                                        fill="none"
-                                        stroke={activeColor}
-                                        strokeWidth={1.5}
-                                      />
-                                    )}
+                                    {/* Cross-barline Outgoing Tie (single continuous arc on same row) */}
+                                    {drawCrossBarOutTie &&
+                                      (sameRowNext && nextBarFirstX !== undefined ? (
+                                        <path
+                                          d={`M ${nx + 5} ${ny + (stemDown ? -7 : 7)} Q ${(nx + nextBarFirstX) / 2} ${ny + (stemDown ? -16 : 16)} ${nextBarFirstX - 5} ${ny + (stemDown ? -7 : 7)}`}
+                                          fill="none"
+                                          stroke={activeColor}
+                                          strokeWidth={1.5}
+                                        />
+                                      ) : (
+                                        <path
+                                          d={`M ${nx + 5} ${ny + (stemDown ? -7 : 7)} Q ${(nx + mx + measureW) / 2} ${ny + (stemDown ? -13 : 13)} ${mx + measureW + 2} ${ny + (stemDown ? -10 : 10)}`}
+                                          fill="none"
+                                          stroke={activeColor}
+                                          strokeWidth={1.5}
+                                        />
+                                      ))}
 
-                                    {/* Cross-barline Incoming Tie */}
-                                    {drawCrossBarInTie && (
+                                    {/* Cross-barline Incoming Tie (only after row break / non-adjacent bar) */}
+                                    {drawCrossBarInTie && !sameRowPrev && (
                                       <path
-                                        d={`M ${mx - 2} ${ny + (stemDown ? -7 : 7)} Q ${(mx + nx) / 2} ${ny + (stemDown ? -14 : 14)} ${nx - 5} ${ny + (stemDown ? -7 : 7)}`}
+                                        d={`M ${mx - 2} ${ny + (stemDown ? -10 : 10)} Q ${(mx + nx) / 2} ${ny + (stemDown ? -13 : 13)} ${nx - 5} ${ny + (stemDown ? -7 : 7)}`}
                                         fill="none"
                                         stroke={activeColor}
                                         strokeWidth={1.5}
@@ -3044,7 +3087,8 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                       )}
                     </g>
                   );
-                })}
+                  });
+                })()}
 
                 {/* Synchronized Track 2 Staff (Backing / Duet) */}
                 {showTrack2 && (

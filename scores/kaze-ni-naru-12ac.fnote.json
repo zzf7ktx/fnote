@@ -213,15 +213,14 @@
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-29",
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Bb"
@@ -421,14 +420,13 @@
           "midi": 72,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-57",
           "midi": 72,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         }
       ],
       "chord": "Gm"
@@ -630,15 +628,14 @@
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-86",
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Bb"
@@ -838,15 +835,14 @@
           "midi": 77,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-114",
           "midi": 77,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Bb"
@@ -940,14 +936,14 @@
           "midi": 82,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-128",
           "midi": 82,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Bb"
@@ -1040,15 +1036,14 @@
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-142",
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Am"
@@ -1117,14 +1112,13 @@
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-152",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "knn-n-153",
@@ -1143,14 +1137,14 @@
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-156",
           "midi": 79,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -1219,14 +1213,13 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-166",
           "midi": 84,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "knn-n-167",
@@ -1245,15 +1238,14 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-170",
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "C7"
@@ -1301,7 +1293,8 @@
           "id": "knn-n-177",
           "midi": 84,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "C"
@@ -1349,7 +1342,8 @@
           "id": "knn-n-184",
           "midi": 84,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "sectionLabel": "副歌 Chorus 1",
@@ -1417,14 +1411,13 @@
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-194",
           "midi": 81,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "knn-n-195",
@@ -1443,15 +1436,14 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-198",
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -1626,15 +1618,14 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-223",
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "C"
@@ -1682,7 +1673,8 @@
           "id": "knn-n-230",
           "midi": 84,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "sectionLabel": "副歌 Chorus 2",
@@ -1731,7 +1723,8 @@
           "id": "knn-n-237",
           "midi": 84,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "C"
@@ -1798,14 +1791,13 @@
           "midi": 81,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-247",
           "midi": 81,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "knn-n-248",
@@ -1824,15 +1816,14 @@
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-251",
           "midi": 84,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Bb"
@@ -2007,15 +1998,14 @@
           "midi": 77,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-276",
           "midi": 77,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "C"
@@ -2191,15 +2181,14 @@
           "midi": 77,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "knn-n-301",
           "midi": 77,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "C7"

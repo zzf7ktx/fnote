@@ -679,7 +679,8 @@
           "midi": 68,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "D"
@@ -849,7 +850,8 @@
           "id": "chala-n-111",
           "midi": 71,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "Bm"
@@ -893,14 +895,13 @@
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "chala-n-116",
           "midi": 76,
           "isRest": false,
-          "duration": "quarter",
-          "slurEnd": true
+          "duration": "quarter"
         },
         {
           "id": "chala-n-117",
@@ -984,7 +985,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "G"
@@ -1020,15 +1022,14 @@
           "id": "chala-n-132",
           "midi": 76,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "chala-n-133",
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "A"
@@ -1072,7 +1073,8 @@
           "id": "chala-n-139",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "D"
@@ -1181,14 +1183,13 @@
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "chala-n-153",
           "midi": 76,
           "isRest": false,
-          "duration": "quarter",
-          "slurEnd": true
+          "duration": "quarter"
         },
         {
           "id": "chala-n-154",
@@ -1270,7 +1271,8 @@
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "G"
@@ -1306,15 +1308,14 @@
           "id": "chala-n-169",
           "midi": 76,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "chala-n-170",
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "A"
@@ -1467,8 +1468,7 @@
           "id": "chala-n-189",
           "midi": 83,
           "isRest": false,
-          "duration": "eighth",
-          "tied": true
+          "duration": "eighth"
         }
       ],
       "keyFifths": 3,
@@ -1966,7 +1966,8 @@
           "id": "chala-n-256",
           "midi": 85,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "Bm"
@@ -2100,7 +2101,8 @@
           "midi": 80,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "D"
@@ -2264,16 +2266,14 @@
           "id": "chala-n-294",
           "midi": 83,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "chala-n-295",
           "midi": 83,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "Bm"
@@ -2317,14 +2317,13 @@
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "chala-n-300",
           "midi": 88,
           "isRest": false,
-          "duration": "quarter",
-          "slurEnd": true
+          "duration": "quarter"
         },
         {
           "id": "chala-n-301",
@@ -2408,7 +2407,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "G"
@@ -2444,15 +2444,14 @@
           "id": "chala-n-316",
           "midi": 88,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "chala-n-317",
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "A"
@@ -2496,7 +2495,8 @@
           "id": "chala-n-323",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "D"
@@ -2552,7 +2552,6 @@
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
           "slurEnd": true
         }
       ],
@@ -2605,14 +2604,13 @@
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "chala-n-337",
           "midi": 88,
           "isRest": false,
-          "duration": "quarter",
-          "slurEnd": true
+          "duration": "quarter"
         },
         {
           "id": "chala-n-338",
@@ -2694,7 +2692,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "G"
@@ -2730,15 +2729,14 @@
           "id": "chala-n-353",
           "midi": 88,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "chala-n-354",
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "A"
@@ -2845,7 +2843,7 @@
           "harmonyMidis": [
             76
           ],
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "chala-n-368",
@@ -2854,8 +2852,7 @@
           "duration": "eighth",
           "harmonyMidis": [
             76
-          ],
-          "slurEnd": true
+          ]
         },
         {
           "id": "chala-n-369",
@@ -2951,7 +2948,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "G"
@@ -2987,15 +2985,14 @@
           "id": "chala-n-384",
           "midi": 88,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "chala-n-385",
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "A"
@@ -3039,7 +3036,8 @@
           "id": "chala-n-391",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "D"
@@ -3095,7 +3093,6 @@
           "midi": 76,
           "isRest": false,
           "duration": "eighth",
-          "tied": true,
           "slurEnd": true
         }
       ],
@@ -3207,7 +3204,7 @@
           "harmonyMidis": [
             76
           ],
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "chala-n-414",
@@ -3216,8 +3213,7 @@
           "duration": "eighth",
           "harmonyMidis": [
             76
-          ],
-          "slurEnd": true
+          ]
         },
         {
           "id": "chala-n-415",
@@ -3324,7 +3320,8 @@
           "harmonyMidis": [
             76
           ],
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "G"
@@ -3375,8 +3372,7 @@
           "duration": "eighth",
           "harmonyMidis": [
             76
-          ],
-          "slurStart": true
+          ]
         },
         {
           "id": "chala-n-431",
@@ -3386,7 +3382,7 @@
           "harmonyMidis": [
             76
           ],
-          "slurEnd": true
+          "tied": true
         }
       ],
       "chord": "A"

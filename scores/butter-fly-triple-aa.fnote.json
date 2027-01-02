@@ -294,14 +294,13 @@
           "midi": 93,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "bfly-n-40",
           "midi": 93,
           "isRest": false,
-          "duration": "half",
-          "slurEnd": true
+          "duration": "half"
         }
       ],
       "chord": "B"
@@ -374,14 +373,13 @@
           "midi": 86,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "bfly-n-50",
           "midi": 86,
           "isRest": false,
-          "duration": "half",
-          "slurEnd": true
+          "duration": "half"
         }
       ],
       "chord": "A"
@@ -454,14 +452,13 @@
           "midi": 93,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "bfly-n-60",
           "midi": 93,
           "isRest": false,
-          "duration": "half",
-          "slurEnd": true
+          "duration": "half"
         }
       ],
       "chord": "B"
@@ -803,7 +800,8 @@
           "id": "bfly-n-107",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "A"
@@ -1235,7 +1233,8 @@
           "id": "bfly-n-167",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth"
+          "duration": "eighth",
+          "tied": true
         }
       ],
       "chord": "A"
@@ -2023,14 +2022,13 @@
           "midi": 90,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "bfly-n-274",
           "midi": 90,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         }
       ],
       "chord": "A"
@@ -2107,14 +2105,13 @@
           "midi": 85,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "bfly-n-285",
           "midi": 85,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "bfly-n-286",
@@ -2202,7 +2199,8 @@
           "duration": "eighth",
           "harmonyMidis": [
             80
-          ]
+          ],
+          "tied": true
         }
       ],
       "chord": "C#m"
@@ -2479,7 +2477,8 @@
           "midi": 88,
           "isRest": false,
           "duration": "eighth",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "A"
@@ -2548,14 +2547,13 @@
           "midi": 90,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "bfly-n-339",
           "midi": 90,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "bfly-n-340",
@@ -2608,8 +2606,7 @@
           "duration": "whole",
           "harmonyMidis": [
             79
-          ],
-          "tied": true
+          ]
         }
       ],
       "chord": "E"
@@ -2731,14 +2728,13 @@
           "midi": 86,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "bfly-n-359",
           "midi": 86,
           "isRest": false,
-          "duration": "half",
-          "slurEnd": true
+          "duration": "half"
         }
       ],
       "isBackingOnly": true,
@@ -2813,14 +2809,13 @@
           "midi": 93,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "bfly-n-369",
           "midi": 93,
           "isRest": false,
-          "duration": "half",
-          "slurEnd": true
+          "duration": "half"
         }
       ],
       "isBackingOnly": true,

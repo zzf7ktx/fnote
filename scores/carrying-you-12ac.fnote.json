@@ -155,15 +155,13 @@
           "id": "cy12ac-n-17",
           "midi": 71,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-18",
           "midi": 71,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         }
       ],
       "chord": "G"
@@ -221,15 +219,13 @@
           "id": "cy12ac-n-25",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-26",
           "midi": 79,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         }
       ],
       "chord": "Em"
@@ -262,7 +258,8 @@
           "midi": 78,
           "isRest": false,
           "duration": "quarter",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "chord": "F#7"
@@ -393,15 +390,13 @@
           "id": "cy12ac-n-45",
           "midi": 71,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-46",
           "midi": 71,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         }
       ],
       "chord": "G"
@@ -509,15 +504,13 @@
           "id": "cy12ac-n-60",
           "midi": 76,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-61",
           "midi": 76,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-62",
@@ -612,15 +605,13 @@
           "id": "cy12ac-n-72",
           "midi": 74,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-73",
           "midi": 74,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         }
       ],
       "ending": 1,
@@ -654,7 +645,8 @@
           "midi": 83,
           "isRest": false,
           "duration": "quarter",
-          "slurEnd": true
+          "slurEnd": true,
+          "tied": true
         }
       ],
       "ending": 1,
@@ -735,14 +727,13 @@
           "midi": 74,
           "isRest": false,
           "duration": "eighth",
-          "slurStart": true
+          "tied": true
         },
         {
           "id": "cy12ac-n-87",
           "midi": 74,
           "isRest": false,
-          "duration": "half",
-          "slurEnd": true
+          "duration": "half"
         }
       ],
       "ending": 1,
@@ -1466,15 +1457,13 @@
           "id": "cy12ac-n-174",
           "midi": 71,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-175",
           "midi": 71,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         }
       ],
       "chord": "G"
@@ -1582,15 +1571,13 @@
           "id": "cy12ac-n-189",
           "midi": 76,
           "isRest": false,
-          "duration": "eighth",
-          "slurStart": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-190",
           "midi": 76,
           "isRest": false,
-          "duration": "eighth",
-          "slurEnd": true
+          "duration": "eighth"
         },
         {
           "id": "cy12ac-n-191",

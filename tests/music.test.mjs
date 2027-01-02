@@ -795,6 +795,60 @@ describe("theory.ts", () => {
       spec.checkFn(score);
     }
   });
+
+  it("enforces valid ties and zero same-pitch slurs across all 13 scores from 999 Roses onward", () => {
+    const tieFiles = [
+      "999-roses-12sf.fnote.json",
+      "the-moon-represents-my-heart-double-ac.fnote.json",
+      "qiu-yi-nong-triple-ag.fnote.json",
+      "cha-la-head-cha-la-triple-ag.fnote.json",
+      "carrying-you-12ac.fnote.json",
+      "my-neighbor-totoro-12ac.fnote.json",
+      "nv-er-qing-12ac.fnote.json",
+      "kaze-ni-naru-12ac.fnote.json",
+      "qian-qian-que-ge-double-ac.fnote.json",
+      "xiao-hong-chen-triple-ag.fnote.json",
+      "always-with-me-sojiro-12ac.fnote.json",
+      "tie-xue-dan-xin-12ac.fnote.json",
+      "butter-fly-triple-aa.fnote.json",
+    ];
+    const minTies = {
+      "999-roses-12sf.fnote.json": 10,
+      "the-moon-represents-my-heart-double-ac.fnote.json": 20,
+      "qiu-yi-nong-triple-ag.fnote.json": 35,
+      "kaze-ni-naru-12ac.fnote.json": 35,
+      "butter-fly-triple-aa.fnote.json": 20,
+    };
+
+    for (const file of tieFiles) {
+      const score = JSON.parse(fs.readFileSync(path.resolve("scores", file), "utf8"));
+      let ties = 0;
+      for (let mi = 0; mi < score.measures.length; mi++) {
+        const m = score.measures[mi];
+        for (let ni = 0; ni < m.notes.length; ni++) {
+          const ev = m.notes[ni];
+          const next = ni + 1 < m.notes.length ? m.notes[ni + 1] : score.measures[mi + 1]?.notes?.[0];
+          if (ev.tied) {
+            ties++;
+            assert.ok(
+              next && !ev.isRest && !next.isRest && ev.midi === next.midi,
+              `${file} B${mi + 1}[${ni}]: dangling tie (midi=${ev.midi}, next=${next?.midi})`
+            );
+          }
+          if (ni + 1 < m.notes.length) {
+            const nextInBar = m.notes[ni + 1];
+            assert.ok(
+              !(ev.slurStart && nextInBar.slurEnd && !ev.isRest && !nextInBar.isRest && ev.midi === nextInBar.midi),
+              `${file} B${mi + 1}[${ni}]: same-pitch slur should be a tie or cleared`
+            );
+          }
+        }
+      }
+      if (minTies[file]) {
+        assert.ok(ties >= minTies[file], `${file}: expected >= ${minTies[file]} ties, got ${ties}`);
+      }
+    }
+  });
 });
 
 describe("repeats.ts", () => {

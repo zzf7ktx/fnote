@@ -418,7 +418,8 @@
           "isRest": false,
           "duration": "quarter",
           "slurEnd": true,
-          "ornament": "slide"
+          "ornament": "slide",
+          "tied": true
         }
       ],
       "chord": "Dm"
@@ -1054,7 +1055,8 @@
           "isRest": false,
           "duration": "quarter",
           "slurEnd": true,
-          "ornament": "slide"
+          "ornament": "slide",
+          "tied": true
         }
       ],
       "chord": "Dm"
