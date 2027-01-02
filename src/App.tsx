@@ -119,6 +119,7 @@ import { FingeringDiagram } from "./components/FingeringDiagram";
 import { GuitarChordDiagram } from "./components/GuitarChordDiagram";
 import { PracticeReviewModal } from "./components/PracticeReviewModal";
 import { liveTuner, LiveTunerReading } from "./audio/liveTuner";
+import { midiInput } from "./audio/midiInput";
 import { MidiImportModal } from "./components/MidiImportModal";
 import { MetronomeDrumWidget } from "./components/MetronomeDrumWidget";
 import { TunerModal } from "./components/TunerModal";
@@ -565,6 +566,21 @@ export default function App() {
   const [showRhythmWidget, setShowRhythmWidget] = useState(false);
   const [rhythmSyncedMetro, setRhythmSyncedMetro] = useState(false);
   const [showMidiModal, setShowMidiModal] = useState(false);
+  const [midiInputActive, setMidiInputActive] = useState(false);
+  const [midiDevices, setMidiDevices] = useState<string[]>([]);
+  const midiCtxRef = useRef<{
+    appMode: "compose" | "play";
+    showCover: boolean;
+    isPlaying: boolean;
+    insertEvent: (ev: { midi: number | null; isRest: boolean }) => void;
+    handlePreviewMidi: (midi: number) => void;
+  }>({
+    appMode: "play",
+    showCover: true,
+    isPlaying: false,
+    insertEvent: () => {},
+    handlePreviewMidi: () => {},
+  });
   const [waitModeActive, setWaitModeActive] = useState(false);
   const [waitQueueIdx, setWaitQueueIdx] = useState(0);
   const [waitReading, setWaitReading] = useState<LiveTunerReading | null>(null);
@@ -2444,6 +2460,58 @@ export default function App() {
     showToast,
   ]);
 
+  // Keep latest handlers/state accessible to Web MIDI callbacks
+  useEffect(() => {
+    midiCtxRef.current = {
+      appMode,
+      showCover,
+      isPlaying,
+      insertEvent,
+      handlePreviewMidi,
+    };
+  }, [appMode, handlePreviewMidi, insertEvent, isPlaying, showCover]);
+
+  useEffect(() => {
+    return () => {
+      midiInput.disconnect();
+    };
+  }, []);
+
+  const handleToggleMidiInput = useCallback(async () => {
+    if (midiInputActive) {
+      midiInput.disconnect();
+      setMidiInputActive(false);
+      setMidiDevices([]);
+      showToast("MIDI keyboard input disconnected");
+      return;
+    }
+    if (!midiInput.isSupported()) {
+      showToast("Web MIDI is not supported in this browser/runtime.");
+      return;
+    }
+    try {
+      const names = await midiInput.connect(
+        (midi) => {
+          const ctx = midiCtxRef.current;
+          ctx.handlePreviewMidi(midi);
+          if (ctx.appMode === "compose" && !ctx.showCover && !ctx.isPlaying) {
+            ctx.insertEvent({ midi, isRest: false });
+          }
+        },
+        (nextNames) => setMidiDevices(nextNames)
+      );
+      setMidiInputActive(true);
+      setMidiDevices(names);
+      showToast(
+        names.length > 0
+          ? `MIDI connected: ${names.join(", ")}`
+          : "MIDI listening — plug in a USB/Bluetooth keyboard"
+      );
+    } catch (err) {
+      showToast(`MIDI unavailable: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }, [midiInputActive, showToast]);
+
   // Live metronome toggle during active playback (zero restart)
   useEffect(() => {
     synth.setLiveMetronome(metronomeOn && !rhythmSyncedMetro);
@@ -3867,6 +3935,23 @@ export default function App() {
           >
             <Music size={14} /> MIDI → Sheet
           </button>
+          {!isPhoneViewport && midiInput.isSupported() && (
+            <button
+              type="button"
+              className={`ribbon-btn ${midiInputActive ? "is-active" : ""}`}
+              onClick={() => void handleToggleMidiInput()}
+              title={
+                midiInputActive
+                  ? midiDevices.length > 0
+                    ? `Connected: ${midiDevices.join(", ")} (click to disconnect)`
+                    : "Listening for MIDI keyboard input (click to disconnect)"
+                  : "Connect a USB/Bluetooth MIDI keyboard for live note entry"
+              }
+            >
+              <Keyboard size={14} />{" "}
+              {midiInputActive ? `MIDI In (${midiDevices.length})` : "MIDI In"}
+            </button>
+          )}
           <button
             type="button"
             className="ribbon-btn"
