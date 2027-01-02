@@ -1,0 +1,1723 @@
+{
+  "version": 1,
+  "id": "my-neighbor-totoro-12ac",
+  "title": "邻家的龙猫 (My Neighbor Totoro)",
+  "subtitle": "1=F · 12AC陶笛F调指法 (风雅陶笛)",
+  "composer": "久石让 (Joe Hisaishi)",
+  "arranger": "风雅陶笛 / 齐春洋 / FNote Studio",
+  "instrument": "ocarina-12",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 118,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": -1,
+  "measures": [
+    {
+      "id": "totoro-m-1",
+      "notes": [
+        {
+          "id": "totoro-n-1",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "sectionLabel": "前奏 Intro",
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-2",
+      "notes": [
+        {
+          "id": "totoro-n-2",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-3",
+      "notes": [
+        {
+          "id": "totoro-n-3",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-4",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-5",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-6",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-7",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-8",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-4",
+      "notes": [
+        {
+          "id": "totoro-n-9",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-10",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-11",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-5",
+      "notes": [
+        {
+          "id": "totoro-n-12",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-13",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-14",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-15",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-16",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-17",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Dm"
+    },
+    {
+      "id": "totoro-m-6",
+      "notes": [
+        {
+          "id": "totoro-n-18",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-19",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-20",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-21",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Bb"
+    },
+    {
+      "id": "totoro-m-7",
+      "notes": [
+        {
+          "id": "totoro-n-22",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "totoro-n-23",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-24",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-25",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-26",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Gm"
+    },
+    {
+      "id": "totoro-m-8",
+      "notes": [
+        {
+          "id": "totoro-n-27",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "totoro-n-28",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-9",
+      "notes": [
+        {
+          "id": "totoro-n-29",
+          "midi": 82,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Bb"
+    },
+    {
+      "id": "totoro-m-10",
+      "notes": [
+        {
+          "id": "totoro-n-30",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-31",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-32",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-33",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-34",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-35",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-36",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "C7"
+    },
+    {
+      "id": "totoro-m-11",
+      "notes": [
+        {
+          "id": "totoro-n-37",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-38",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-39",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-40",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-41",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "主歌 Verse",
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-12",
+      "notes": [
+        {
+          "id": "totoro-n-42",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "totoro-n-43",
+          "midi": null,
+          "isRest": true,
+          "duration": "half",
+          "breathMark": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-13",
+      "notes": [
+        {
+          "id": "totoro-n-44",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-45",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-46",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-47",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-48",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "totoro-m-14",
+      "notes": [
+        {
+          "id": "totoro-n-49",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "totoro-n-50",
+          "midi": null,
+          "isRest": true,
+          "duration": "half",
+          "breathMark": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "totoro-m-15",
+      "notes": [
+        {
+          "id": "totoro-n-51",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-52",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-53",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-54",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-55",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "totoro-m-16",
+      "notes": [
+        {
+          "id": "totoro-n-56",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-57",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-58",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-59",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-17",
+      "notes": [
+        {
+          "id": "totoro-n-60",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "totoro-n-61",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-62",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "slurEnd": true,
+          "breathMark": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-18",
+      "notes": [
+        {
+          "id": "totoro-n-63",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "totoro-n-64",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-65",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-66",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-19",
+      "notes": [
+        {
+          "id": "totoro-n-67",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-68",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-69",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-70",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-71",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-20",
+      "notes": [
+        {
+          "id": "totoro-n-72",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "totoro-n-73",
+          "midi": null,
+          "isRest": true,
+          "duration": "half",
+          "breathMark": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-21",
+      "notes": [
+        {
+          "id": "totoro-n-74",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-75",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-76",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-77",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-78",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "totoro-m-22",
+      "notes": [
+        {
+          "id": "totoro-n-79",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "totoro-n-80",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter",
+          "breathMark": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "totoro-m-23",
+      "notes": [
+        {
+          "id": "totoro-n-81",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-82",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-83",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-84",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-85",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-86",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-87",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-88",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "totoro-m-24",
+      "notes": [
+        {
+          "id": "totoro-n-89",
+          "midi": 82,
+          "isRest": false,
+          "duration": "half",
+          "breathMark": true
+        },
+        {
+          "id": "totoro-n-90",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-91",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-92",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-93",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "totoro-m-25",
+      "notes": [
+        {
+          "id": "totoro-n-94",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-95",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-96",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-97",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-98",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-99",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-26",
+      "notes": [
+        {
+          "id": "totoro-n-100",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "totoro-n-101",
+          "midi": null,
+          "isRest": true,
+          "duration": "half",
+          "breathMark": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "totoro-m-27",
+      "notes": [
+        {
+          "id": "totoro-n-102",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-103",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-104",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-105",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-106",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "totoro-m-28",
+      "notes": [
+        {
+          "id": "totoro-n-107",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-108",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-109",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-110",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-111",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-112",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-113",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "C7"
+    },
+    {
+      "id": "totoro-m-29",
+      "notes": [
+        {
+          "id": "totoro-n-114",
+          "midi": 84,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-30",
+      "notes": [
+        {
+          "id": "totoro-n-115",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half",
+          "breathMark": true
+        },
+        {
+          "id": "totoro-n-116",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-117",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-118",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-119",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "marker": "segno",
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-31",
+      "notes": [
+        {
+          "id": "totoro-n-120",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-121",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-122",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-123",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-124",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-125",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "sectionLabel": "副歌 Chorus",
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-32",
+      "notes": [
+        {
+          "id": "totoro-n-126",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-127",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-128",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-129",
+          "midi": null,
+          "isRest": true,
+          "duration": "half",
+          "breathMark": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-33",
+      "notes": [
+        {
+          "id": "totoro-n-130",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-131",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-132",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-133",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-134",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-135",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "totoro-m-34",
+      "notes": [
+        {
+          "id": "totoro-n-136",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-137",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-138",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "breathMark": true
+        },
+        {
+          "id": "totoro-n-139",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "totoro-m-35",
+      "notes": [
+        {
+          "id": "totoro-n-140",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-141",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-142",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-143",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "totoro-m-36",
+      "notes": [
+        {
+          "id": "totoro-n-144",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-145",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-146",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-147",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "breathMark": true
+        },
+        {
+          "id": "totoro-n-148",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-37",
+      "notes": [
+        {
+          "id": "totoro-n-149",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-150",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-151",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-152",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-153",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-154",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-155",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-156",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "totoro-m-38",
+      "notes": [
+        {
+          "id": "totoro-n-157",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half",
+          "breathMark": true
+        },
+        {
+          "id": "totoro-n-158",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-159",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-160",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-161",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-39",
+      "notes": [
+        {
+          "id": "totoro-n-162",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-163",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-164",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-165",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-166",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-167",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-40",
+      "notes": [
+        {
+          "id": "totoro-n-168",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-169",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-170",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-171",
+          "midi": null,
+          "isRest": true,
+          "duration": "half",
+          "breathMark": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-41",
+      "notes": [
+        {
+          "id": "totoro-n-172",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-173",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-174",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-175",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-176",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-177",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "totoro-m-42",
+      "notes": [
+        {
+          "id": "totoro-n-178",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-179",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-180",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "breathMark": true
+        },
+        {
+          "id": "totoro-n-181",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "totoro-m-43",
+      "notes": [
+        {
+          "id": "totoro-n-182",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-183",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-184",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-185",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-186",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-187",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "totoro-m-44",
+      "notes": [
+        {
+          "id": "totoro-n-188",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "totoro-n-189",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-190",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "breathMark": true
+        },
+        {
+          "id": "totoro-n-191",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "totoro-m-45",
+      "notes": [
+        {
+          "id": "totoro-n-192",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-193",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-194",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-195",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-196",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-197",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-198",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-199",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb C"
+    },
+    {
+      "id": "totoro-m-46",
+      "notes": [
+        {
+          "id": "totoro-n-200",
+          "midi": 84,
+          "isRest": false,
+          "duration": "whole",
+          "breathMark": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "totoro-m-47",
+      "notes": [
+        {
+          "id": "totoro-n-201",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "totoro-n-202",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-203",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "totoro-n-204",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-205",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "totoro-n-206",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "totoro-n-207",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C7"
+    },
+    {
+      "id": "totoro-m-48",
+      "notes": [
+        {
+          "id": "totoro-n-208",
+          "midi": 77,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "barline": "final",
+      "sectionLabel": "尾奏 Outro",
+      "chord": "F"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "piano",
+    "style": "ballad",
+    "volume": 0.6,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

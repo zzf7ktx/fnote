@@ -1,0 +1,1116 @@
+{
+  "version": 1,
+  "id": "nv-er-qing-12ac",
+  "title": "女儿情 (Daughter's Love)",
+  "subtitle": "1=F 2/4 · 风雅12AC陶笛F调指法 (含倚音、滑音与打音)",
+  "composer": "许镜清 (Xu Jingqing)",
+  "arranger": "风雅陶笛 / 赵方 / FNote Studio",
+  "instrument": "ocarina-12",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 66,
+  "timeSignature": {
+    "beats": 2,
+    "beatValue": 4
+  },
+  "keyFifths": -1,
+  "measures": [
+    {
+      "id": "neq-m-1",
+      "notes": [
+        {
+          "id": "neq-n-1",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "neq-n-2",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-3",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true,
+          "ornament": "mordent"
+        }
+      ],
+      "sectionLabel": "主歌 Verse",
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-2",
+      "notes": [
+        {
+          "id": "neq-n-4",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            76
+          ],
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-5",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-3",
+      "notes": [
+        {
+          "id": "neq-n-6",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            79
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-7",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true,
+          "ornament": "slide"
+        },
+        {
+          "id": "neq-n-8",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-9",
+          "midi": 76,
+          "isRest": false,
+          "duration": "sixteenth",
+          "ornament": "mordent"
+        },
+        {
+          "id": "neq-n-10",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-4",
+      "notes": [
+        {
+          "id": "neq-n-11",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "graceNotes": [
+            72
+          ],
+          "tied": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-5",
+      "notes": [
+        {
+          "id": "neq-n-12",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "neq-n-13",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-14",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-6",
+      "notes": [
+        {
+          "id": "neq-n-15",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            79
+          ],
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-16",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-7",
+      "notes": [
+        {
+          "id": "neq-n-17",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            84
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-18",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "neq-n-19",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-20",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "ornament": "mordent"
+        },
+        {
+          "id": "neq-n-21",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "neq-m-8",
+      "notes": [
+        {
+          "id": "neq-n-22",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "neq-m-9",
+      "notes": [
+        {
+          "id": "neq-n-23",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "neq-n-24",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            79
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-25",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-10",
+      "notes": [
+        {
+          "id": "neq-n-26",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            84
+          ],
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-27",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-11",
+      "notes": [
+        {
+          "id": "neq-n-28",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            84
+          ],
+          "breathMark": true
+        },
+        {
+          "id": "neq-n-29",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-30",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            79
+          ],
+          "slurEnd": true,
+          "ornament": "slide"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-12",
+      "notes": [
+        {
+          "id": "neq-n-31",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-32",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "neq-m-13",
+      "notes": [
+        {
+          "id": "neq-n-33",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            77
+          ],
+          "breathMark": true
+        },
+        {
+          "id": "neq-n-34",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            79
+          ]
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-14",
+      "notes": [
+        {
+          "id": "neq-n-35",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            71
+          ],
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-36",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true,
+          "ornament": "mordent"
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-15",
+      "notes": [
+        {
+          "id": "neq-n-37",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-38",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            79
+          ]
+        },
+        {
+          "id": "neq-n-39",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "slurEnd": true,
+          "ornament": "slide"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-16",
+      "notes": [
+        {
+          "id": "neq-n-40",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true,
+          "ornament": "slide"
+        },
+        {
+          "id": "neq-n-41",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-17",
+      "notes": [
+        {
+          "id": "neq-n-42",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-18",
+      "notes": [
+        {
+          "id": "neq-n-43",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "neq-n-44",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            83
+          ]
+        },
+        {
+          "id": "neq-n-45",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-46",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "marker": "segno",
+      "sectionLabel": "副歌 Chorus",
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-19",
+      "notes": [
+        {
+          "id": "neq-n-47",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            88
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-48",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "neq-n-49",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-50",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-20",
+      "notes": [
+        {
+          "id": "neq-n-51",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half",
+          "graceNotes": [
+            84
+          ],
+          "tied": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-21",
+      "notes": [
+        {
+          "id": "neq-n-52",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-22",
+      "notes": [
+        {
+          "id": "neq-n-53",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "neq-n-54",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            83
+          ]
+        },
+        {
+          "id": "neq-n-55",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-56",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-23",
+      "notes": [
+        {
+          "id": "neq-n-57",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            88
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-58",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "neq-n-59",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-60",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-24",
+      "notes": [
+        {
+          "id": "neq-n-61",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "graceNotes": [
+            84
+          ],
+          "tied": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "neq-m-25",
+      "notes": [
+        {
+          "id": "neq-n-62",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "breathMark": true
+        },
+        {
+          "id": "neq-n-63",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-64",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true,
+          "ornament": "mordent"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-26",
+      "notes": [
+        {
+          "id": "neq-n-65",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            76
+          ],
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-66",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "再现 Reprise",
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-27",
+      "notes": [
+        {
+          "id": "neq-n-67",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            79
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-68",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true,
+          "ornament": "slide"
+        },
+        {
+          "id": "neq-n-69",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-70",
+          "midi": 76,
+          "isRest": false,
+          "duration": "sixteenth",
+          "ornament": "mordent"
+        },
+        {
+          "id": "neq-n-71",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-28",
+      "notes": [
+        {
+          "id": "neq-n-72",
+          "midi": 74,
+          "isRest": false,
+          "duration": "half",
+          "graceNotes": [
+            72
+          ],
+          "tied": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-29",
+      "notes": [
+        {
+          "id": "neq-n-73",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "breathMark": true
+        },
+        {
+          "id": "neq-n-74",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-75",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-30",
+      "notes": [
+        {
+          "id": "neq-n-76",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            79
+          ],
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-77",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-31",
+      "notes": [
+        {
+          "id": "neq-n-78",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            84
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-79",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "neq-n-80",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-81",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "ornament": "mordent"
+        },
+        {
+          "id": "neq-n-82",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "neq-m-32",
+      "notes": [
+        {
+          "id": "neq-n-83",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "neq-m-33",
+      "notes": [
+        {
+          "id": "neq-n-84",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "breathMark": true
+        },
+        {
+          "id": "neq-n-85",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            79
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-86",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-34",
+      "notes": [
+        {
+          "id": "neq-n-87",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            84
+          ],
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-88",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-35",
+      "notes": [
+        {
+          "id": "neq-n-89",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            84
+          ],
+          "breathMark": true
+        },
+        {
+          "id": "neq-n-90",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-91",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            79
+          ],
+          "slurEnd": true,
+          "ornament": "slide"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-36",
+      "notes": [
+        {
+          "id": "neq-n-92",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-93",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "neq-m-37",
+      "notes": [
+        {
+          "id": "neq-n-94",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            77
+          ],
+          "breathMark": true
+        },
+        {
+          "id": "neq-n-95",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            79
+          ]
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-38",
+      "notes": [
+        {
+          "id": "neq-n-96",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            71
+          ],
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-97",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true,
+          "ornament": "mordent"
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "neq-m-39",
+      "notes": [
+        {
+          "id": "neq-n-98",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "neq-n-99",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            79
+          ]
+        },
+        {
+          "id": "neq-n-100",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "slurEnd": true,
+          "ornament": "slide"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "neq-m-40",
+      "notes": [
+        {
+          "id": "neq-n-101",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true,
+          "ornament": "slide"
+        },
+        {
+          "id": "neq-n-102",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "neq-m-41",
+      "notes": [
+        {
+          "id": "neq-n-103",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "barline": "final",
+      "chord": "F"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "guzheng",
+    "style": "arpeggio",
+    "volume": 0.6,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

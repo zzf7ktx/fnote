@@ -1,0 +1,3577 @@
+{
+  "version": 1,
+  "id": "cha-la-head-cha-la-triple-ag",
+  "title": "CHA LA HEAD CHA LA",
+  "subtitle": "1=A → 1=D · 三管AG陶笛D转G调指法 (风雅陶笛 · 含双音和声与第三管高音)",
+  "composer": "清冈千穗 (Chiho Kiyooka)",
+  "arranger": "风雅陶笛 / 王昕可 / FNote Studio",
+  "instrument": "ocarina-triple",
+  "instrumentKey": "AG",
+  "notationMode": "concert",
+  "tempo": 150,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": 3,
+  "measures": [
+    {
+      "id": "chala-m-1",
+      "notes": [
+        {
+          "id": "chala-n-1",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-2",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-3",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-4",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-5",
+          "midi": 71,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-6",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "前奏 Intro",
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-2",
+      "notes": [
+        {
+          "id": "chala-n-7",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-8",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-9",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-10",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-11",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-12",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-13",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-3",
+      "notes": [
+        {
+          "id": "chala-n-14",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-15",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-16",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-4",
+      "notes": [
+        {
+          "id": "chala-n-17",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-18",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-19",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-20",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-21",
+          "midi": 66,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-22",
+          "midi": 67,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-5",
+      "notes": [
+        {
+          "id": "chala-n-23",
+          "midi": 68,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-24",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-25",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-26",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-6",
+      "notes": [
+        {
+          "id": "chala-n-27",
+          "midi": 71,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-28",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-29",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-30",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-31",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-7",
+      "notes": [
+        {
+          "id": "chala-n-32",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-33",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "chala-n-34",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-35",
+          "midi": 73,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "chala-n-36",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-37",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-38",
+          "midi": 67,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-39",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "D E"
+    },
+    {
+      "id": "chala-m-8",
+      "notes": [
+        {
+          "id": "chala-n-40",
+          "midi": 71,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-41",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-9",
+      "notes": [
+        {
+          "id": "chala-n-42",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-43",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-44",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-45",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-46",
+          "midi": 71,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-47",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-10",
+      "notes": [
+        {
+          "id": "chala-n-48",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-49",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-50",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-51",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-52",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-53",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-54",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-11",
+      "notes": [
+        {
+          "id": "chala-n-55",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-56",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-57",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-12",
+      "notes": [
+        {
+          "id": "chala-n-58",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-59",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-60",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-61",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-62",
+          "midi": 66,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-63",
+          "midi": 67,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-13",
+      "notes": [
+        {
+          "id": "chala-n-64",
+          "midi": 68,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-65",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-66",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-67",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-14",
+      "notes": [
+        {
+          "id": "chala-n-68",
+          "midi": 71,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-69",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-70",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-71",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-72",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-15",
+      "notes": [
+        {
+          "id": "chala-n-73",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-74",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-75",
+          "midi": 71,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-16",
+      "notes": [
+        {
+          "id": "chala-n-76",
+          "midi": 71,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "chala-n-77",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-17",
+      "notes": [
+        {
+          "id": "chala-n-78",
+          "midi": 73,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "chala-n-79",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-80",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-81",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "主歌 Verse 1",
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-18",
+      "notes": [
+        {
+          "id": "chala-n-82",
+          "midi": 71,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-83",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-84",
+          "midi": 68,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-85",
+          "midi": 66,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "F#m"
+    },
+    {
+      "id": "chala-m-19",
+      "notes": [
+        {
+          "id": "chala-n-86",
+          "midi": 69,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-87",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-88",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-20",
+      "notes": [
+        {
+          "id": "chala-n-89",
+          "midi": 68,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-90",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-21",
+      "notes": [
+        {
+          "id": "chala-n-91",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-92",
+          "midi": 64,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-93",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-94",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-95",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-96",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-22",
+      "notes": [
+        {
+          "id": "chala-n-97",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-98",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-99",
+          "midi": 64,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-23",
+      "notes": [
+        {
+          "id": "chala-n-100",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-101",
+          "midi": 64,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-102",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-103",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-104",
+          "midi": 64,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-105",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-24",
+      "notes": [
+        {
+          "id": "chala-n-106",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-107",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-108",
+          "midi": 64,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-109",
+          "midi": 69,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-110",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-111",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-25",
+      "notes": [
+        {
+          "id": "chala-n-112",
+          "midi": 71,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-26",
+      "notes": [
+        {
+          "id": "chala-n-113",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-27",
+      "notes": [
+        {
+          "id": "chala-n-114",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-115",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-116",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-117",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "keyFifths": 2,
+      "sectionLabel": "副歌 Chorus 1 (转 1=D)",
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-28",
+      "notes": [
+        {
+          "id": "chala-n-118",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-119",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-120",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-121",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-122",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-29",
+      "notes": [
+        {
+          "id": "chala-n-123",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-124",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-125",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-126",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-127",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "G"
+    },
+    {
+      "id": "chala-m-30",
+      "notes": [
+        {
+          "id": "chala-n-128",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-129",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-130",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-131",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-132",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-133",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-31",
+      "notes": [
+        {
+          "id": "chala-n-134",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-135",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-136",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-137",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-138",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-139",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-32",
+      "notes": [
+        {
+          "id": "chala-n-140",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-141",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-142",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-143",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-144",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-145",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-146",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-147",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "G A"
+    },
+    {
+      "id": "chala-m-33",
+      "notes": [
+        {
+          "id": "chala-n-148",
+          "midi": 76,
+          "isRest": false,
+          "duration": "whole",
+          "tied": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-34",
+      "notes": [
+        {
+          "id": "chala-n-149",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-150",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-35",
+      "notes": [
+        {
+          "id": "chala-n-151",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-152",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-153",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-154",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-36",
+      "notes": [
+        {
+          "id": "chala-n-155",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-156",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-157",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-158",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-159",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-37",
+      "notes": [
+        {
+          "id": "chala-n-160",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-161",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-162",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-163",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-164",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "G"
+    },
+    {
+      "id": "chala-m-38",
+      "notes": [
+        {
+          "id": "chala-n-165",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-166",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-167",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-168",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-169",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-170",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-39",
+      "notes": [
+        {
+          "id": "chala-n-171",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-172",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-173",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-174",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-175",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-176",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-177",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-40",
+      "notes": [
+        {
+          "id": "chala-n-178",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-179",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-180",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-181",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "chala-m-41",
+      "notes": [
+        {
+          "id": "chala-n-182",
+          "midi": 77,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-42",
+      "notes": [
+        {
+          "id": "chala-n-183",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "multiRest": 4,
+      "sectionLabel": "间奏 Interlude",
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-43",
+      "notes": [
+        {
+          "id": "chala-n-184",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-185",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-186",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-187",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-188",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-189",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "keyFifths": 3,
+      "sectionLabel": "前奏再现 Riff (转 1=A 高八度)",
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-44",
+      "notes": [
+        {
+          "id": "chala-n-190",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-191",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-192",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-193",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-194",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-195",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-196",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-45",
+      "notes": [
+        {
+          "id": "chala-n-197",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-198",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-199",
+          "midi": 88,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-46",
+      "notes": [
+        {
+          "id": "chala-n-200",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-201",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-202",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-203",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-204",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-205",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-47",
+      "notes": [
+        {
+          "id": "chala-n-206",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-207",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-208",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-209",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-48",
+      "notes": [
+        {
+          "id": "chala-n-210",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-211",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-212",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-213",
+          "midi": 85,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-214",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-49",
+      "notes": [
+        {
+          "id": "chala-n-215",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-216",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "chala-n-217",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-218",
+          "midi": 85,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "chala-n-219",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-220",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-221",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-222",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "D E"
+    },
+    {
+      "id": "chala-m-50",
+      "notes": [
+        {
+          "id": "chala-n-223",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-224",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-51",
+      "notes": [
+        {
+          "id": "chala-n-225",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-226",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-227",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-228",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-229",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-230",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-52",
+      "notes": [
+        {
+          "id": "chala-n-231",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-232",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-233",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-234",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "chala-n-235",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-236",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-237",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-238",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-53",
+      "notes": [
+        {
+          "id": "chala-n-239",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-240",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-241",
+          "midi": 88,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-54",
+      "notes": [
+        {
+          "id": "chala-n-242",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-243",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-244",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-245",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-246",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-247",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-55",
+      "notes": [
+        {
+          "id": "chala-n-248",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-249",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-250",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-251",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-56",
+      "notes": [
+        {
+          "id": "chala-n-252",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-253",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-254",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-255",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-256",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-57",
+      "notes": [
+        {
+          "id": "chala-n-257",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-258",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-259",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "tied": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-58",
+      "notes": [
+        {
+          "id": "chala-n-260",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "chala-n-261",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-59",
+      "notes": [
+        {
+          "id": "chala-n-262",
+          "midi": 85,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "chala-n-263",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-264",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-265",
+          "midi": 85,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "主歌 Verse 2",
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-60",
+      "notes": [
+        {
+          "id": "chala-n-266",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-267",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-268",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-269",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "F#m"
+    },
+    {
+      "id": "chala-m-61",
+      "notes": [
+        {
+          "id": "chala-n-270",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-271",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-272",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-62",
+      "notes": [
+        {
+          "id": "chala-n-273",
+          "midi": 80,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-274",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-63",
+      "notes": [
+        {
+          "id": "chala-n-275",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-276",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-277",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-278",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-279",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-280",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-64",
+      "notes": [
+        {
+          "id": "chala-n-281",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-282",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-283",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-65",
+      "notes": [
+        {
+          "id": "chala-n-284",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-285",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-286",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-287",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-288",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-289",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-66",
+      "notes": [
+        {
+          "id": "chala-n-290",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-291",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-292",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-293",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-294",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-295",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-67",
+      "notes": [
+        {
+          "id": "chala-n-296",
+          "midi": 83,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-68",
+      "notes": [
+        {
+          "id": "chala-n-297",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "chala-m-69",
+      "notes": [
+        {
+          "id": "chala-n-298",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-299",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-300",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-301",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "keyFifths": 2,
+      "sectionLabel": "副歌 Chorus 2 (转 1=D 高八度)",
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-70",
+      "notes": [
+        {
+          "id": "chala-n-302",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-303",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-304",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-305",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-306",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-71",
+      "notes": [
+        {
+          "id": "chala-n-307",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-308",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-309",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-310",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-311",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "G"
+    },
+    {
+      "id": "chala-m-72",
+      "notes": [
+        {
+          "id": "chala-n-312",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-313",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-314",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-315",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-316",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-317",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-73",
+      "notes": [
+        {
+          "id": "chala-n-318",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-319",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-320",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-321",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-322",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-323",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-74",
+      "notes": [
+        {
+          "id": "chala-n-324",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-325",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-326",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-327",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-328",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-329",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-330",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-331",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "G A"
+    },
+    {
+      "id": "chala-m-75",
+      "notes": [
+        {
+          "id": "chala-n-332",
+          "midi": 88,
+          "isRest": false,
+          "duration": "whole",
+          "tied": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-76",
+      "notes": [
+        {
+          "id": "chala-n-333",
+          "midi": 88,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-334",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-77",
+      "notes": [
+        {
+          "id": "chala-n-335",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-336",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-337",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-338",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-78",
+      "notes": [
+        {
+          "id": "chala-n-339",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-340",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-341",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-342",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-343",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-79",
+      "notes": [
+        {
+          "id": "chala-n-344",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-345",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-346",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-347",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-348",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "G"
+    },
+    {
+      "id": "chala-m-80",
+      "notes": [
+        {
+          "id": "chala-n-349",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-350",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-351",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-352",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-353",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-354",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-81",
+      "notes": [
+        {
+          "id": "chala-n-355",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-356",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-357",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-358",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-359",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-360",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-361",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-82",
+      "notes": [
+        {
+          "id": "chala-n-362",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-363",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-364",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-365",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "chala-m-83",
+      "notes": [
+        {
+          "id": "chala-n-366",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half",
+          "harmonyMidis": [
+            74
+          ]
+        },
+        {
+          "id": "chala-n-367",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-368",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-369",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "尾声高潮 Finale (双音)",
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-84",
+      "notes": [
+        {
+          "id": "chala-n-370",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            74
+          ],
+          "dotted": true
+        },
+        {
+          "id": "chala-n-371",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "harmonyMidis": [
+            74
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-372",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-373",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            76
+          ]
+        },
+        {
+          "id": "chala-n-374",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-85",
+      "notes": [
+        {
+          "id": "chala-n-375",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-376",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-377",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-378",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-379",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "G"
+    },
+    {
+      "id": "chala-m-86",
+      "notes": [
+        {
+          "id": "chala-n-380",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-381",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-382",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-383",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-384",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-385",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-87",
+      "notes": [
+        {
+          "id": "chala-n-386",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-387",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-388",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-389",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-390",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-391",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-88",
+      "notes": [
+        {
+          "id": "chala-n-392",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-393",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-394",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-395",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-396",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-397",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-398",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-399",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "G A"
+    },
+    {
+      "id": "chala-m-89",
+      "notes": [
+        {
+          "id": "chala-n-400",
+          "midi": 88,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "chala-n-401",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-402",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "chala-n-403",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "chala-n-404",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "chala-n-405",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-90",
+      "notes": [
+        {
+          "id": "chala-n-406",
+          "midi": 93,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-407",
+          "midi": 90,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-408",
+          "midi": 88,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-409",
+          "midi": 86,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-410",
+          "midi": 83,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-411",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-91",
+      "notes": [
+        {
+          "id": "chala-n-412",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half",
+          "harmonyMidis": [
+            74
+          ]
+        },
+        {
+          "id": "chala-n-413",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-414",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-415",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-92",
+      "notes": [
+        {
+          "id": "chala-n-416",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            74
+          ],
+          "dotted": true
+        },
+        {
+          "id": "chala-n-417",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "harmonyMidis": [
+            74
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-418",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-419",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            76
+          ]
+        },
+        {
+          "id": "chala-n-420",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "chala-m-93",
+      "notes": [
+        {
+          "id": "chala-n-421",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-422",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "chala-n-423",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            79
+          ]
+        },
+        {
+          "id": "chala-n-424",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            79
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-425",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurEnd": true
+        }
+      ],
+      "chord": "G"
+    },
+    {
+      "id": "chala-m-94",
+      "notes": [
+        {
+          "id": "chala-n-426",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ]
+        },
+        {
+          "id": "chala-n-427",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "chala-n-428",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "chala-n-429",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "chala-n-430",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-431",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-95",
+      "notes": [
+        {
+          "id": "chala-n-432",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-433",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            74
+          ],
+          "slurEnd": true
+        },
+        {
+          "id": "chala-n-434",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-435",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-436",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "chala-n-437",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "chala-n-438",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "chala-m-96",
+      "notes": [
+        {
+          "id": "chala-n-439",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-440",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-441",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "chala-n-442",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "chala-m-97",
+      "notes": [
+        {
+          "id": "chala-n-443",
+          "midi": 89,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "chala-n-444",
+          "midi": 78,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-445",
+          "midi": 76,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-446",
+          "midi": 74,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-447",
+          "midi": 73,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-448",
+          "midi": 71,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-449",
+          "midi": 69,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-450",
+          "midi": 67,
+          "isRest": false,
+          "duration": "thirty-second"
+        },
+        {
+          "id": "chala-n-451",
+          "midi": 66,
+          "isRest": false,
+          "duration": "thirty-second"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "chala-m-98",
+      "notes": [
+        {
+          "id": "chala-n-452",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "multiRest": 4,
+      "barline": "final",
+      "sectionLabel": "尾奏 Outro",
+      "chord": "D"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "piano",
+    "style": "ballad",
+    "volume": 0.6,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

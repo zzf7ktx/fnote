@@ -373,6 +373,162 @@ describe("theory.ts", () => {
       spec.checkFn(score);
     }
   });
+
+  it("validates CHA LA HEAD CHA LA (Triple AG), Carrying You 12-AC, My Neighbor Totoro, Daughter's Love & Become the Wind", () => {
+    const specs = [
+      {
+        file: "cha-la-head-cha-la-triple-ag.fnote.json",
+        instrument: "ocarina-triple",
+        key: "AG",
+        mode: "concert",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: 3,
+        bars: 98,
+        checkFn: (score) => {
+          const mods = new Set(score.measures.map((m) => m.keyFifths).filter((k) => k !== undefined));
+          assert.ok(mods.has(2) && mods.has(3), "CHA LA should modulate between 1=D (2) and 1=A (3)");
+          let hasCh3 = false;
+          let hasHarmony = false;
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (ev.harmonyMidis?.length) hasHarmony = true;
+              if (!ev.isRest && ev.midi !== null) {
+                const f = getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode);
+                if (f?.chamber === 3) hasCh3 = true;
+              }
+            }
+          }
+          assert.ok(hasCh3, "CHA LA should use Triple AG Chamber 3");
+          assert.ok(hasHarmony, "CHA LA should include stacked octave dyads");
+        },
+      },
+      {
+        file: "carrying-you-12ac.fnote.json",
+        instrument: "ocarina-12",
+        key: "AC",
+        mode: "transposing",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: 1,
+        bars: 51,
+        checkFn: (score) => {
+          assert.equal(expandPlaybackOrder(score.measures, 0).length, 66);
+          const orig = JSON.parse(fs.readFileSync(path.resolve("scores", "carrying-you.fnote.json"), "utf8"));
+          assert.equal(orig.id, "carrying-you-12ac");
+          assert.notEqual(score.id, orig.id, "New Carrying You 12-AC must use a distinct score id");
+        },
+      },
+      {
+        file: "my-neighbor-totoro-12ac.fnote.json",
+        instrument: "ocarina-12",
+        key: "AC",
+        mode: "transposing",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: -1,
+        bars: 48,
+        checkFn: (score) => {
+          assert.ok(score.measures.some((m) => m.isBackingOnly), "Totoro should have intro backing-only bars");
+          assert.ok(
+            score.measures.some((m) => m.notes.some((ev) => ev.breathMark)),
+            "Totoro should include breath marks"
+          );
+        },
+      },
+      {
+        file: "nv-er-qing-12ac.fnote.json",
+        instrument: "ocarina-12",
+        key: "AC",
+        mode: "transposing",
+        timeSignature: { beats: 2, beatValue: 4 },
+        keyFifths: -1,
+        bars: 41,
+        checkFn: (score) => {
+          let hasGrace = false;
+          let hasMordent = false;
+          let hasSlide = false;
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (ev.graceNotes?.length) hasGrace = true;
+              if (ev.ornament === "mordent") hasMordent = true;
+              if (ev.ornament === "slide") hasSlide = true;
+            }
+          }
+          assert.ok(hasGrace, "Daughter's Love should include grace notes");
+          assert.ok(hasMordent, "Daughter's Love should include mordent ornaments");
+          assert.ok(hasSlide, "Daughter's Love should include slide ornaments");
+        },
+      },
+      {
+        file: "kaze-ni-naru-12ac.fnote.json",
+        instrument: "ocarina-12",
+        key: "AC",
+        mode: "transposing",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: -1,
+        bars: 46,
+        checkFn: (score) => {
+          const midis = new Set();
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (!ev.isRest && ev.midi !== null) midis.add(ev.midi);
+            }
+          }
+          assert.ok(midis.has(78), "Become the Wind should contain chromatic #1 (78)");
+          assert.ok(midis.has(83), "Become the Wind should contain chromatic #4 (83)");
+          assert.ok(midis.has(89), "Become the Wind should contain high 1' (89)");
+        },
+      },
+    ];
+
+    for (const spec of specs) {
+      const score = JSON.parse(fs.readFileSync(path.resolve("scores", spec.file), "utf8"));
+      assert.equal(score.instrument, spec.instrument, `${spec.file}: instrument`);
+      assert.equal(score.instrumentKey, spec.key, `${spec.file}: instrumentKey`);
+      assert.equal(score.notationMode, spec.mode, `${spec.file}: notationMode`);
+      assert.deepEqual(score.timeSignature, spec.timeSignature, `${spec.file}: timeSignature`);
+      assert.equal(score.keyFifths, spec.keyFifths, `${spec.file}: keyFifths`);
+      assert.equal(score.measures.length, spec.bars, `${spec.file}: bar count`);
+      assert.ok(score.arranger.includes("FNote Studio"), `${spec.file}: arranger credits FNote Studio`);
+
+      const mIds = new Set();
+      const nIds = new Set();
+      for (let idx = 0; idx < score.measures.length; idx++) {
+        const m = score.measures[idx];
+        assert.ok(!mIds.has(m.id), `${spec.file}: duplicate measure id ${m.id}`);
+        mIds.add(m.id);
+
+        const leadBeats = m.notes.reduce((sum, ev) => sum + getEventBeats(ev), 0);
+        assert.ok(
+          Math.abs(leadBeats - spec.timeSignature.beats) < 1e-6,
+          `${spec.file} B${idx + 1}: expected ${spec.timeSignature.beats} beats, got ${leadBeats}`
+        );
+
+        for (const ev of m.notes) {
+          assert.ok(!nIds.has(ev.id), `${spec.file}: duplicate note id ${ev.id}`);
+          nIds.add(ev.id);
+          if (!m.isBackingOnly && !ev.isCue && !ev.isRest && ev.midi !== null) {
+            assert.ok(
+              getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode),
+              `${spec.file} B${idx + 1}: MIDI ${ev.midi} not playable on ${score.instrument} ${score.instrumentKey} (${score.notationMode})`
+            );
+            for (const hm of ev.harmonyMidis ?? []) {
+              assert.ok(
+                getFingering(hm, score.instrument, score.instrumentKey, score.notationMode),
+                `${spec.file} B${idx + 1}: harmony MIDI ${hm} not playable`
+              );
+            }
+            for (const gm of ev.graceNotes ?? []) {
+              assert.ok(
+                getFingering(gm, score.instrument, score.instrumentKey, score.notationMode),
+                `${spec.file} B${idx + 1}: grace MIDI ${gm} not playable`
+              );
+            }
+          }
+        }
+      }
+
+      spec.checkFn(score);
+    }
+  });
 });
 
 describe("repeats.ts", () => {
