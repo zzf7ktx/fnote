@@ -3176,7 +3176,7 @@ export default function App() {
                             void handleOpenFile();
                           }}
                         >
-                          <FolderOpen size={15} /> Open File (.json / .xml)
+                          <FolderOpen size={15} /> Open File (.json / .xml / .mxl / .abc)
                         </button>
                         <button
                           type="button"
@@ -5003,8 +5003,25 @@ export default function App() {
       {/* Modals */}
       {showQuickModal && (
         <QuickEntryModal
+          currentScore={score}
           onClose={() => setShowQuickModal(false)}
           onApply={handleQuickApply}
+          onImportScore={(imported) => {
+            synth.stop();
+            setIsPlaying(false);
+            setIsPaused(false);
+            setPlayingNoteId(null);
+            setPlayingBackingNoteId(null);
+            setScore(imported);
+            setHistoryPast([]);
+            setHistoryFuture([]);
+            setSelection({
+              measureId: imported.measures[0]?.id ?? null,
+              noteId: null,
+              track: "lead",
+            });
+            showToast(`Imported ABC score "${imported.title}" (${imported.measures.length} bars)`);
+          }}
         />
       )}
       {(showAudioRecognizeModal || keepAudioRecognizeMounted) && (

@@ -1,70 +1,96 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
-import { InstrumentKey, InstrumentType, NotationMode } from "../types/music";
+import { InstrumentKey, InstrumentType, NotationMode, ScoreDocument } from "../types/music";
 import { getFingering, getPlayableRange, INSTRUMENT_KEYS, INSTRUMENTS } from "../music/fingerings";
+import { looksLikeAbcNotation, parseAbcToScore } from "../music/abcImporter";
 import { spellMidiNote } from "../music/theory";
 import { FingeringDiagram } from "./FingeringDiagram";
 
 interface QuickEntryModalProps {
+  currentScore?: ScoreDocument;
   onClose: () => void;
   onApply: (text: string, mode: "append" | "replace") => void;
+  onImportScore?: (score: ScoreDocument) => void;
 }
 
 export const QuickEntryModal: React.FC<QuickEntryModalProps> = ({
+  currentScore,
   onClose,
   onApply,
+  onImportScore,
 }) => {
   const [text, setText] = useState(
     "C5 D5 E5 G5 | A5:2 G5:2 | E5:4. D5:8 C5:2 | R:1"
   );
+  const isAbc = Boolean(onImportScore && currentScore && looksLikeAbcNotation(text));
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>Quick Text Note Entry</h2>
+          <h2>Quick Text / ABC Note Entry</h2>
           <button type="button" className="icon-btn-sm" onClick={onClose}>
             <X size={16} />
           </button>
         </div>
         <div className="modal-body">
           <p className="modal-help">
-            Write notes separated by spaces. Use <code>|</code> for barlines, <code>R</code> for rests, and optional{" "}
-            <code>:duration</code> (<code>1</code>=whole, <code>2</code>=half, <code>4</code>=quarter,{" "}
-            <code>8</code>=eighth, <code>16</code>=16th, add <code>.</code> for dotted).
+            Write notes separated by spaces (<code>C5 D5 E5 | A5:2 G5:2 | R:1</code>), or paste full{" "}
+            <strong>ABC notation</strong> (with <code>T:</code> / <code>M:</code> / <code>K:</code> headers).
           </p>
+          {isAbc && (
+            <div className="audio-mix-badge mix-lead-and-backing" style={{ marginBottom: 8 }}>
+              ABC Notation detected — click &ldquo;Import ABC Score&rdquo; to parse headers, chords, repeats &amp; lyrics
+            </div>
+          )}
           <textarea
             className="quick-textarea"
-            rows={5}
+            rows={6}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="C5 D5 E5 G5 | A5:2 G5:2"
+            placeholder="C5 D5 E5 G5 | A5:2 G5:2  — or paste ABC notation (X:1, T:..., M:4/4, K:C, ...)"
           />
         </div>
         <div className="modal-footer">
           <button type="button" className="btn-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              onApply(text, "append");
-              onClose();
-            }}
-          >
-            Append Measures
-          </button>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => {
-              onApply(text, "replace");
-              onClose();
-            }}
-          >
-            Replace Score Notes
-          </button>
+          {isAbc && currentScore && onImportScore ? (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => {
+                const parsed = parseAbcToScore(text, currentScore);
+                onImportScore(parsed);
+                onClose();
+              }}
+            >
+              Import ABC Score
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  onApply(text, "append");
+                  onClose();
+                }}
+              >
+                Append Measures
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => {
+                  onApply(text, "replace");
+                  onClose();
+                }}
+              >
+                Replace Score Notes
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

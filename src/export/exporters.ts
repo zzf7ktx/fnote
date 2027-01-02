@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import { Measure, NoteDuration, NoteEvent, ScoreDocument } from "../types/music";
 import { createId, getDurationBeats, spellMidiNote } from "../music/theory";
+import { parseAbcToScore } from "../music/abcImporter";
 
 function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -673,53 +674,188 @@ export function parseMusicXMLToScore(
   };
 }
 
+async function decompressDeflateRaw(data: Uint8Array): Promise<Uint8Array> {
+  if (typeof DecompressionStream === "undefined") {
+    throw new Error("Compressed .mxl requires a browser/runtime with DecompressionStream support.");
+  }
+  const copy = new Uint8Array(data);
+  const ds = new DecompressionStream("deflate-raw");
+  const writer = ds.writable.getWriter();
+  void writer.write(copy);
+  void writer.close();
+  const buf = await new Response(ds.readable).arrayBuffer();
+  return new Uint8Array(buf);
+}
+
 /**
- * Open a `.fnote.json` or `.musicxml`/`.xml` file using Tauri native Open dialog or browser picker.
+ * Zero-dependency `.mxl` (compressed MusicXML ZIP) extractor.
+ * Reads `META-INF/container.xml` to locate the main MusicXML score entry,
+ * supporting both stored (method 0) and deflate-raw (method 8) ZIP entries.
+ */
+export async function extractMusicXmlFromMxl(bytes: Uint8Array): Promise<string> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const decoder = new TextDecoder("utf-8");
+
+  // Locate End of Central Directory (signature 0x06054b50)
+  const minEocdOffset = Math.max(0, bytes.length - 65557);
+  let eocdOffset = -1;
+  for (let p = bytes.length - 22; p >= minEocdOffset; p--) {
+    if (view.getUint32(p, true) === 0x06054b50) {
+      eocdOffset = p;
+      break;
+    }
+  }
+  if (eocdOffset < 0) {
+    throw new Error("Invalid .mxl file (ZIP End of Central Directory not found).");
+  }
+
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+
+  interface ZipEntryMeta {
+    name: string;
+    method: number;
+    compressedSize: number;
+    localHeaderOffset: number;
+  }
+
+  const entries: ZipEntryMeta[] = [];
+  let ptr = cdOffset;
+  for (let i = 0; i < totalEntries && ptr + 46 <= bytes.length; i++) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compressedSize = view.getUint32(ptr + 20, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localHeaderOffset = view.getUint32(ptr + 42, true);
+    const name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    entries.push({ name, method, compressedSize, localHeaderOffset });
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+
+  const readEntryBytes = async (entry: ZipEntryMeta): Promise<Uint8Array> => {
+    const lh = entry.localHeaderOffset;
+    if (lh + 30 > bytes.length || view.getUint32(lh, true) !== 0x04034b50) {
+      throw new Error(`Invalid ZIP local header for "${entry.name}".`);
+    }
+    const localNameLen = view.getUint16(lh + 26, true);
+    const localExtraLen = view.getUint16(lh + 28, true);
+    const dataStart = lh + 30 + localNameLen + localExtraLen;
+    const rawSlice = bytes.subarray(dataStart, dataStart + entry.compressedSize);
+    if (entry.method === 0) return rawSlice;
+    if (entry.method === 8) return decompressDeflateRaw(rawSlice);
+    throw new Error(`Unsupported ZIP compression method (${entry.method}) for "${entry.name}".`);
+  };
+
+  let targetPath: string | null = null;
+  const containerEntry = entries.find(
+    (e) => e.name.toLowerCase() === "meta-inf/container.xml"
+  );
+  if (containerEntry) {
+    const containerXml = decoder.decode(await readEntryBytes(containerEntry));
+    const doc = new DOMParser().parseFromString(containerXml, "application/xml");
+    const rootfile = doc.querySelector("rootfile");
+    const fp = rootfile?.getAttribute("full-path")?.trim();
+    if (fp) targetPath = fp;
+  }
+
+  const scoreEntry =
+    (targetPath
+      ? entries.find((e) => e.name === targetPath || e.name.toLowerCase() === targetPath!.toLowerCase())
+      : undefined) ??
+    entries.find((e) => {
+      const lower = e.name.toLowerCase();
+      return (
+        !lower.startsWith("meta-inf/") &&
+        (lower.endsWith(".musicxml") || lower.endsWith(".xml"))
+      );
+    });
+
+  if (!scoreEntry) {
+    throw new Error("No MusicXML score found inside the .mxl archive.");
+  }
+
+  return decoder.decode(await readEntryBytes(scoreEntry));
+}
+
+/**
+ * Open a `.fnote.json`, `.musicxml`/`.xml`, `.mxl`, or `.abc` file using Tauri native Open dialog or browser picker.
  */
 export async function openScoreFileSmart(
   currentScore: ScoreDocument
 ): Promise<ScoreDocument | null> {
   let fileName = "";
   let text = "";
+  let binaryBytes: Uint8Array | null = null;
 
   if (isTauriRuntime()) {
-    const [{ open }, { invoke }] = await Promise.all([
+    const [{ open }, { invoke }, { readFile }] = await Promise.all([
       import("@tauri-apps/plugin-dialog"),
       import("@tauri-apps/api/core"),
+      import("@tauri-apps/plugin-fs"),
     ]);
     const selected = await open({
       multiple: false,
       filters: [
-        { name: "FNote / MusicXML Scores", extensions: ["json", "musicxml", "xml"] },
+        {
+          name: "FNote / MusicXML / ABC Scores",
+          extensions: ["json", "musicxml", "xml", "mxl", "abc"],
+        },
       ],
     });
     if (!selected || Array.isArray(selected)) return null;
     fileName = selected;
-    text = await invoke<string>("read_text_file", { path: selected });
+    if (fileName.toLowerCase().endsWith(".mxl")) {
+      binaryBytes = await readFile(selected);
+    } else {
+      text = await invoke<string>("read_text_file", { path: selected });
+    }
   } else {
-    const picked = await new Promise<{ name: string; content: string } | null>((resolve) => {
+    const picked = await new Promise<{
+      name: string;
+      content: string;
+      bytes: Uint8Array | null;
+    } | null>((resolve) => {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = ".json,.musicxml,.xml";
+      input.accept = ".json,.musicxml,.xml,.mxl,.abc";
       input.onchange = async () => {
         const file = input.files?.[0];
         if (!file) return resolve(null);
-        const content = await file.text();
-        resolve({ name: file.name, content });
+        if (file.name.toLowerCase().endsWith(".mxl")) {
+          const ab = await file.arrayBuffer();
+          resolve({ name: file.name, content: "", bytes: new Uint8Array(ab) });
+        } else {
+          const content = await file.text();
+          resolve({ name: file.name, content, bytes: null });
+        }
       };
       input.click();
     });
     if (!picked) return null;
     fileName = picked.name;
     text = picked.content;
+    binaryBytes = picked.bytes;
   }
 
-  if (fileName.toLowerCase().endsWith(".json")) {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith(".json")) {
     const parsed = JSON.parse(text) as ScoreDocument;
     if (!parsed || !Array.isArray(parsed.measures)) {
       throw new Error("Invalid FNote JSON file");
     }
     return parsed;
+  }
+
+  if (lower.endsWith(".mxl")) {
+    if (!binaryBytes) throw new Error("Failed to read .mxl file bytes.");
+    const xmlText = await extractMusicXmlFromMxl(binaryBytes);
+    return parseMusicXMLToScore(xmlText, currentScore);
+  }
+
+  if (lower.endsWith(".abc")) {
+    return parseAbcToScore(text, currentScore);
   }
 
   return parseMusicXMLToScore(text, currentScore);
