@@ -1,9 +1,12 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import { AdminPage } from "./components/AdminPage";
 import { isTauriRuntime } from "./library/libraryService";
 import "./styles/app.css";
+
+const AdminPage = React.lazy(() =>
+  import("./components/AdminPage").then((m) => ({ default: m.AdminPage }))
+);
 
 function isWebAdminRoute(): boolean {
   if (typeof window === "undefined") return false;
@@ -15,6 +18,12 @@ function isWebAdminRoute(): boolean {
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    {isWebAdminRoute() ? <AdminPage /> : <App />}
+    {isWebAdminRoute() ? (
+      <React.Suspense fallback={null}>
+        <AdminPage />
+      </React.Suspense>
+    ) : (
+      <App />
+    )}
   </React.StrictMode>
 );

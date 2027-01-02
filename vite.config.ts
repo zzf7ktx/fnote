@@ -25,6 +25,24 @@ function fnoteLibraryDevPlugin(): Plugin {
 export default defineConfig({
   plugins: [react(), fnoteLibraryDevPlugin()],
   clearScreen: false,
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (id.includes("/react/") || id.includes("/react-dom/")) return "vendor-react";
+          if (id.includes("jspdf") || id.includes("html2canvas") || id.includes("dompurify")) {
+            return "vendor-pdf";
+          }
+          if (id.includes("@spotify/basic-pitch") || id.includes("@tensorflow")) {
+            return "vendor-audio";
+          }
+          if (id.includes("lucide-react")) return "vendor-icons";
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 1420,
     strictPort: true,

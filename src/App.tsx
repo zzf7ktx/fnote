@@ -117,27 +117,42 @@ import {
 import { BookCover } from "./components/BookCover";
 import { FingeringDiagram } from "./components/FingeringDiagram";
 import { GuitarChordDiagram } from "./components/GuitarChordDiagram";
-import { PracticeReviewModal } from "./components/PracticeReviewModal";
 import { liveTuner, LiveTunerReading } from "./audio/liveTuner";
 import { midiInput } from "./audio/midiInput";
-import { MidiImportModal } from "./components/MidiImportModal";
-import { MetronomeDrumWidget } from "./components/MetronomeDrumWidget";
-import { TunerModal } from "./components/TunerModal";
-import { PracticeTrainerModal } from "./components/PracticeTrainerModal";
-import { UpdateModal } from "./components/UpdateModal";
+import type { ApplyRecognizedAudioPayload } from "./components/AudioRecognizeModal";
 import {
   APP_VERSION,
   checkForAppUpdate,
   UpdateCheckResult,
 } from "./services/updater";
-import {
-  FingeringChartModal,
-  QuickEntryModal,
-} from "./components/QuickEntryModal";
-import {
-  ApplyRecognizedAudioPayload,
-  AudioRecognizeModal,
-} from "./components/AudioRecognizeModal";
+
+const PracticeReviewModal = React.lazy(() =>
+  import("./components/PracticeReviewModal").then((m) => ({ default: m.PracticeReviewModal }))
+);
+const MidiImportModal = React.lazy(() =>
+  import("./components/MidiImportModal").then((m) => ({ default: m.MidiImportModal }))
+);
+const MetronomeDrumWidget = React.lazy(() =>
+  import("./components/MetronomeDrumWidget").then((m) => ({ default: m.MetronomeDrumWidget }))
+);
+const TunerModal = React.lazy(() =>
+  import("./components/TunerModal").then((m) => ({ default: m.TunerModal }))
+);
+const PracticeTrainerModal = React.lazy(() =>
+  import("./components/PracticeTrainerModal").then((m) => ({ default: m.PracticeTrainerModal }))
+);
+const UpdateModal = React.lazy(() =>
+  import("./components/UpdateModal").then((m) => ({ default: m.UpdateModal }))
+);
+const QuickEntryModal = React.lazy(() =>
+  import("./components/QuickEntryModal").then((m) => ({ default: m.QuickEntryModal }))
+);
+const FingeringChartModal = React.lazy(() =>
+  import("./components/QuickEntryModal").then((m) => ({ default: m.FingeringChartModal }))
+);
+const AudioRecognizeModal = React.lazy(() =>
+  import("./components/AudioRecognizeModal").then((m) => ({ default: m.AudioRecognizeModal }))
+);
 import {
   getDefaultLibraryDir,
   getDefaultSharedLibraryUrl,
@@ -2521,6 +2536,11 @@ export default function App() {
     synth.setLiveMetronome(metronomeOn && !rhythmSyncedMetro);
   }, [metronomeOn, rhythmSyncedMetro]);
 
+  // Clear synced-metro flag when lazy MetronomeDrumWidget unmounts
+  useEffect(() => {
+    if (!showRhythmWidget) setRhythmSyncedMetro(false);
+  }, [showRhythmWidget]);
+
   // Screen Wake Lock during active Play / Wait / Practice Coach sessions
   useEffect(() => {
     const wantLock =
@@ -2765,6 +2785,7 @@ export default function App() {
           onChooseFolder={() => void handleChooseLibraryFolder()}
           onCheckUpdates={() => void handleCheckUpdates(true)}
         />
+        <React.Suspense fallback={null}>
         {showMidiModal && (
         <MidiImportModal
           defaultInstrument={score.instrument}
@@ -2804,37 +2825,39 @@ export default function App() {
           onClose={() => setShowTrainerModal(false)}
         />
       )}
-      <MetronomeDrumWidget
-        isOpen={showRhythmWidget}
-        onClose={() => setShowRhythmWidget(false)}
-        scoreTempo={score.tempo}
-        effectiveScoreTempo={
-          appMode === "play" && practiceSpeed !== 1
-            ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
-            : score.tempo
-        }
-        scoreTimeSig={score.timeSignature}
-        isScorePlaying={isPlaying}
-        metroEnabled={metronomeOn}
-        onMetroEnabledChange={setMetronomeOn}
-        onStartScorePlayback={() => {
-          if (!isPlaying) {
-            handleTogglePlay(false);
+      {showRhythmWidget && (
+        <MetronomeDrumWidget
+          isOpen={showRhythmWidget}
+          onClose={() => setShowRhythmWidget(false)}
+          scoreTempo={score.tempo}
+          effectiveScoreTempo={
+            appMode === "play" && practiceSpeed !== 1
+              ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
+              : score.tempo
           }
-        }}
-        onStopScorePlayback={() => {
-          synth.stop();
-          setIsPlaying(false);
-          setIsPaused(false);
-          setPlayingNoteId(null);
-          setPlayingBackingNoteId(null);
-        }}
-        onSyncedMetroActiveChange={setRhythmSyncedMetro}
-        onApplyTempoToScore={(nextBpm) => {
-          handleUpdateScore({ tempo: nextBpm });
-          showToast(`Sheet tempo synced to ${nextBpm} BPM`);
-        }}
-      />
+          scoreTimeSig={score.timeSignature}
+          isScorePlaying={isPlaying}
+          metroEnabled={metronomeOn}
+          onMetroEnabledChange={setMetronomeOn}
+          onStartScorePlayback={() => {
+            if (!isPlaying) {
+              handleTogglePlay(false);
+            }
+          }}
+          onStopScorePlayback={() => {
+            synth.stop();
+            setIsPlaying(false);
+            setIsPaused(false);
+            setPlayingNoteId(null);
+            setPlayingBackingNoteId(null);
+          }}
+          onSyncedMetroActiveChange={setRhythmSyncedMetro}
+          onApplyTempoToScore={(nextBpm) => {
+            handleUpdateScore({ tempo: nextBpm });
+            showToast(`Sheet tempo synced to ${nextBpm} BPM`);
+          }}
+        />
+      )}
       {showUpdateModal && (
           <UpdateModal
             checking={checkingUpdate}
@@ -2844,6 +2867,7 @@ export default function App() {
             onClose={() => setShowUpdateModal(false)}
           />
         )}
+        </React.Suspense>
         {toast && <div className="toast-banner">{toast}</div>}
       </>
     );
@@ -5134,6 +5158,7 @@ export default function App() {
       )}
 
       {/* Modals */}
+      <React.Suspense fallback={null}>
       {showQuickModal && (
         <QuickEntryModal
           currentScore={score}
@@ -5242,37 +5267,39 @@ export default function App() {
           onClose={() => setShowTrainerModal(false)}
         />
       )}
-      <MetronomeDrumWidget
-        isOpen={showRhythmWidget}
-        onClose={() => setShowRhythmWidget(false)}
-        scoreTempo={score.tempo}
-        effectiveScoreTempo={
-          appMode === "play" && practiceSpeed !== 1
-            ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
-            : score.tempo
-        }
-        scoreTimeSig={score.timeSignature}
-        isScorePlaying={isPlaying}
-        metroEnabled={metronomeOn}
-        onMetroEnabledChange={setMetronomeOn}
-        onStartScorePlayback={() => {
-          if (!isPlaying) {
-            handleTogglePlay(false);
+      {showRhythmWidget && (
+        <MetronomeDrumWidget
+          isOpen={showRhythmWidget}
+          onClose={() => setShowRhythmWidget(false)}
+          scoreTempo={score.tempo}
+          effectiveScoreTempo={
+            appMode === "play" && practiceSpeed !== 1
+              ? Math.max(30, Math.min(260, Math.round(score.tempo * practiceSpeed)))
+              : score.tempo
           }
-        }}
-        onStopScorePlayback={() => {
-          synth.stop();
-          setIsPlaying(false);
-          setIsPaused(false);
-          setPlayingNoteId(null);
-          setPlayingBackingNoteId(null);
-        }}
-        onSyncedMetroActiveChange={setRhythmSyncedMetro}
-        onApplyTempoToScore={(nextBpm) => {
-          handleUpdateScore({ tempo: nextBpm });
-          showToast(`Sheet tempo synced to ${nextBpm} BPM`);
-        }}
-      />
+          scoreTimeSig={score.timeSignature}
+          isScorePlaying={isPlaying}
+          metroEnabled={metronomeOn}
+          onMetroEnabledChange={setMetronomeOn}
+          onStartScorePlayback={() => {
+            if (!isPlaying) {
+              handleTogglePlay(false);
+            }
+          }}
+          onStopScorePlayback={() => {
+            synth.stop();
+            setIsPlaying(false);
+            setIsPaused(false);
+            setPlayingNoteId(null);
+            setPlayingBackingNoteId(null);
+          }}
+          onSyncedMetroActiveChange={setRhythmSyncedMetro}
+          onApplyTempoToScore={(nextBpm) => {
+            handleUpdateScore({ tempo: nextBpm });
+            showToast(`Sheet tempo synced to ${nextBpm} BPM`);
+          }}
+        />
+      )}
       {showUpdateModal && (
         <UpdateModal
           checking={checkingUpdate}
@@ -5282,6 +5309,7 @@ export default function App() {
           onClose={() => setShowUpdateModal(false)}
         />
       )}
+      </React.Suspense>
 
       {/* Wait-for-Note Live HUD */}
       {waitModeActive && waitTargets[waitQueueIdx] && (
