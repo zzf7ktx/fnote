@@ -420,7 +420,7 @@ export const BookCover: React.FC<BookCoverProps> = ({
               {/* Bottom Colophon */}
               <div className="folio-colophon">
                 <span>
-                  v{APP_VERSION} · 12-Hole · 6-Hole · 4-Hole · Sáo Trúc · Tin Whistle · Recorder · Live Guitar
+                  v{APP_VERSION} · Ocarina · Sáo Trúc · Tin Whistle · Recorder · Kalimba · Hulusi · Guitar
                 </span>
                 <button
                   type="button"

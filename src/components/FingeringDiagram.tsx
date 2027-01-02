@@ -904,6 +904,116 @@ function renderSaoTrucAngled(
   );
 }
 
+function renderKalimba17(spec: FingeringSpec, highlight: boolean) {
+  const activeIdx = spec.tineIndex ?? -1;
+  const boardStroke = highlight ? "#0d9488" : "#6d4c32";
+  const bodyFill = highlight ? "#f0fdfa" : "#f6ead7";
+  const tineCount = 17;
+  const startX = 11;
+  const stepX = 4.1;
+
+  return (
+    <g>
+      {/* Rounded wooden soundboard */}
+      <rect
+        x={6}
+        y={5}
+        width={76}
+        height={48}
+        rx={9}
+        fill={bodyFill}
+        stroke={boardStroke}
+        strokeWidth={1.6}
+      />
+      {/* Soundhole */}
+      <circle cx={44} cy={35} r={7.2} fill="#3e2718" stroke={boardStroke} strokeWidth={1} />
+      {/* Bridge bar */}
+      <rect x={8} y={10} width={72} height={3.2} rx={1.5} fill="#5c3d28" />
+      {/* 17 metallic tines (longest at center index 8) */}
+      {Array.from({ length: tineCount }, (_, i) => {
+        const distFromCenter = Math.abs(i - 8);
+        const len = 34 - distFromCenter * 2.15;
+        const tx = startX + i * stepX;
+        const isActive = i === activeIdx;
+        return (
+          <g key={i}>
+            <rect
+              x={tx - 1.35}
+              y={10}
+              width={isActive ? 3.2 : 2.7}
+              height={len}
+              rx={1.2}
+              fill={isActive ? "#0f766e" : "#c7b8a1"}
+              stroke={isActive ? "#f59e0b" : "#5a4e42"}
+              strokeWidth={isActive ? 1.1 : 0.45}
+            />
+            {isActive && (
+              <circle cx={tx + 0.25} cy={10 + len - 2.6} r={1.8} fill="#fde68a" />
+            )}
+          </g>
+        );
+      })}
+      {spec.tineLabel && (
+        <text
+          x={44}
+          y={51}
+          textAnchor="middle"
+          fontSize={8.5}
+          fontWeight={800}
+          fill="#0f766e"
+          fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+        >
+          {spec.tineLabel}
+        </text>
+      )}
+    </g>
+  );
+}
+
+function renderHulusi(spec: FingeringSpec, uid: string, highlight: boolean) {
+  const h = spec.holes;
+  const stroke = highlight ? "#0d9488" : "#4e3924";
+  const bodyFill = highlight ? "#f0fdfa" : "#f5e6cc";
+  const closed = highlight ? "#0f766e" : "#221a14";
+
+  return (
+    <g>
+      {/* Left & right drone bamboo pipes */}
+      <rect x={4} y={13} width={76} height={6.2} rx={3} fill="#e8d6b7" stroke={stroke} strokeWidth={1} opacity={0.72} />
+      <rect x={4} y={38.8} width={76} height={6.2} rx={3} fill="#e8d6b7" stroke={stroke} strokeWidth={1} opacity={0.72} />
+      {/* Calabash gourd resonator */}
+      <path
+        d="M 4,29 C 4,21 10,16 16,18 C 20,19.5 22,23 26,23 L 26,35 C 22,35 20,38.5 16,40 C 10,42 4,37 4,29 Z"
+        fill="#d9a559"
+        stroke={stroke}
+        strokeWidth={1.3}
+      />
+      {/* Central melody bamboo pipe */}
+      <rect x={24} y={22.5} width={60} height={13} rx={5} fill={bodyFill} stroke={stroke} strokeWidth={1.5} />
+      {/* Back thumb hole (T) offset slightly above pipe */}
+      <text x={29.5} y={15.5} textAnchor="middle" fontSize={6.5} fontWeight={700} fill="#6b5642">T</text>
+      <HoleCircle cx={29.5} cy={20.2} r={2.8} state={h.T ?? 0} clipPrefix={`${uid}-HT`} stroke={stroke} fillClosed={closed} strokeWidth={1.2} />
+      {/* 6 front finger holes H1..H6 */}
+      {[34, 42.5, 51, 59.5, 68, 76.5].map((cx, idx) => {
+        const id = `H${idx + 1}`;
+        return (
+          <HoleCircle
+            key={id}
+            cx={cx}
+            cy={29}
+            r={3.1}
+            state={h[id] ?? 0}
+            clipPrefix={`${uid}-${id}`}
+            stroke={stroke}
+            fillClosed={closed}
+            strokeWidth={1.25}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
 export const FingeringDiagram: React.FC<FingeringDiagramProps> = ({
   midi,
   instrument,
@@ -977,6 +1087,10 @@ export const FingeringDiagram: React.FC<FingeringDiagramProps> = ({
         : renderSaoTruc(spec, uid, highlight, true);
   } else if (instrument === "guitar") {
     inner = renderGuitarFretboard(spec, highlight);
+  } else if (instrument === "kalimba-17") {
+    inner = renderKalimba17(spec, highlight);
+  } else if (instrument === "hulusi") {
+    inner = renderHulusi(spec, uid, highlight);
   } else if (instrument === "recorder") {
     inner = renderRecorder(spec, uid, highlight);
   } else {

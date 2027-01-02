@@ -939,7 +939,9 @@ export default function App() {
           track2Voice === "ocarina-12" ||
           track2Voice === "tin-whistle" ||
           track2Voice === "recorder" ||
-          track2Voice === "sao-truc-6"
+          track2Voice === "sao-truc-6" ||
+          track2Voice === "kalimba-17" ||
+          track2Voice === "hulusi"
         ) {
           synth.playNote(midi, track2Voice, score.instrumentKey, 0.42, 0, 0.25, mode);
         } else {

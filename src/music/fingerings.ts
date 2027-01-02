@@ -34,6 +34,11 @@ export const INSTRUMENT_KEYS: Record<InstrumentKey, KeyConfig> = {
   SaoG: { id: "SaoG", label: "Sáo Sol Trầm (G4)", shortLabel: "G4 (Sol)", audioOffset: -5 },
   SaoF: { id: "SaoF", label: "Sáo Fa Trầm (F4)", shortLabel: "F4 (Fa)", audioOffset: -7 },
   SaoD: { id: "SaoD", label: "Sáo Rê Cao (D5)", shortLabel: "D5 (Rê)", audioOffset: 2 },
+  KalimbaC: { id: "KalimbaC", label: "C Major (17-Key)", shortLabel: "C Major", audioOffset: 0 },
+  KalimbaG: { id: "KalimbaG", label: "G Major (17-Key)", shortLabel: "G Major", audioOffset: -5 },
+  HulusiBb: { id: "HulusiBb", label: "Hulusi in Bb", shortLabel: "Key of Bb", audioOffset: -2 },
+  HulusiC: { id: "HulusiC", label: "Hulusi in C", shortLabel: "Key of C", audioOffset: 0 },
+  HulusiG: { id: "HulusiG", label: "Hulusi in G", shortLabel: "Key of G", audioOffset: -5 },
   Standard: { id: "Standard", label: "Standard (E-A-D-G-B-e)", shortLabel: "Standard", audioOffset: 0 },
   DropD: { id: "DropD", label: "Drop D (D-A-D-G-B-e)", shortLabel: "Drop D", audioOffset: 0 },
   HalfDown: { id: "HalfDown", label: "Eb Tuning (-1)", shortLabel: "Eb (-1)", audioOffset: -1 },
@@ -119,6 +124,28 @@ export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
     defaultKey: "RecSoprano",
     minMidi: 72, // C5 written (F4 sounding on Alto F)
     maxMidi: 98, // D7 written (G6 sounding on Alto F)
+  },
+  "kalimba-17": {
+    id: "kalimba-17",
+    name: "Kalimba (17-Key)",
+    shortName: "Kalimba",
+    category: "kalimba",
+    description: "17-tine diatonic thumb piano (C4 – E6 in C Major, G3 – B5 in G Major)",
+    availableKeys: ["KalimbaC", "KalimbaG"],
+    defaultKey: "KalimbaC",
+    minMidi: 60, // C4
+    maxMidi: 88, // E6
+  },
+  hulusi: {
+    id: "hulusi",
+    name: "Hulusi (葫芦丝)",
+    shortName: "Hulusi",
+    category: "whistle",
+    description: "7-hole Yunnan gourd free-reed flute (G4 – G5 written with thumb hole)",
+    availableKeys: ["HulusiBb", "HulusiC", "HulusiG"],
+    defaultKey: "HulusiBb",
+    minMidi: 67, // G4 written
+    maxMidi: 79, // G5 written
   },
   "sao-truc-6": {
     id: "sao-truc-6",
@@ -692,6 +719,61 @@ export function getFingering(
       instrument,
       holes: makeHoles(SAO_10_IDS, entry.closed, entry.half),
       octaveMark: entry.octave,
+      hint: entry.hint,
+    };
+  }
+
+  if (instrument === "kalimba-17") {
+    // Physical left-to-right alternating tine layout for a standard 17-key C Major kalimba
+    const KALIMBA_17_MIDIS = [
+      86, 83, 79, 76, 72, 69, 65, 62, 60, 64, 67, 71, 74, 77, 81, 84, 88,
+    ];
+    const KALIMBA_17_LABELS = [
+      "2̈", "7̇", "5̇", "3̇", "1̇", "6", "4", "2", "1", "3", "5", "7", "2̇", "4̇", "6̇", "1̈", "3̈",
+    ];
+    const tineIndex = KALIMBA_17_MIDIS.indexOf(canonicalMidi);
+    if (tineIndex < 0) return null;
+    const tineLabel = KALIMBA_17_LABELS[tineIndex];
+    const side = tineIndex === 8 ? "Center" : tineIndex < 8 ? `L${8 - tineIndex}` : `R${tineIndex - 8}`;
+    return {
+      instrument,
+      holes: {},
+      tineIndex,
+      tineLabel,
+      hint: `Tine ${tineLabel} (${side})`,
+    };
+  }
+
+  if (instrument === "hulusi") {
+    // 7-hole Hulusi: 6 front holes (H1..H6) + 1 back thumb hole (T), written G4 (67) .. G5 (79)
+    const HULUSI_IDS = ["T", "H1", "H2", "H3", "H4", "H5", "H6"] as const;
+    const HULUSI_MAP: Record<
+      number,
+      { states: [HoleState, HoleState, HoleState, HoleState, HoleState, HoleState, HoleState]; hint?: string }
+    > = {
+      67: { states: [1, 1, 1, 1, 1, 1, 1], hint: "All closed (low 5)" },
+      68: { states: [1, 1, 1, 1, 1, 1, 2], hint: "Half-cover bottom hole (H6)" },
+      69: { states: [1, 1, 1, 1, 1, 1, 0], hint: "Low 6" },
+      70: { states: [1, 1, 1, 1, 1, 2, 0], hint: "Half-cover H5" },
+      71: { states: [1, 1, 1, 1, 1, 0, 0], hint: "Low 7" },
+      72: { states: [1, 1, 1, 1, 0, 0, 0], hint: "Tonic 1" },
+      73: { states: [1, 1, 1, 2, 0, 0, 0], hint: "Half-cover H3" },
+      74: { states: [1, 1, 1, 0, 0, 0, 0], hint: "Scale 2" },
+      75: { states: [1, 1, 2, 0, 0, 0, 0], hint: "Half-cover H2" },
+      76: { states: [1, 1, 0, 0, 0, 0, 0], hint: "Scale 3" },
+      77: { states: [1, 0, 0, 0, 0, 0, 0], hint: "Thumb only (4)" },
+      78: { states: [2, 0, 0, 0, 0, 0, 0], hint: "Half-cover thumb hole (T)" },
+      79: { states: [0, 0, 0, 0, 0, 0, 0], hint: "All open (5)" },
+    };
+    const entry = HULUSI_MAP[canonicalMidi];
+    if (!entry) return null;
+    const holes: Record<string, HoleState> = {};
+    HULUSI_IDS.forEach((id, i) => {
+      holes[id] = entry.states[i];
+    });
+    return {
+      instrument,
+      holes,
       hint: entry.hint,
     };
   }

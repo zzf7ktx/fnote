@@ -773,7 +773,9 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
     track2Voice === "ocarina-12" ||
     track2Voice === "tin-whistle" ||
     track2Voice === "recorder" ||
-    track2Voice === "sao-truc-6";
+    track2Voice === "sao-truc-6" ||
+    track2Voice === "kalimba-17" ||
+    track2Voice === "hulusi";
   const track2Label =
     track2Voice === "guitar"
       ? "Guitar"
@@ -787,6 +789,10 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
       ? "Recorder Duet"
       : track2Voice === "sao-truc-6"
       ? "Sáo Trúc Duet"
+      : track2Voice === "kalimba-17"
+      ? "Kalimba Duet"
+      : track2Voice === "hulusi"
+      ? "Hulusi Duet"
       : "Piano";
 
   // Dynamic per-row vertical layout so high ledger lines NEVER collide with headers/chords!
@@ -3403,6 +3409,10 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                                         ? "RecSoprano"
                                         : track2Voice === "sao-truc-6"
                                         ? "SaoC"
+                                        : track2Voice === "kalimba-17"
+                                        ? "KalimbaC"
+                                        : track2Voice === "hulusi"
+                                        ? "HulusiBb"
                                         : "AC"
                                     }
                                     notationMode={score.notationMode}

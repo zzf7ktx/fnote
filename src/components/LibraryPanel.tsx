@@ -116,8 +116,11 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
       if (filterCat === "fav" && !practiceStore.favorites.includes(sk)) return false;
       if (activeSetlist && !activeSetlist.scoreKeys.includes(sk)) return false;
       const isFlute = item.instrument === "sao-truc-6" || item.instrument === "sao-truc-10";
-      const isWhistle = item.instrument === "tin-whistle" || item.instrument === "recorder";
-      const isGuitar = item.instrument === "guitar";
+      const isWhistle =
+        item.instrument === "tin-whistle" ||
+        item.instrument === "recorder" ||
+        item.instrument === "hulusi";
+      const isGuitar = item.instrument === "guitar" || item.instrument === "kalimba-17";
       if (filterCat === "ocarina" && (isFlute || isWhistle || isGuitar)) return false;
       if (filterCat === "flute" && !isFlute) return false;
       if (filterCat === "whistle" && !isWhistle) return false;

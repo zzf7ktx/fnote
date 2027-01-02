@@ -8,6 +8,8 @@ export type InstrumentType =
   | "recorder"
   | "sao-truc-6"
   | "sao-truc-10"
+  | "kalimba-17"
+  | "hulusi"
   | "guitar";
 
 export type InstrumentKey =
@@ -29,6 +31,11 @@ export type InstrumentKey =
   | "SaoG" // Sáo Trúc G4 (Sol trầm)
   | "SaoF" // Sáo Trúc F4 (Fa trầm)
   | "SaoD" // Sáo Trúc D5 (Rê cao)
+  | "KalimbaC" // 17-Key Kalimba in C Major
+  | "KalimbaG" // 17-Key Kalimba in G Major (-5)
+  | "HulusiBb" // Hulusi in Bb (standard)
+  | "HulusiC"  // Hulusi in C
+  | "HulusiG"  // Hulusi in G (-5)
   | "Standard" // Guitar Standard Tuning (E A D G B e)
   | "DropD"    // Guitar Drop D Tuning (D A D G B e)
   | "HalfDown" // Guitar Eb Standard (-1 semitone)
@@ -43,7 +50,9 @@ export type BackingTrackVoice =
   | "ocarina-12"
   | "tin-whistle"
   | "recorder"
-  | "sao-truc-6";
+  | "sao-truc-6"
+  | "kalimba-17"
+  | "hulusi";
 
 export type BackingStyle = "arpeggio" | "ballad" | "strum" | "block" | "off";
 
@@ -236,6 +245,9 @@ export interface FingeringSpec {
   octaveMark?: 0 | 1 | 2;
   /** Guitar string (1=high e .. 6=low E) and fret number (0=open) */
   guitarTab?: { string: 1 | 2 | 3 | 4 | 5 | 6; fret: number };
+  /** 17-key Kalimba physical tine index (0..16 left-to-right) and Jianpu label */
+  tineIndex?: number;
+  tineLabel?: string;
   /** Optional short playing hint */
   hint?: string;
 }
@@ -244,7 +256,7 @@ export interface InstrumentDefinition {
   id: InstrumentType;
   name: string;
   shortName: string;
-  category: "ocarina" | "whistle" | "flute" | "guitar";
+  category: "ocarina" | "whistle" | "flute" | "guitar" | "kalimba";
   description: string;
   availableKeys: InstrumentKey[];
   defaultKey: InstrumentKey;

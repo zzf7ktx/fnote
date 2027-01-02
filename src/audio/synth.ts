@@ -369,11 +369,42 @@ class WindSynthEngine {
 
     const freq = midiToFrequency(soundingMidi);
 
+    // Kalimba 17-key: plucked metallic tine (sine fundamental + inharmonic bell partials)
+    if (instrument === "kalimba-17") {
+      const decay = Math.max(0.45, Math.min(2.1, safeDur + 0.65));
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(safeVol * 1.05, t0 + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+      gain.connect(bus);
+
+      const partials: Array<[number, number, number]> = [
+        [1, 0.85, decay],
+        [2.76, 0.16, decay * 0.28],
+        [5.4, 0.06, decay * 0.12],
+      ];
+      for (const [mult, amp, pDecay] of partials) {
+        const osc = ctx.createOscillator();
+        const pg = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * mult, t0);
+        pg.gain.setValueAtTime(amp, t0);
+        pg.gain.exponentialRampToValueAtTime(0.0001, t0 + pDecay);
+        osc.connect(pg);
+        pg.connect(gain);
+        this.registerVoice(gain, osc);
+        osc.start(t0);
+        osc.stop(t0 + pDecay + 0.03);
+      }
+      return;
+    }
+
     const isWhistle = instrument === "tin-whistle";
     const isRecorder = instrument === "recorder";
+    const isHulusi = instrument === "hulusi";
 
-    const attack = Math.min(isWhistle ? 0.014 : isRecorder ? 0.028 : 0.048, safeDur * 0.28);
-    const release = Math.min(isWhistle ? 0.05 : isRecorder ? 0.065 : 0.085, safeDur * 0.3);
+    const attack = Math.min(isWhistle ? 0.014 : isRecorder ? 0.028 : isHulusi ? 0.06 : 0.048, safeDur * 0.28);
+    const release = Math.min(isWhistle ? 0.05 : isRecorder ? 0.065 : isHulusi ? 0.11 : 0.085, safeDur * 0.3);
     const tAttack = t0 + attack;
     const tSustainEnd = Math.max(tAttack + 0.01, t0 + safeDur - release);
     const tEnd = Math.max(tSustainEnd + 0.028, t0 + safeDur + 0.025);
@@ -405,6 +436,12 @@ class WindSynthEngine {
       toneBus.frequency.setValueAtTime(Math.min(5200, Math.max(1400, freq * 3.1)), t0);
       toneBus.Q.setValueAtTime(0.75, t0);
       toneBus.connect(tremoloGain);
+    } else if (isHulusi) {
+      // Hulusi: warm free-reed gourd resonance (gentle bandpass warmth)
+      toneBus.type = "lowpass";
+      toneBus.frequency.setValueAtTime(Math.min(2800, Math.max(850, freq * 2.6)), t0);
+      toneBus.Q.setValueAtTime(1.8, t0);
+      toneBus.connect(tremoloGain);
     } else {
       // Ocarina: smooth Helmholtz clay lowpass keeping tone velvety & hollow
       toneBus.type = "lowpass";
@@ -416,8 +453,8 @@ class WindSynthEngine {
     // Fundamental + pure sine harmonic partials
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
-    osc1.type = "sine";
-    osc2.type = "sine";
+    osc1.type = isHulusi ? "triangle" : "sine";
+    osc2.type = isHulusi ? "sawtooth" : "sine";
 
     // Upper harmonics (3rd & 4th) for Tin Whistle brilliance & Recorder woody odd-harmonic warmth
     let osc3: OscillatorNode | null = null;
@@ -2224,7 +2261,9 @@ class WindSynthEngine {
       track2Voice === "ocarina-12" ||
       track2Voice === "tin-whistle" ||
       track2Voice === "recorder" ||
-      track2Voice === "sao-truc-6";
+      track2Voice === "sao-truc-6" ||
+      track2Voice === "kalimba-17" ||
+      track2Voice === "hulusi";
     let skipTrack2Tied = false;
     for (let i = 0; i < flatTrack2Notes.length; i++) {
       const item = flatTrack2Notes[i];
