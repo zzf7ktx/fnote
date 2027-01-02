@@ -430,12 +430,37 @@ class MainActivity : TauriActivity() {
 );
 
 // 6. Write borderless Android Adaptive Icon (forest-teal gradient + gold ocarina centered in 66dp safe zone)
-const drawableDir = path.join(androidMain, "res", "drawable");
-const mipmapAnyDpiDir = path.join(androidMain, "res", "mipmap-anydpi-v26");
-const valuesDir = path.join(androidMain, "res", "values");
+const resDir = path.join(androidMain, "res");
+const drawableDir = path.join(resDir, "drawable");
+const drawableV24Dir = path.join(resDir, "drawable-v24");
+const mipmapAnyDpiDir = path.join(resDir, "mipmap-anydpi-v26");
+const valuesDir = path.join(resDir, "values");
 fs.mkdirSync(drawableDir, { recursive: true });
+fs.mkdirSync(drawableV24Dir, { recursive: true });
 fs.mkdirSync(mipmapAnyDpiDir, { recursive: true });
 fs.mkdirSync(valuesDir, { recursive: true });
+
+// Remove any stale Tauri/Android template launcher vectors across all res/drawable* folders
+// (e.g. res/drawable-v24/ic_launcher_foreground.xml shadows res/drawable/ on API 24+)
+const removedTemplates = [];
+const staleIconFiles = new Set([
+  "ic_launcher_foreground.xml",
+  "ic_launcher_background.xml",
+  "ic_launcher_monochrome.xml",
+]);
+for (const entry of fs.readdirSync(resDir, { withFileTypes: true })) {
+  if (!entry.isDirectory() || !entry.name.startsWith("drawable")) continue;
+  const dirPath = path.join(resDir, entry.name);
+  for (const name of staleIconFiles) {
+    const candidate = path.join(dirPath, name);
+    if (fs.existsSync(candidate)) {
+      fs.unlinkSync(candidate);
+      removedTemplates.push(`${entry.name}/${name}`);
+    }
+  }
+}
+
+const fmt = (n) => Number(n).toFixed(2).replace(/\.?0+$/, "");
 
 const OCARINA_BODY_PATH =
   "M 10,38 C 9,29 17,20 32,17 C 44,14.5 54,13.5 58,14.5 C 60,15 60,17.5 57.5,21 C 52,29 43,37 35,41 L 33,50 C 32.5,52 30.5,52.5 29,52 C 27.5,51.5 26.8,50 26.5,48.2 L 25.5,42.5 C 17,43.5 10.8,42.2 10,38 Z";
@@ -450,7 +475,7 @@ const OCARINA_HOLES = [
 ];
 
 const circlePath = (cx, cy, r) =>
-  `M ${cx - r},${cy} a ${r},${r} 0 1,0 ${r * 2},0 a ${r},${r} 0 1,0 ${-r * 2},0 Z`;
+  `M ${fmt(cx - r)},${fmt(cy)} a ${fmt(r)},${fmt(r)} 0 1,0 ${fmt(r * 2)},0 a ${fmt(r)},${fmt(r)} 0 1,0 ${fmt(-r * 2)},0 Z`;
 
 const holePathTags = OCARINA_HOLES.map(
   ([cx, cy, r]) =>
@@ -463,7 +488,7 @@ const monoCombinedPath = [
 ].join(" ");
 
 fs.writeFileSync(
-  path.join(drawableDir, "ic_launcher_background.xml"),
+  path.join(drawableV24Dir, "fnote_ic_launcher_background.xml"),
   `<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -490,7 +515,7 @@ fs.writeFileSync(
 );
 
 fs.writeFileSync(
-  path.join(drawableDir, "ic_launcher_foreground.xml"),
+  path.join(drawableV24Dir, "fnote_ic_launcher_foreground.xml"),
   `<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -524,7 +549,7 @@ ${holePathTags}
 );
 
 fs.writeFileSync(
-  path.join(drawableDir, "ic_launcher_monochrome.xml"),
+  path.join(drawableDir, "fnote_ic_launcher_monochrome.xml"),
   `<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -548,9 +573,9 @@ fs.writeFileSync(
 
 const adaptiveIconXml = `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+    <background android:drawable="@drawable/fnote_ic_launcher_background" />
+    <foreground android:drawable="@drawable/fnote_ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/fnote_ic_launcher_monochrome" />
 </adaptive-icon>
 `;
 fs.writeFileSync(path.join(mipmapAnyDpiDir, "ic_launcher.xml"), adaptiveIconXml, "utf8");
@@ -566,4 +591,8 @@ fs.writeFileSync(
   "utf8"
 );
 
+console.log(
+  `Adaptive icon written: drawable-v24/fnote_ic_launcher_{background,foreground}.xml, drawable/fnote_ic_launcher_monochrome.xml, mipmap-anydpi-v26/ic_launcher{,_round}.xml` +
+    (removedTemplates.length ? ` (removed stale: ${removedTemplates.join(", ")})` : "")
+);
 console.log(`Patched Android project cleanly under ${pkgDir}`);
