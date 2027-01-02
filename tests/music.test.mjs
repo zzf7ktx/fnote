@@ -649,14 +649,150 @@ describe("theory.ts", () => {
       spec.checkFn(score);
     }
 
-    // All score IDs across scores/ must remain globally unique (27 total)
+    // All score IDs across scores/ must remain globally unique (29 total)
     const ids = new Map();
     const scoreFiles = fs.readdirSync(path.resolve("scores")).filter((f) => f.endsWith(".fnote.json"));
-    assert.equal(scoreFiles.length, 27);
+    assert.equal(scoreFiles.length, 29);
     for (const f of scoreFiles) {
       const id = JSON.parse(fs.readFileSync(path.resolve("scores", f), "utf8")).id;
       assert.ok(!ids.has(id), `Duplicate score id "${id}" in ${ids.get(id)} and ${f}`);
       ids.set(id, f);
+    }
+  });
+
+  it("validates Iron Blood Loyal Heart (12-AC Duet) & Butter-Fly (Triple AA)", () => {
+    const specs = [
+      {
+        file: "tie-xue-dan-xin-12ac.fnote.json",
+        instrument: "ocarina-12",
+        key: "AC",
+        mode: "transposing",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: 1,
+        bars: 33,
+        checkFn: (score) => {
+          assert.equal(score.showBackingTrack, true);
+          let duetBars = 0;
+          let minMidi = 127;
+          let hasGrace = false;
+          for (const m of score.measures) {
+            if (m.backingNotes?.length) duetBars++;
+            for (const ev of m.notes) {
+              if (ev.graceNotes?.length) hasGrace = true;
+              if (!ev.isRest && ev.midi !== null) minMidi = Math.min(minMidi, ev.midi);
+            }
+          }
+          assert.equal(duetBars, 12);
+          assert.equal(minMidi, 69);
+          assert.ok(hasGrace, "Tie Xue Dan Xin should include grace notes");
+        },
+      },
+      {
+        file: "butter-fly-triple-aa.fnote.json",
+        instrument: "ocarina-triple",
+        key: "AA",
+        mode: "concert",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: 4,
+        bars: 64,
+        checkFn: (score) => {
+          assert.equal(expandPlaybackOrder(score.measures, 0).length, 114);
+          let hasCh3 = false;
+          let hasHarmony = false;
+          let hasTuplet3 = false;
+          const ch3Midis = new Set();
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (ev.tuplet === 3) hasTuplet3 = true;
+              if (ev.harmonyMidis?.length) hasHarmony = true;
+              if (!ev.isRest && ev.midi !== null) {
+                const f = getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode);
+                if (f?.chamber === 3) {
+                  hasCh3 = true;
+                  ch3Midis.add(ev.midi);
+                }
+              }
+            }
+          }
+          assert.ok(hasCh3 && ch3Midis.has(95) && ch3Midis.has(97) && ch3Midis.has(98));
+          assert.ok(hasHarmony, "Butter-Fly should include stacked harmony dyads");
+          assert.ok(hasTuplet3, "Butter-Fly should include triplet embellishments");
+        },
+      },
+    ];
+
+    for (const spec of specs) {
+      const score = JSON.parse(fs.readFileSync(path.resolve("scores", spec.file), "utf8"));
+      assert.equal(score.instrument, spec.instrument, `${spec.file}: instrument`);
+      assert.equal(score.instrumentKey, spec.key, `${spec.file}: instrumentKey`);
+      assert.equal(score.notationMode, spec.mode, `${spec.file}: notationMode`);
+      assert.deepEqual(score.timeSignature, spec.timeSignature, `${spec.file}: timeSignature`);
+      assert.equal(score.keyFifths, spec.keyFifths, `${spec.file}: keyFifths`);
+      assert.equal(score.measures.length, spec.bars, `${spec.file}: bar count`);
+      assert.ok(score.arranger.includes("FNote Studio"), `${spec.file}: arranger credits FNote Studio`);
+
+      const mIds = new Set();
+      const nIds = new Set();
+      for (let idx = 0; idx < score.measures.length; idx++) {
+        const m = score.measures[idx];
+        assert.ok(!mIds.has(m.id), `${spec.file}: duplicate measure id ${m.id}`);
+        mIds.add(m.id);
+
+        const leadBeats = m.notes.reduce((sum, ev) => sum + getEventBeats(ev), 0);
+        assert.ok(
+          Math.abs(leadBeats - spec.timeSignature.beats) < 1e-6,
+          `${spec.file} B${idx + 1}: expected ${spec.timeSignature.beats} beats, got ${leadBeats}`
+        );
+
+        if (m.backingNotes?.length) {
+          const bkBeats = m.backingNotes.reduce((sum, ev) => sum + getEventBeats(ev), 0);
+          assert.ok(
+            Math.abs(bkBeats - spec.timeSignature.beats) < 1e-6,
+            `${spec.file} B${idx + 1} track2: expected ${spec.timeSignature.beats} beats, got ${bkBeats}`
+          );
+          for (const ev of m.backingNotes) {
+            assert.ok(!nIds.has(ev.id), `${spec.file}: duplicate backing note id ${ev.id}`);
+            nIds.add(ev.id);
+            if (!ev.isRest && ev.midi !== null) {
+              assert.ok(
+                getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode),
+                `${spec.file} B${idx + 1} track2: MIDI ${ev.midi} not playable`
+              );
+              for (const gm of ev.graceNotes ?? []) {
+                assert.ok(
+                  getFingering(gm, score.instrument, score.instrumentKey, score.notationMode),
+                  `${spec.file} B${idx + 1} track2: grace MIDI ${gm} not playable`
+                );
+              }
+            }
+          }
+        }
+
+        for (const ev of m.notes) {
+          assert.ok(!nIds.has(ev.id), `${spec.file}: duplicate note id ${ev.id}`);
+          nIds.add(ev.id);
+          if (!m.isBackingOnly && !ev.isCue && !ev.isRest && ev.midi !== null) {
+            assert.ok(
+              getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode),
+              `${spec.file} B${idx + 1}: MIDI ${ev.midi} not playable`
+            );
+            for (const hm of ev.harmonyMidis ?? []) {
+              assert.ok(
+                getFingering(hm, score.instrument, score.instrumentKey, score.notationMode),
+                `${spec.file} B${idx + 1}: harmony MIDI ${hm} not playable`
+              );
+            }
+            for (const gm of ev.graceNotes ?? []) {
+              assert.ok(
+                getFingering(gm, score.instrument, score.instrumentKey, score.notationMode),
+                `${spec.file} B${idx + 1}: grace MIDI ${gm} not playable`
+              );
+            }
+          }
+        }
+      }
+
+      spec.checkFn(score);
     }
   });
 });
@@ -901,6 +1037,13 @@ describe("fingerings.ts", () => {
     assert.equal(getFingering(98, "ocarina-triple", "AG", "concert")?.chamber, 3);
     assert.equal(getPlayableRange("ocarina-triple", "AG", "concert").minMidi, 64);
     assert.equal(getPlayableRange("ocarina-triple", "AG", "concert").maxMidi, 98);
+
+    // Ocarina AA (Alto A, -3)
+    assert.equal(getFingering(66, "ocarina-triple", "AA", "concert")?.chamber, 1);
+    assert.equal(getFingering(88, "ocarina-triple", "AA", "concert")?.chamber, 2);
+    assert.equal(getFingering(98, "ocarina-triple", "AA", "concert")?.chamber, 3);
+    assert.equal(getPlayableRange("ocarina-triple", "AA", "concert").minMidi, 66);
+    assert.equal(getPlayableRange("ocarina-triple", "AA", "concert").maxMidi, 100);
   });
 });
 

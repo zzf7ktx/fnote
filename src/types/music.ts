@@ -17,6 +17,7 @@ export type InstrumentKey =
   | "SC" // Soprano C (+12)
   | "SF" // Soprano F (+5)
   | "BC" // Bass C (-12)
+  | "AA" // Alto A (-3)
   | "AG" // Alto G (-5)
   | "AF" // Alto F (-7)
   | "D"  // High D Tin Whistle (standard)

@@ -1,0 +1,1313 @@
+{
+  "version": 1,
+  "id": "tie-xue-dan-xin-12ac",
+  "title": "铁血丹心 (Iron Blood, Loyal Heart)",
+  "subtitle": "1=G 4/4 · 12AC陶笛G调指法 · 《射雕英雄传》主题曲 (风雅陶笛 · 含男女声双声部)",
+  "composer": "顾嘉辉 (Joseph Koo)",
+  "arranger": "风雅陶笛 / 江维峰 / FNote Studio",
+  "instrument": "ocarina-12",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 112,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": 1,
+  "measures": [
+    {
+      "id": "txdx-m-1",
+      "notes": [
+        {
+          "id": "txdx-n-1",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-2",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-n-3",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-4",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-5",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "主题 Theme A",
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-2",
+      "notes": [
+        {
+          "id": "txdx-n-6",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-7",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "txdx-m-3",
+      "notes": [
+        {
+          "id": "txdx-n-8",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "txdx-n-9",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "C D"
+    },
+    {
+      "id": "txdx-m-4",
+      "notes": [
+        {
+          "id": "txdx-n-10",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-11",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-12",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-5",
+      "notes": [
+        {
+          "id": "txdx-n-13",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-14",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-n-15",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-16",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-17",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-6",
+      "notes": [
+        {
+          "id": "txdx-n-18",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-19",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "txdx-m-7",
+      "notes": [
+        {
+          "id": "txdx-n-20",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "txdx-n-21",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "C D"
+    },
+    {
+      "id": "txdx-m-8",
+      "notes": [
+        {
+          "id": "txdx-n-22",
+          "midi": 88,
+          "isRest": false,
+          "duration": "whole",
+          "tied": true
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-9",
+      "notes": [
+        {
+          "id": "txdx-n-23",
+          "midi": 88,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-10",
+      "notes": [
+        {
+          "id": "txdx-n-24",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-25",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-26",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-27",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-28",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "G D"
+    },
+    {
+      "id": "txdx-m-11",
+      "notes": [
+        {
+          "id": "txdx-n-29",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-30",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-n-31",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-12",
+      "notes": [
+        {
+          "id": "txdx-n-32",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-33",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-34",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-35",
+          "midi": 71,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-36",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-37",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am D"
+    },
+    {
+      "id": "txdx-m-13",
+      "notes": [
+        {
+          "id": "txdx-n-38",
+          "midi": 71,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-14",
+      "notes": [
+        {
+          "id": "txdx-n-39",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-40",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-41",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-42",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-43",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "G D"
+    },
+    {
+      "id": "txdx-m-15",
+      "notes": [
+        {
+          "id": "txdx-n-44",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-45",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-n-46",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-16",
+      "notes": [
+        {
+          "id": "txdx-n-47",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-48",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-49",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-50",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-51",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-52",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am D"
+    },
+    {
+      "id": "txdx-m-17",
+      "notes": [
+        {
+          "id": "txdx-n-53",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-54",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-18",
+      "notes": [
+        {
+          "id": "txdx-n-55",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-56",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-57",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-58",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        }
+      ],
+      "sectionLabel": "男女声重唱 Duet",
+      "chord": "Em",
+      "backingNotes": [
+        {
+          "id": "txdx-b-1",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-b-2",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-b-3",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-b-4",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-b-5",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-19",
+      "notes": [
+        {
+          "id": "txdx-n-59",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-60",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-61",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-62",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-63",
+          "midi": 78,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "D",
+      "backingNotes": [
+        {
+          "id": "txdx-b-6",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-b-7",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-20",
+      "notes": [
+        {
+          "id": "txdx-n-64",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-65",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-66",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-67",
+          "midi": 78,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "G",
+      "backingNotes": [
+        {
+          "id": "txdx-b-8",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-b-9",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-b-10",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-b-11",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-b-12",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-b-13",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-21",
+      "notes": [
+        {
+          "id": "txdx-n-68",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-n-69",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-n-70",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-71",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-72",
+          "midi": 71,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Em",
+      "backingNotes": [
+        {
+          "id": "txdx-b-14",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "txdx-b-15",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-b-16",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-22",
+      "notes": [
+        {
+          "id": "txdx-n-73",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-74",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            88
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-75",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-76",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        }
+      ],
+      "chord": "Em",
+      "backingNotes": [
+        {
+          "id": "txdx-b-17",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-b-18",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            83
+          ]
+        },
+        {
+          "id": "txdx-b-19",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-b-20",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-b-21",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-23",
+      "notes": [
+        {
+          "id": "txdx-n-77",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-78",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-79",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-80",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-81",
+          "midi": 78,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "D",
+      "backingNotes": [
+        {
+          "id": "txdx-b-22",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-b-23",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-24",
+      "notes": [
+        {
+          "id": "txdx-n-82",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-83",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-84",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-85",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-86",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "G",
+      "backingNotes": [
+        {
+          "id": "txdx-b-24",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-b-25",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-b-26",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-b-27",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-b-28",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-b-29",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-25",
+      "notes": [
+        {
+          "id": "txdx-n-87",
+          "midi": 76,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "Em",
+      "backingNotes": [
+        {
+          "id": "txdx-b-30",
+          "midi": 76,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-26",
+      "notes": [
+        {
+          "id": "txdx-n-88",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-89",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-90",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-91",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-92",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-93",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "G D",
+      "backingNotes": [
+        {
+          "id": "txdx-b-31",
+          "midi": 88,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "txdx-b-32",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-b-33",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-27",
+      "notes": [
+        {
+          "id": "txdx-n-94",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-95",
+          "midi": 71,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-n-96",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Em",
+      "backingNotes": [
+        {
+          "id": "txdx-b-34",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-b-35",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-b-36",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-28",
+      "notes": [
+        {
+          "id": "txdx-n-97",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-98",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-99",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-100",
+          "midi": 71,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-101",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-102",
+          "midi": 69,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am D",
+      "backingNotes": [
+        {
+          "id": "txdx-b-37",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "txdx-b-38",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-b-39",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-29",
+      "notes": [
+        {
+          "id": "txdx-n-103",
+          "midi": 71,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "Em",
+      "backingNotes": [
+        {
+          "id": "txdx-b-40",
+          "midi": 83,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ]
+    },
+    {
+      "id": "txdx-m-30",
+      "notes": [
+        {
+          "id": "txdx-n-104",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-105",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-106",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-107",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-108",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-109",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "尾声 Outro",
+      "chord": "G D"
+    },
+    {
+      "id": "txdx-m-31",
+      "notes": [
+        {
+          "id": "txdx-n-110",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "txdx-n-111",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "txdx-n-112",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "txdx-m-32",
+      "notes": [
+        {
+          "id": "txdx-n-113",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-114",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-115",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "txdx-n-116",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "txdx-n-117",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "txdx-n-118",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am D"
+    },
+    {
+      "id": "txdx-m-33",
+      "notes": [
+        {
+          "id": "txdx-n-119",
+          "midi": 76,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "barline": "final",
+      "chord": "Em"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": true,
+  "backingTrackVoice": "ocarina-12",
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "guzheng",
+    "style": "arpeggio",
+    "volume": 0.58,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

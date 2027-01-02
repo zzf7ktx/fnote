@@ -1,0 +1,2980 @@
+{
+  "version": 1,
+  "id": "butter-fly-triple-aa",
+  "title": "Butter-Fly (バタフライ)",
+  "subtitle": "1=E 4/4 · 三管AA陶笛G调指法 · 《数码宝贝》OP (风雅陶笛 · 含双音和声与第三管)",
+  "composer": "Hidenori Chiwata (千綿偉功)",
+  "arranger": "风雅陶笛 / 王昕可 / FNote Studio",
+  "instrument": "ocarina-triple",
+  "instrumentKey": "AA",
+  "notationMode": "concert",
+  "tempo": 168,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": 4,
+  "measures": [
+    {
+      "id": "bfly-m-1",
+      "notes": [
+        {
+          "id": "bfly-n-1",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-2",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-3",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-4",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-5",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-6",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-7",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-8",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "sectionLabel": "前奏 Intro",
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-2",
+      "notes": [
+        {
+          "id": "bfly-n-9",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-10",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-11",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-12",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-13",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-14",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-15",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-3",
+      "notes": [
+        {
+          "id": "bfly-n-16",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-17",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-18",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-19",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-20",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-21",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-22",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-23",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-4",
+      "notes": [
+        {
+          "id": "bfly-n-24",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-25",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-26",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-27",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-28",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-29",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-30",
+          "midi": 85,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-5",
+      "notes": [
+        {
+          "id": "bfly-n-31",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-32",
+          "midi": 92,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-33",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-34",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-35",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-36",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-37",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "repeatStart": true,
+      "sectionLabel": "间奏/主旋律 Riff",
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-6",
+      "notes": [
+        {
+          "id": "bfly-n-38",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-39",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-40",
+          "midi": 93,
+          "isRest": false,
+          "duration": "half",
+          "slurEnd": true
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-7",
+      "notes": [
+        {
+          "id": "bfly-n-41",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-42",
+          "midi": 92,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-43",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-44",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-45",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-46",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-47",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-8",
+      "notes": [
+        {
+          "id": "bfly-n-48",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-49",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-50",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-9",
+      "notes": [
+        {
+          "id": "bfly-n-51",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-52",
+          "midi": 92,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-53",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-54",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-55",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-56",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-57",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-10",
+      "notes": [
+        {
+          "id": "bfly-n-58",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-59",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-60",
+          "midi": 93,
+          "isRest": false,
+          "duration": "half",
+          "slurEnd": true
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-11",
+      "notes": [
+        {
+          "id": "bfly-n-61",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-62",
+          "midi": 92,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-63",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-64",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-65",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-66",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-67",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-12",
+      "notes": [
+        {
+          "id": "bfly-n-68",
+          "midi": 98,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-69",
+          "midi": 97,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-70",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-71",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A B"
+    },
+    {
+      "id": "bfly-m-13",
+      "notes": [
+        {
+          "id": "bfly-n-72",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-73",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-74",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-75",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-76",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-77",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-78",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-79",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "主歌 Verse",
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-14",
+      "notes": [
+        {
+          "id": "bfly-n-80",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-81",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-82",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-83",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-84",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        },
+        {
+          "id": "bfly-n-85",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-15",
+      "notes": [
+        {
+          "id": "bfly-n-86",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-87",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-88",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-89",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-90",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-91",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-92",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-93",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-16",
+      "notes": [
+        {
+          "id": "bfly-n-94",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-95",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-96",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-97",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-98",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-99",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-100",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-17",
+      "notes": [
+        {
+          "id": "bfly-n-101",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-102",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-103",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-104",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-105",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-106",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-107",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-18",
+      "notes": [
+        {
+          "id": "bfly-n-108",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-109",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-110",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-111",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-112",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-113",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-114",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-115",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-19",
+      "notes": [
+        {
+          "id": "bfly-n-116",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-117",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-118",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-119",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-120",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-121",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-122",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-123",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-20",
+      "notes": [
+        {
+          "id": "bfly-n-124",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-125",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-126",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-127",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-128",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-129",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-130",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-131",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-21",
+      "notes": [
+        {
+          "id": "bfly-n-132",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-133",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-134",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-135",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-136",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-137",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-138",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-139",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-22",
+      "notes": [
+        {
+          "id": "bfly-n-140",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-141",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-142",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-143",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-144",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        },
+        {
+          "id": "bfly-n-145",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-23",
+      "notes": [
+        {
+          "id": "bfly-n-146",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-147",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-148",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-149",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-150",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-151",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-152",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-153",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-24",
+      "notes": [
+        {
+          "id": "bfly-n-154",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-155",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-156",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-157",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-158",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-159",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-160",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-25",
+      "notes": [
+        {
+          "id": "bfly-n-161",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-162",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-163",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-164",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-165",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-166",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-167",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-26",
+      "notes": [
+        {
+          "id": "bfly-n-168",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-169",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-170",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-171",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-172",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-173",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-174",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-175",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-27",
+      "notes": [
+        {
+          "id": "bfly-n-176",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-177",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-178",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-179",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-180",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-181",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-182",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-183",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-28",
+      "notes": [
+        {
+          "id": "bfly-n-184",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-185",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-186",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-187",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-188",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-189",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-190",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-191",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-29",
+      "notes": [
+        {
+          "id": "bfly-n-192",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-193",
+          "midi": 87,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-194",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-195",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-196",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-197",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "sectionLabel": "过渡 Pre-Chorus",
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-30",
+      "notes": [
+        {
+          "id": "bfly-n-198",
+          "midi": 80,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "bfly-n-199",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-200",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-201",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-202",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-31",
+      "notes": [
+        {
+          "id": "bfly-n-203",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-204",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-205",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-206",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-207",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-208",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-209",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-210",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-32",
+      "notes": [
+        {
+          "id": "bfly-n-211",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-212",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-213",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-214",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-215",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-33",
+      "notes": [
+        {
+          "id": "bfly-n-216",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-217",
+          "midi": 87,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-218",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-219",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-220",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-221",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-34",
+      "notes": [
+        {
+          "id": "bfly-n-222",
+          "midi": 80,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "bfly-n-223",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-224",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-225",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-35",
+      "notes": [
+        {
+          "id": "bfly-n-226",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-227",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-228",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-229",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-230",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-231",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-232",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-233",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "F#m"
+    },
+    {
+      "id": "bfly-m-36",
+      "notes": [
+        {
+          "id": "bfly-n-234",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-235",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-236",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-237",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-238",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-37",
+      "notes": [
+        {
+          "id": "bfly-n-239",
+          "midi": 83,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-38",
+      "notes": [
+        {
+          "id": "bfly-n-240",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-241",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-242",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-243",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-244",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-245",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-246",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-247",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "isCue": true
+        },
+        {
+          "id": "bfly-n-248",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-249",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-39",
+      "notes": [
+        {
+          "id": "bfly-n-250",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-251",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-252",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-253",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-254",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-255",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "副歌 Chorus",
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-40",
+      "notes": [
+        {
+          "id": "bfly-n-256",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-257",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-258",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-259",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-260",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-261",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-262",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-41",
+      "notes": [
+        {
+          "id": "bfly-n-263",
+          "midi": 88,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "bfly-n-264",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-265",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-266",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-42",
+      "notes": [
+        {
+          "id": "bfly-n-267",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-268",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-269",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-270",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-271",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-272",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-273",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-274",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-43",
+      "notes": [
+        {
+          "id": "bfly-n-275",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-276",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-277",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-278",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-279",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-280",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-281",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-282",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-44",
+      "notes": [
+        {
+          "id": "bfly-n-283",
+          "midi": 85,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-284",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-285",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-286",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-287",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-288",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-289",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-45",
+      "notes": [
+        {
+          "id": "bfly-n-290",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-291",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-292",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-293",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-294",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-295",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-296",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            80
+          ]
+        },
+        {
+          "id": "bfly-n-297",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            80
+          ]
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-46",
+      "notes": [
+        {
+          "id": "bfly-n-298",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            80
+          ]
+        },
+        {
+          "id": "bfly-n-299",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "bfly-n-300",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            76
+          ]
+        },
+        {
+          "id": "bfly-n-301",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-302",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            78
+          ],
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-47",
+      "notes": [
+        {
+          "id": "bfly-n-303",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "harmonyMidis": [
+            76
+          ]
+        },
+        {
+          "id": "bfly-n-304",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ]
+        },
+        {
+          "id": "bfly-n-305",
+          "midi": 95,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-306",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "bfly-n-307",
+          "midi": 95,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-308",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            80
+          ]
+        },
+        {
+          "id": "bfly-n-309",
+          "midi": 95,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-48",
+      "notes": [
+        {
+          "id": "bfly-n-310",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "bfly-n-311",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "bfly-n-312",
+          "midi": 95,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-313",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            78
+          ]
+        },
+        {
+          "id": "bfly-n-314",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            78
+          ],
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-315",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "harmonyMidis": [
+            76
+          ],
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-316",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-317",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true,
+          "slurEnd": true
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-49",
+      "notes": [
+        {
+          "id": "bfly-n-318",
+          "midi": 88,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "bfly-n-319",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "bfly-n-320",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-321",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-50",
+      "notes": [
+        {
+          "id": "bfly-n-322",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-323",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-324",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-325",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-326",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-327",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-328",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-329",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-51",
+      "notes": [
+        {
+          "id": "bfly-n-330",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-331",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-332",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-333",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-334",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-335",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-336",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-337",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-52",
+      "notes": [
+        {
+          "id": "bfly-n-338",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-339",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-340",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-341",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-342",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-343",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-344",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-345",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-53",
+      "notes": [
+        {
+          "id": "bfly-n-346",
+          "midi": 88,
+          "isRest": false,
+          "duration": "whole",
+          "harmonyMidis": [
+            79
+          ],
+          "tied": true
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-54",
+      "notes": [
+        {
+          "id": "bfly-n-347",
+          "midi": 86,
+          "isRest": false,
+          "duration": "whole",
+          "harmonyMidis": [
+            78
+          ]
+        }
+      ],
+      "repeatEnd": true,
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-55",
+      "notes": [
+        {
+          "id": "bfly-n-348",
+          "midi": 88,
+          "isRest": false,
+          "duration": "whole",
+          "harmonyMidis": [
+            76
+          ],
+          "tied": true
+        }
+      ],
+      "sectionLabel": "尾奏 Outro",
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-56",
+      "notes": [
+        {
+          "id": "bfly-n-349",
+          "midi": 88,
+          "isRest": false,
+          "duration": "whole",
+          "harmonyMidis": [
+            76
+          ]
+        }
+      ],
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-57",
+      "notes": [
+        {
+          "id": "bfly-n-350",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-351",
+          "midi": 92,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-352",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-353",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-354",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-355",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-356",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-58",
+      "notes": [
+        {
+          "id": "bfly-n-357",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-358",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-359",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half",
+          "slurEnd": true
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "B"
+    },
+    {
+      "id": "bfly-m-59",
+      "notes": [
+        {
+          "id": "bfly-n-360",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-361",
+          "midi": 92,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-362",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-363",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-364",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-365",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-366",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "C#m"
+    },
+    {
+      "id": "bfly-m-60",
+      "notes": [
+        {
+          "id": "bfly-n-367",
+          "midi": 90,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-368",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-369",
+          "midi": 93,
+          "isRest": false,
+          "duration": "half",
+          "slurEnd": true
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "A"
+    },
+    {
+      "id": "bfly-m-61",
+      "notes": [
+        {
+          "id": "bfly-n-370",
+          "midi": 92,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-371",
+          "midi": 92,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-372",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-373",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "bfly-n-374",
+          "midi": 90,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "bfly-n-375",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-376",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-62",
+      "notes": [
+        {
+          "id": "bfly-n-377",
+          "midi": 98,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-378",
+          "midi": 97,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "bfly-n-379",
+          "midi": 93,
+          "isRest": false,
+          "duration": "quarter",
+          "tied": true
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "A B"
+    },
+    {
+      "id": "bfly-m-63",
+      "notes": [
+        {
+          "id": "bfly-n-380",
+          "midi": 93,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "E"
+    },
+    {
+      "id": "bfly-m-64",
+      "notes": [
+        {
+          "id": "bfly-n-381",
+          "midi": 92,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-382",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-383",
+          "midi": 95,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-384",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "bfly-n-385",
+          "midi": null,
+          "isRest": true,
+          "duration": "half"
+        }
+      ],
+      "isBackingOnly": true,
+      "barline": "final",
+      "chord": "E"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "guitar",
+    "style": "strum",
+    "volume": 0.6,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}
