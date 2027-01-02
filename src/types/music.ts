@@ -15,6 +15,7 @@ export type InstrumentType =
 export type InstrumentKey =
   | "AC" // Alto C (standard)
   | "SC" // Soprano C (+12)
+  | "SF" // Soprano F (+5)
   | "BC" // Bass C (-12)
   | "AG" // Alto G (-5)
   | "AF" // Alto F (-7)

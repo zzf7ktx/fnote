@@ -11,6 +11,7 @@ const {
   estimateMeasureMinWidthPx,
   expandPlaybackOrder,
   getDurationBeats,
+  getEventBeats,
   getStaffPosition,
   packMeasuresIntoRows,
   spellMidiNote,
@@ -268,6 +269,110 @@ describe("theory.ts", () => {
     assert.ok(b9MobileRow);
     assert.equal(b9MobileRow.widths.length, 1, "Dense Bar 9 should wrap onto its own mobile row");
   });
+
+  it("validates 999 Roses (12-SF), Moon Represents My Heart (Double AC) & Autumn Chill (Triple AG)", () => {
+    const specs = [
+      {
+        file: "999-roses-12sf.fnote.json",
+        instrument: "ocarina-12",
+        key: "SF",
+        mode: "transposing",
+        bars: 28,
+        expandedBars: 35,
+        checkFn: (score) => {
+          assert.equal(score.keyFifths, 0);
+        },
+      },
+      {
+        file: "the-moon-represents-my-heart-double-ac.fnote.json",
+        instrument: "ocarina-double",
+        key: "AC",
+        mode: "transposing",
+        bars: 65,
+        expandedBars: 65,
+        checkFn: (score) => {
+          assert.equal(score.keyFifths, -1);
+          assert.equal(score.measures[33].multiRest, 4);
+          let hasCh2 = false;
+          let hasTuplet3 = false;
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (ev.tuplet === 3) hasTuplet3 = true;
+              if (!ev.isRest && ev.midi !== null) {
+                const f = getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode);
+                if (f?.chamber === 2) hasCh2 = true;
+              }
+            }
+          }
+          assert.ok(hasCh2, "Moon Represents My Heart should use Double AC Chamber 2");
+          assert.ok(hasTuplet3, "Moon Represents My Heart should include triplet embellishments");
+        },
+      },
+      {
+        file: "qiu-yi-nong-triple-ag.fnote.json",
+        instrument: "ocarina-triple",
+        key: "AG",
+        mode: "concert",
+        bars: 83,
+        expandedBars: 83,
+        checkFn: (score) => {
+          assert.equal(score.keyFifths, 0);
+          assert.equal(score.measures[67].multiRest, 14);
+          let hasCh3 = false;
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (!ev.isRest && ev.midi !== null) {
+                const f = getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode);
+                if (f?.chamber === 3) hasCh3 = true;
+              }
+            }
+          }
+          assert.ok(hasCh3, "Autumn Chill should use Triple AG Chamber 3");
+        },
+      },
+    ];
+
+    for (const spec of specs) {
+      const score = JSON.parse(fs.readFileSync(path.resolve("scores", spec.file), "utf8"));
+      assert.equal(score.instrument, spec.instrument, `${spec.file}: instrument`);
+      assert.equal(score.instrumentKey, spec.key, `${spec.file}: instrumentKey`);
+      assert.equal(score.notationMode, spec.mode, `${spec.file}: notationMode`);
+      assert.equal(score.measures.length, spec.bars, `${spec.file}: bar count`);
+      assert.ok(score.arranger.includes("FNote Studio"), `${spec.file}: arranger credits FNote Studio`);
+
+      const mIds = new Set();
+      const nIds = new Set();
+      for (let idx = 0; idx < score.measures.length; idx++) {
+        const m = score.measures[idx];
+        assert.ok(!mIds.has(m.id), `${spec.file}: duplicate measure id ${m.id}`);
+        mIds.add(m.id);
+
+        const leadBeats = m.notes.reduce((sum, ev) => sum + getEventBeats(ev), 0);
+        assert.ok(
+          Math.abs(leadBeats - 4) < 1e-6,
+          `${spec.file} B${idx + 1}: expected 4 beats, got ${leadBeats}`
+        );
+
+        for (const ev of m.notes) {
+          assert.ok(!nIds.has(ev.id), `${spec.file}: duplicate note id ${ev.id}`);
+          nIds.add(ev.id);
+          if (!m.isBackingOnly && !ev.isCue && !ev.isRest && ev.midi !== null) {
+            assert.ok(
+              getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode),
+              `${spec.file} B${idx + 1}: MIDI ${ev.midi} not playable on ${score.instrument} ${score.instrumentKey} (${score.notationMode})`
+            );
+          }
+        }
+      }
+
+      assert.equal(
+        expandPlaybackOrder(score.measures, 0).length,
+        spec.expandedBars,
+        `${spec.file}: expanded bar count`
+      );
+      spec.checkFn(score);
+    }
+  });
 });
 
 describe("repeats.ts", () => {
@@ -494,6 +599,22 @@ describe("fingerings.ts", () => {
     assert.ok(getFingering(73, "hulusi", "HulusiBb"));
     assert.ok(getFingering(79, "hulusi", "HulusiBb"));
     assert.equal(getPlayableRange("hulusi", "HulusiBb").minMidi, 67);
+
+    // Ocarina SF (Soprano F, +5), Double AC transposing, and Triple AG concert
+    assert.ok(getFingering(72, "ocarina-12", "SF", "transposing"));
+    assert.ok(getFingering(88, "ocarina-12", "SF", "transposing"));
+    assert.equal(getPlayableRange("ocarina-12", "SF", "transposing").minMidi, 69);
+
+    assert.equal(getFingering(81, "ocarina-double", "AC", "transposing")?.chamber, 1);
+    assert.equal(getFingering(89, "ocarina-double", "AC", "transposing")?.chamber, 2);
+    assert.equal(getFingering(93, "ocarina-double", "AC", "transposing")?.chamber, 2);
+
+    assert.equal(getFingering(64, "ocarina-triple", "AG", "concert")?.chamber, 1);
+    assert.equal(getFingering(88, "ocarina-triple", "AG", "concert")?.chamber, 2);
+    assert.equal(getFingering(93, "ocarina-triple", "AG", "concert")?.chamber, 3);
+    assert.equal(getFingering(98, "ocarina-triple", "AG", "concert")?.chamber, 3);
+    assert.equal(getPlayableRange("ocarina-triple", "AG", "concert").minMidi, 64);
+    assert.equal(getPlayableRange("ocarina-triple", "AG", "concert").maxMidi, 98);
   });
 });
 

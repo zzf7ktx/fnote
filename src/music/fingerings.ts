@@ -18,6 +18,7 @@ export interface KeyConfig {
 export const INSTRUMENT_KEYS: Record<InstrumentKey, KeyConfig> = {
   AC: { id: "AC", label: "Alto C (AC)", shortLabel: "Alto C", audioOffset: 0 },
   SC: { id: "SC", label: "Soprano C (SC)", shortLabel: "Soprano C", audioOffset: 12 },
+  SF: { id: "SF", label: "Soprano F (SF)", shortLabel: "Soprano F", audioOffset: 5 },
   BC: { id: "BC", label: "Bass C (BC)", shortLabel: "Bass C", audioOffset: -12 },
   AG: { id: "AG", label: "Alto G (AG)", shortLabel: "Alto G", audioOffset: -5 },
   AF: { id: "AF", label: "Alto F (AF)", shortLabel: "Alto F", audioOffset: -7 },
@@ -54,7 +55,7 @@ export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
     shortName: "12-Hole",
     category: "ocarina",
     description: "Standard 12-hole transverse ocarina (A4 – F6, 21 notes)",
-    availableKeys: ["AC", "SC", "BC", "AG", "AF"],
+    availableKeys: ["AC", "SC", "SF", "BC", "AG", "AF"],
     defaultKey: "AC",
     minMidi: 69, // A4
     maxMidi: 89, // F6
@@ -65,7 +66,7 @@ export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
     shortName: "6-Hole",
     category: "ocarina",
     description: "English 6-hole pendant ocarina (C5 – D6, 15 notes)",
-    availableKeys: ["AC", "SC", "BC", "AG", "AF"],
+    availableKeys: ["AC", "SC", "SF", "BC", "AG", "AF"],
     defaultKey: "AC",
     minMidi: 72, // C5
     maxMidi: 86, // D6
@@ -76,7 +77,7 @@ export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
     shortName: "4-Hole",
     category: "ocarina",
     description: "Classic 4-hole pendant ocarina (C5 – C6, 1 octave)",
-    availableKeys: ["AC", "SC", "AG", "AF"],
+    availableKeys: ["AC", "SC", "SF", "AG", "AF"],
     defaultKey: "AC",
     minMidi: 72, // C5
     maxMidi: 84, // C6
@@ -87,7 +88,7 @@ export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
     shortName: "Double",
     category: "ocarina",
     description: "Two-chamber transverse ocarina (A4 – C7, 2+ octaves)",
-    availableKeys: ["AC", "SC", "BC", "AG"],
+    availableKeys: ["AC", "SC", "SF", "BC", "AG"],
     defaultKey: "AC",
     minMidi: 69, // A4
     maxMidi: 96, // C7
@@ -98,7 +99,7 @@ export const INSTRUMENTS: Record<InstrumentType, InstrumentDefinition> = {
     shortName: "Triple",
     category: "ocarina",
     description: "Three-chamber transverse ocarina (A4 – G7, ~3 octaves)",
-    availableKeys: ["AC", "BC"],
+    availableKeys: ["AC", "BC", "AG"],
     defaultKey: "AC",
     minMidi: 69, // A4
     maxMidi: 103, // G7

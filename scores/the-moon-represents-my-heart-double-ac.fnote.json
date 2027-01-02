@@ -1,0 +1,2975 @@
+{
+  "version": 1,
+  "id": "the-moon-represents-my-heart-double-ac",
+  "title": "月亮代表我的心 (The Moon Represents My Heart)",
+  "subtitle": "1=F · 复管AC陶笛F调指法 (风雅陶笛 · 含CH2高音间奏与三连音)",
+  "composer": "翁清溪 (Weng Ching-hsi)",
+  "arranger": "风雅陶笛 / 王昕可 / FNote Studio",
+  "instrument": "ocarina-double",
+  "instrumentKey": "AC",
+  "notationMode": "transposing",
+  "tempo": 72,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": -1,
+  "measures": [
+    {
+      "id": "moon-m-1",
+      "notes": [
+        {
+          "id": "moon-n-1",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-2",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-3",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-4",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-5",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "主歌 Verse 1",
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-2",
+      "notes": [
+        {
+          "id": "moon-n-6",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-7",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-8",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-9",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-3",
+      "notes": [
+        {
+          "id": "moon-n-10",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-11",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-12",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-13",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-14",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "moon-m-4",
+      "notes": [
+        {
+          "id": "moon-n-15",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-16",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-17",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-18",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-19",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-20",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-5",
+      "notes": [
+        {
+          "id": "moon-n-21",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-22",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-23",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-24",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-25",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-26",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-6",
+      "notes": [
+        {
+          "id": "moon-n-27",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-28",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-29",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-30",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-31",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-32",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-33",
+          "midi": 79,
+          "isRest": false,
+          "duration": "thirty-second",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-7",
+      "notes": [
+        {
+          "id": "moon-n-34",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-35",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-36",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-37",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-38",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-8",
+      "notes": [
+        {
+          "id": "moon-n-39",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-40",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-41",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-42",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-43",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-44",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "moon-m-9",
+      "notes": [
+        {
+          "id": "moon-n-45",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-46",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-47",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-48",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-49",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-10",
+      "notes": [
+        {
+          "id": "moon-n-50",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-51",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-52",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-53",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "主歌 Verse 2",
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-11",
+      "notes": [
+        {
+          "id": "moon-n-54",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-55",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-56",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-57",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-58",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "moon-m-12",
+      "notes": [
+        {
+          "id": "moon-n-59",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-60",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-61",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-62",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-63",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-64",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-13",
+      "notes": [
+        {
+          "id": "moon-n-65",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-66",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-67",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-68",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-69",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-70",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-14",
+      "notes": [
+        {
+          "id": "moon-n-71",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-72",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-73",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-74",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-75",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-76",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-77",
+          "midi": 79,
+          "isRest": false,
+          "duration": "thirty-second",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-15",
+      "notes": [
+        {
+          "id": "moon-n-78",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-79",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-80",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-81",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-82",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-83",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-16",
+      "notes": [
+        {
+          "id": "moon-n-84",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-85",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-86",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-87",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-88",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-89",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "moon-m-17",
+      "notes": [
+        {
+          "id": "moon-n-90",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-91",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-92",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-93",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-18",
+      "notes": [
+        {
+          "id": "moon-n-94",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-95",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-96",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-97",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "sectionLabel": "副歌 Chorus 1",
+      "chord": "Am"
+    },
+    {
+      "id": "moon-m-19",
+      "notes": [
+        {
+          "id": "moon-n-98",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-99",
+          "midi": 72,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-100",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-101",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-102",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-103",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-20",
+      "notes": [
+        {
+          "id": "moon-n-104",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-105",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-106",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-107",
+          "midi": 76,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-108",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-109",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-110",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "moon-m-21",
+      "notes": [
+        {
+          "id": "moon-n-111",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-112",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-113",
+          "midi": 81,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-114",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-22",
+      "notes": [
+        {
+          "id": "moon-n-115",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-116",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-117",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-118",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "moon-m-23",
+      "notes": [
+        {
+          "id": "moon-n-119",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-120",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-121",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-122",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-123",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-24",
+      "notes": [
+        {
+          "id": "moon-n-124",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-125",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-126",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-127",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-128",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-129",
+          "midi": 83,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-130",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ],
+      "chord": "G7"
+    },
+    {
+      "id": "moon-m-25",
+      "notes": [
+        {
+          "id": "moon-n-131",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-132",
+          "midi": 76,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-133",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-134",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-135",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-26",
+      "notes": [
+        {
+          "id": "moon-n-136",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-137",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-138",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-139",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "主歌 Verse 3",
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-27",
+      "notes": [
+        {
+          "id": "moon-n-140",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-141",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-142",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-143",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-144",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "moon-m-28",
+      "notes": [
+        {
+          "id": "moon-n-145",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-146",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-147",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-148",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-149",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-150",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-29",
+      "notes": [
+        {
+          "id": "moon-n-151",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-152",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-153",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-154",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-155",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-156",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-30",
+      "notes": [
+        {
+          "id": "moon-n-157",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-158",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-159",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-160",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-161",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-162",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-163",
+          "midi": 79,
+          "isRest": false,
+          "duration": "thirty-second",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-31",
+      "notes": [
+        {
+          "id": "moon-n-164",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-165",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-166",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-167",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-168",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-169",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-32",
+      "notes": [
+        {
+          "id": "moon-n-170",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-171",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-172",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-173",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-174",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-175",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "moon-m-33",
+      "notes": [
+        {
+          "id": "moon-n-176",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-177",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-178",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-179",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-34",
+      "notes": [
+        {
+          "id": "moon-n-180",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "multiRest": 4,
+      "sectionLabel": "间奏 Interlude (4 bars)",
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-35",
+      "notes": [
+        {
+          "id": "moon-n-181",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-182",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-183",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-184",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-185",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-186",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-187",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "复管间奏 CH2 Solo",
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-36",
+      "notes": [
+        {
+          "id": "moon-n-188",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-189",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-190",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-191",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-192",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-193",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-37",
+      "notes": [
+        {
+          "id": "moon-n-194",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-195",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-196",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-197",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-198",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-199",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-200",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-201",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-202",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-38",
+      "notes": [
+        {
+          "id": "moon-n-203",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-204",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-205",
+          "midi": 72,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-206",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-207",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-208",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-209",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-210",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-211",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-212",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-39",
+      "notes": [
+        {
+          "id": "moon-n-213",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-214",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-215",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-216",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-217",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-218",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-219",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-220",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-221",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "moon-m-40",
+      "notes": [
+        {
+          "id": "moon-n-222",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-223",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-224",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-225",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-226",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-227",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-41",
+      "notes": [
+        {
+          "id": "moon-n-228",
+          "midi": 91,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-229",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-230",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-231",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-232",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-233",
+          "midi": 82,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "moon-m-42",
+      "notes": [
+        {
+          "id": "moon-n-234",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-235",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-236",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-237",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-43",
+      "notes": [
+        {
+          "id": "moon-n-238",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-239",
+          "midi": 72,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-240",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-241",
+          "midi": 72,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-242",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-243",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-44",
+      "notes": [
+        {
+          "id": "moon-n-244",
+          "midi": 74,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-245",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-246",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-247",
+          "midi": 76,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-248",
+          "midi": 74,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-249",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-250",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "moon-m-45",
+      "notes": [
+        {
+          "id": "moon-n-251",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-252",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-253",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-254",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-255",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-256",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-257",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-258",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-259",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-260",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-46",
+      "notes": [
+        {
+          "id": "moon-n-261",
+          "midi": 93,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-262",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-263",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-264",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-265",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-266",
+          "midi": 89,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-267",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-268",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tuplet": 3,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-269",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tuplet": 3
+        },
+        {
+          "id": "moon-n-270",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tuplet": 3,
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-47",
+      "notes": [
+        {
+          "id": "moon-n-271",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-272",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-273",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-274",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-275",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "moon-m-48",
+      "notes": [
+        {
+          "id": "moon-n-276",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-277",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-278",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-279",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-280",
+          "midi": 93,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-281",
+          "midi": 93,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-49",
+      "notes": [
+        {
+          "id": "moon-n-282",
+          "midi": 91,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-283",
+          "midi": 89,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-284",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-285",
+          "midi": 91,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-286",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-287",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-288",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3
+        },
+        {
+          "id": "moon-n-289",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-290",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-291",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3
+        },
+        {
+          "id": "moon-n-292",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "tuplet": 3,
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-50",
+      "notes": [
+        {
+          "id": "moon-n-293",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-294",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-295",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-296",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "sectionLabel": "主歌 Verse 4",
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-51",
+      "notes": [
+        {
+          "id": "moon-n-297",
+          "midi": 76,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-298",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-299",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-300",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-301",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "moon-m-52",
+      "notes": [
+        {
+          "id": "moon-n-302",
+          "midi": 86,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-303",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-304",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-305",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-306",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-307",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-53",
+      "notes": [
+        {
+          "id": "moon-n-308",
+          "midi": 84,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-309",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-310",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-311",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-312",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-313",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-54",
+      "notes": [
+        {
+          "id": "moon-n-314",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-315",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-316",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-317",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-318",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-319",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-320",
+          "midi": 79,
+          "isRest": false,
+          "duration": "thirty-second",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-55",
+      "notes": [
+        {
+          "id": "moon-n-321",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-322",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-323",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-324",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-325",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-326",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-56",
+      "notes": [
+        {
+          "id": "moon-n-327",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-328",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-329",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-330",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-331",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-332",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "moon-m-57",
+      "notes": [
+        {
+          "id": "moon-n-333",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-334",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-335",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "moon-n-336",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-337",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-58",
+      "notes": [
+        {
+          "id": "moon-n-338",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-339",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-340",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-341",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "moon-n-342",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "moon-n-343",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-344",
+          "midi": 84,
+          "isRest": false,
+          "duration": "thirty-second",
+          "slurEnd": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-59",
+      "notes": [
+        {
+          "id": "moon-n-345",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-346",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-347",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-348",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-349",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Dm"
+    },
+    {
+      "id": "moon-m-60",
+      "notes": [
+        {
+          "id": "moon-n-350",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-351",
+          "midi": 74,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-352",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true,
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-353",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-354",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-355",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Gm"
+    },
+    {
+      "id": "moon-m-61",
+      "notes": [
+        {
+          "id": "moon-n-356",
+          "midi": 77,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "sectionLabel": "尾奏 Outro",
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-62",
+      "notes": [
+        {
+          "id": "moon-n-357",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "moon-n-358",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-359",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "moon-n-360",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        }
+      ],
+      "chord": "Bb"
+    },
+    {
+      "id": "moon-m-63",
+      "notes": [
+        {
+          "id": "moon-n-361",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-362",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-363",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-364",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-365",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-366",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-367",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "fermata": true
+        }
+      ],
+      "chord": "C"
+    },
+    {
+      "id": "moon-m-64",
+      "notes": [
+        {
+          "id": "moon-n-368",
+          "midi": 72,
+          "isRest": false,
+          "duration": "eighth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-369",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-370",
+          "midi": 81,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurStart": true
+        },
+        {
+          "id": "moon-n-371",
+          "midi": 79,
+          "isRest": false,
+          "duration": "sixteenth",
+          "slurEnd": true
+        },
+        {
+          "id": "moon-n-372",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth",
+          "tied": true
+        },
+        {
+          "id": "moon-n-373",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        }
+      ],
+      "chord": "F"
+    },
+    {
+      "id": "moon-m-65",
+      "notes": [
+        {
+          "id": "moon-n-374",
+          "midi": 77,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "barline": "final",
+      "chord": "F"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "piano",
+    "style": "ballad",
+    "volume": 0.6,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}
