@@ -90,6 +90,12 @@ import {
   PracticeReviewReport,
 } from "./audio/practiceCoach";
 import {
+  DrillPrescription,
+  loadWeakNotes,
+  mergeReportIntoWeakNotes,
+  saveWeakNotes,
+} from "./music/practiceDrills";
+import {
   exportScoreJSON,
   exportScoreMusicXML,
   exportScorePDF,
@@ -580,6 +586,8 @@ export default function App() {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showTunerModal, setShowTunerModal] = useState(false);
   const [showTrainerModal, setShowTrainerModal] = useState(false);
+  const [trainerPrescription, setTrainerPrescription] = useState<DrillPrescription | null>(null);
+  const [prevTakeScore, setPrevTakeScore] = useState<{ scoreTitle: string; score: number } | null>(null);
   const [showRhythmWidget, setShowRhythmWidget] = useState(false);
   const [rhythmSyncedMetro, setRhythmSyncedMetro] = useState(false);
   const [showMidiModal, setShowMidiModal] = useState(false);
@@ -2039,11 +2047,23 @@ export default function App() {
     });
 
     setCoachReport((prev) => {
+      if (prev && prev.scoreTitle === report.scoreTitle) {
+        setPrevTakeScore({ scoreTitle: prev.scoreTitle, score: prev.overallScore });
+      } else {
+        setPrevTakeScore(null);
+      }
       if (prev?.take?.url && prev.take.url !== report.take?.url) {
         URL.revokeObjectURL(prev.take.url);
       }
       return report;
     });
+    if (report.mode === "lead" && report.completionRate >= 25) {
+      const mergedWeak = mergeReportIntoWeakNotes(
+        loadWeakNotes(score.instrument, score.instrumentKey),
+        report
+      );
+      saveWeakNotes(score.instrument, score.instrumentKey, mergedWeak);
+    }
     setShowReviewModal(true);
     updatePracticeStore((prev) =>
       recordPracticeResult(prev, {
@@ -2226,6 +2246,72 @@ export default function App() {
       }
     },
     [appMode, coachEnabled, score.measures, showToast, startCoachTakeFrom, startPlaybackFrom]
+  );
+
+  const handleLaunchTrainerFromReview = useCallback(
+    (prescription: DrillPrescription) => {
+      setShowReviewModal(false);
+      if (waitModeActive) stopWaitMode();
+      setShowTunerModal(false);
+      setTrainerPrescription(prescription);
+      setShowTrainerModal(true);
+    },
+    [stopWaitMode, waitModeActive]
+  );
+
+  const handleRhythmDrillFromReview = useCallback(
+    (barNumber?: number, measureId?: string) => {
+      setShowReviewModal(false);
+      setAppMode("play");
+      setPracticeSpeed(0.75);
+      setMetronomeOn(true);
+      setCoachEnabled(true);
+      const idx = measureId
+        ? Math.max(0, score.measures.findIndex((m) => m.id === measureId))
+        : 0;
+      const m = score.measures[idx];
+      if (m) {
+        setSelection({
+          measureId: m.id,
+          noteId: m.notes[0]?.id ?? null,
+          track: "lead",
+        });
+      }
+      showToast(
+        barNumber
+          ? `Switched to 75% speed + Metronome at Bar ${barNumber}`
+          : "Switched to 75% speed + Metronome"
+      );
+      void startCoachTakeFrom(idx);
+    },
+    [score.measures, showToast, startCoachTakeFrom]
+  );
+
+  const handleReturnAndRecordFromTrainer = useCallback(
+    (prescription: DrillPrescription) => {
+      setShowTrainerModal(false);
+      setTrainerPrescription(null);
+      setAppMode("play");
+      setCoachEnabled(true);
+      let startIdx = 0;
+      if (prescription.focusMeasureId && prescription.focusBar) {
+        const foundIdx = score.measures.findIndex((m) => m.id === prescription.focusMeasureId);
+        if (foundIdx >= 0) {
+          startIdx = foundIdx;
+          const m = score.measures[foundIdx];
+          setSelection({
+            measureId: m.id,
+            noteId: m.notes[0]?.id ?? null,
+            track: "lead",
+          });
+          setAbLoopEnabled(true);
+          setAbLoopStart(prescription.focusBar);
+          setAbLoopEnd(Math.min(score.measures.length, prescription.focusBar + 3));
+        }
+      }
+      void startCoachTakeFrom(startIdx);
+    },
+    [score.measures, startCoachTakeFrom]
   );
 
   const handleTogglePlay = useCallback(
@@ -2825,7 +2911,13 @@ export default function App() {
           instrumentKey={score.instrumentKey}
           notationMode={score.notationMode}
           keyFifths={score.keyFifths}
-          onClose={() => setShowTrainerModal(false)}
+          prescription={trainerPrescription}
+          onClearPrescription={() => setTrainerPrescription(null)}
+          onReturnAndRecord={handleReturnAndRecordFromTrainer}
+          onClose={() => {
+            setShowTrainerModal(false);
+            setTrainerPrescription(null);
+          }}
         />
       )}
       {showRhythmWidget && (
@@ -3272,6 +3364,7 @@ export default function App() {
                         setShowMobileMoreMenu(false);
                         if (waitModeActive) stopWaitMode();
                         setShowTunerModal(false);
+                        setTrainerPrescription(null);
                         setShowTrainerModal(true);
                       }}
                     >
@@ -3427,6 +3520,7 @@ export default function App() {
                 onClick={() => {
                   if (waitModeActive) stopWaitMode();
                   setShowTunerModal(false);
+                  setTrainerPrescription(null);
                   setShowTrainerModal(true);
                 }}
                 title="Scales, Breath Warmups & Flashcard Trainer"
@@ -3844,6 +3938,7 @@ export default function App() {
                   onClick={() => {
                     if (waitModeActive) stopWaitMode();
                     setShowTunerModal(false);
+                    setTrainerPrescription(null);
                     setShowTrainerModal(true);
                   }}
                   title="Scales, Breath Warmups & Flashcard Trainer"
@@ -5221,12 +5316,19 @@ export default function App() {
         <PracticeReviewModal
           report={coachReport}
           externalAudio={externalAudio}
+          previousTakeScore={
+            prevTakeScore && prevTakeScore.scoreTitle === coachReport.scoreTitle
+              ? prevTakeScore.score
+              : null
+          }
           onClose={() => setShowReviewModal(false)}
           onRecordAgain={() => {
             setShowReviewModal(false);
             void startCoachTakeFrom(0);
           }}
           onDrillMeasure={handleDrillMeasureFromReview}
+          onLaunchTrainerDrill={handleLaunchTrainerFromReview}
+          onRhythmDrill={handleRhythmDrillFromReview}
           onDownloadTake={handleDownloadCoachTake}
           onAttachGuitarAsBacking={handleAttachCoachGuitarAsBacking}
         />
@@ -5267,7 +5369,13 @@ export default function App() {
           instrumentKey={score.instrumentKey}
           notationMode={score.notationMode}
           keyFifths={score.keyFifths}
-          onClose={() => setShowTrainerModal(false)}
+          prescription={trainerPrescription}
+          onClearPrescription={() => setTrainerPrescription(null)}
+          onReturnAndRecord={handleReturnAndRecordFromTrainer}
+          onClose={() => {
+            setShowTrainerModal(false);
+            setTrainerPrescription(null);
+          }}
         />
       )}
       {showRhythmWidget && (

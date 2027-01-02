@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Award,
   CheckCircle2,
@@ -22,6 +22,12 @@ import {
   PracticeReviewReport,
 } from "../audio/practiceCoach";
 import {
+  buildMeasureFingeringPrescription,
+  buildTipPrescription,
+  buildWeakNotePrescription,
+  DrillPrescription,
+} from "../music/practiceDrills";
+import {
   ExternalAudioTrackState,
   RenderedMixAudio,
   ReviewMixMode,
@@ -31,9 +37,12 @@ import {
 interface PracticeReviewModalProps {
   report: PracticeReviewReport;
   externalAudio: ExternalAudioTrackState | null;
+  previousTakeScore?: number | null;
   onClose: () => void;
   onRecordAgain: () => void;
   onDrillMeasure: (measureId: string, barNumber: number) => void;
+  onLaunchTrainerDrill?: (prescription: DrillPrescription) => void;
+  onRhythmDrill?: (barNumber?: number, measureId?: string) => void;
   onDownloadTake: () => void;
   onAttachGuitarAsBacking?: (syncOffsetMs: number) => void;
 }
@@ -74,12 +83,18 @@ function tipIcon(kind: CoachFeedbackTip["kind"]) {
 export const PracticeReviewModal: React.FC<PracticeReviewModalProps> = ({
   report,
   externalAudio,
+  previousTakeScore,
   onClose,
   onRecordAgain,
   onDrillMeasure,
+  onLaunchTrainerDrill,
+  onRhythmDrill,
   onDownloadTake,
   onAttachGuitarAsBacking,
 }) => {
+  const weakPrescription = useMemo(() => buildWeakNotePrescription(report), [report]);
+  const scoreDelta =
+    typeof previousTakeScore === "number" ? report.overallScore - previousTakeScore : null;
   // Default to "with-lead" in Guitar Mode (your real guitar + ocarina/flute lead)
   // and "with-backing" in Wind Mode (your real ocarina/flute + piano/guitar/guzheng backing)
   const [mixMode, setMixMode] = useState<ReviewMixMode>(() =>
@@ -255,6 +270,16 @@ export const PracticeReviewModal: React.FC<PracticeReviewModalProps> = ({
             </div>
           </div>
           <div className="review-head-right">
+            {scoreDelta !== null && (
+              <span
+                className={`review-delta-pill ${
+                  scoreDelta > 0 ? "is-up" : scoreDelta < 0 ? "is-down" : "is-flat"
+                }`}
+                title={`Previous take: ${previousTakeScore}/100`}
+              >
+                {scoreDelta > 0 ? `↑ +${scoreDelta}` : scoreDelta < 0 ? `↓ ${scoreDelta}` : "= same"}
+              </span>
+            )}
             <div className="overall-score-badge">
               <strong>{report.overallScore}</strong>
               <span>/ 100</span>
@@ -473,24 +498,61 @@ export const PracticeReviewModal: React.FC<PracticeReviewModalProps> = ({
               <CheckCircle2 size={15} /> Coach&apos;s Feedback &amp; Next Steps
             </h3>
             <div className="review-tips-list">
-              {report.tips.map((tip, idx) => (
-                <div key={idx} className={`review-tip-card tip-${tip.kind}`}>
-                  <div className="review-tip-icon">{tipIcon(tip.kind)}</div>
-                  <div className="review-tip-copy">
-                    <strong>{tip.title}</strong>
-                    <p>{tip.detail}</p>
+              {report.tips.map((tip, idx) => {
+                const tipDrill = onLaunchTrainerDrill ? buildTipPrescription(report, tip) : null;
+                const tipDrillLabel =
+                  tip.kind === "focus"
+                    ? "Fingering Drill"
+                    : tip.kind === "pitch"
+                    ? "Tune Notes"
+                    : "Long-Tone Drill";
+                const showRhythmBtn = tip.kind === "rhythm" && Boolean(onRhythmDrill);
+                const hasActions =
+                  (tip.focusMeasureId && tip.focusBar) || tipDrill || showRhythmBtn;
+
+                return (
+                  <div key={idx} className={`review-tip-card tip-${tip.kind}`}>
+                    <div className="review-tip-icon">{tipIcon(tip.kind)}</div>
+                    <div className="review-tip-copy">
+                      <strong>{tip.title}</strong>
+                      <p>{tip.detail}</p>
+                    </div>
+                    {hasActions && (
+                      <div className="review-tip-actions">
+                        {tip.focusMeasureId && tip.focusBar && (
+                          <button
+                            type="button"
+                            className="drill-bar-btn"
+                            onClick={() => onDrillMeasure(tip.focusMeasureId!, tip.focusBar!)}
+                          >
+                            <Play size={12} /> Drill Bar {tip.focusBar}
+                          </button>
+                        )}
+                        {tipDrill && onLaunchTrainerDrill && (
+                          <button
+                            type="button"
+                            className="drill-trainer-btn"
+                            onClick={() => onLaunchTrainerDrill(tipDrill)}
+                            title={tipDrill.title}
+                          >
+                            <Target size={12} /> {tipDrillLabel}
+                          </button>
+                        )}
+                        {showRhythmBtn && onRhythmDrill && (
+                          <button
+                            type="button"
+                            className="drill-trainer-btn"
+                            onClick={() => onRhythmDrill(tip.focusBar, tip.focusMeasureId)}
+                            title="Re-record at 75% speed with Metronome enabled"
+                          >
+                            <Clock size={12} /> 75% + Metronome
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  {tip.focusMeasureId && tip.focusBar && (
-                    <button
-                      type="button"
-                      className="drill-bar-btn"
-                      onClick={() => onDrillMeasure(tip.focusMeasureId!, tip.focusBar!)}
-                    >
-                      <Play size={12} /> Drill Bar {tip.focusBar}
-                    </button>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -509,6 +571,22 @@ export const PracticeReviewModal: React.FC<PracticeReviewModalProps> = ({
                     </span>
                     <div className="review-bar-actions">
                       <span className="review-bar-score">{m.score}%</span>
+                      {report.mode === "lead" &&
+                        m.notes.length > 0 &&
+                        m.score < 85 &&
+                        onLaunchTrainerDrill && (
+                          <button
+                            type="button"
+                            className="mini-drill-btn is-trainer"
+                            onClick={() => {
+                              const rx = buildMeasureFingeringPrescription(report, m.measureId);
+                              if (rx) onLaunchTrainerDrill(rx);
+                            }}
+                            title={`Step through Bar ${m.barNumber} notes & fingerings in Trainer`}
+                          >
+                            <Target size={10} /> Notes
+                          </button>
+                        )}
                       <button
                         type="button"
                         className="mini-drill-btn"
@@ -560,6 +638,16 @@ export const PracticeReviewModal: React.FC<PracticeReviewModalProps> = ({
               : ""}
           </span>
           <div className="review-footer-actions">
+            {weakPrescription && onLaunchTrainerDrill && (
+              <button
+                type="button"
+                className="btn-secondary review-weak-cta"
+                onClick={() => onLaunchTrainerDrill(weakPrescription)}
+                title={weakPrescription.subtitle}
+              >
+                <Target size={14} /> Drill Weak Notes ({weakPrescription.midis.length})
+              </button>
+            )}
             <button type="button" className="btn-secondary" onClick={onClose}>
               Close
             </button>

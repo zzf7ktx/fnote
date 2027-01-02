@@ -6,6 +6,7 @@ import {
   MicOff,
   RotateCcw,
   SkipForward,
+  Target,
   Volume2,
   X,
 } from "lucide-react";
@@ -19,6 +20,14 @@ import {
   INSTRUMENTS,
 } from "../music/fingerings";
 import { midiToJianpu } from "../music/jianpu";
+import {
+  DrillPrescription,
+  getSortedWeakMidis,
+  loadWeakNotes,
+  recordTrainerHit,
+  saveWeakNotes,
+  WeakNoteRecord,
+} from "../music/practiceDrills";
 import { getStaffPosition, spellMidiNote } from "../music/theory";
 import { InstrumentKey, InstrumentType, NotationMode } from "../types/music";
 import { FingeringDiagram } from "./FingeringDiagram";
@@ -28,14 +37,22 @@ interface PracticeTrainerModalProps {
   instrumentKey: InstrumentKey;
   notationMode?: NotationMode;
   keyFifths: number;
+  prescription?: DrillPrescription | null;
+  onClearPrescription?: () => void;
+  onReturnAndRecord?: (prescription: DrillPrescription) => void;
   onClose: () => void;
 }
 
 type TrainerTab = "scales" | "flashcards";
-type PatternId = "major" | "minor" | "pentatonic" | "arpeggio" | "long-tone";
+type ScalePatternId = "major" | "minor" | "pentatonic" | "arpeggio" | "long-tone";
+type PatternId =
+  | ScalePatternId
+  | "weak-notes"
+  | "prescription"
+  | "prescription-long-tone";
 type DirectionId = "asc" | "desc" | "up-down";
 
-const PATTERN_INTERVALS: Record<PatternId, number[]> = {
+const PATTERN_INTERVALS: Record<ScalePatternId, number[]> = {
   major: [0, 2, 4, 5, 7, 9, 11, 12],
   minor: [0, 2, 3, 5, 7, 8, 10, 12],
   pentatonic: [0, 2, 4, 7, 9, 12],
@@ -60,7 +77,7 @@ function buildDrillSequence(
   instrumentKey: InstrumentKey,
   notationMode: NotationMode,
   keyFifths: number,
-  pattern: PatternId,
+  pattern: ScalePatternId,
   direction: DirectionId
 ): number[] {
   const { minMidi, maxMidi } = getPlayableRange(instrument, instrumentKey, notationMode);
@@ -216,37 +233,107 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   instrumentKey,
   notationMode = "transposing",
   keyFifths,
+  prescription = null,
+  onClearPrescription,
+  onReturnAndRecord,
   onClose,
 }) => {
-  const [tab, setTab] = useState<TrainerTab>("scales");
-  const [pattern, setPattern] = useState<PatternId>("major");
+  const [tab, setTab] = useState<TrainerTab>(() =>
+    prescription?.kind === "flashcards" ? "flashcards" : "scales"
+  );
+  const [pattern, setPattern] = useState<PatternId>(() =>
+    prescription
+      ? prescription.kind === "long-tone"
+        ? "prescription-long-tone"
+        : "prescription"
+      : "major"
+  );
   const [direction, setDirection] = useState<DirectionId>("up-down");
   const [micActive, setMicActive] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
   const [reading, setReading] = useState<LiveTunerReading | null>(null);
 
-  // Scales & Warmups state
-  const sequence = useMemo(
-    () => buildDrillSequence(instrument, instrumentKey, notationMode, keyFifths, pattern, direction),
-    [direction, instrument, instrumentKey, keyFifths, notationMode, pattern]
+  // Persistent per-instrument weak notes
+  const [weakMap, setWeakMap] = useState<Record<number, WeakNoteRecord>>(() =>
+    loadWeakNotes(instrument, instrumentKey)
   );
+  useEffect(() => {
+    setWeakMap(loadWeakNotes(instrument, instrumentKey));
+  }, [instrument, instrumentKey]);
+
+  const sortedWeakMidis = useMemo(() => getSortedWeakMidis(weakMap, 8), [weakMap]);
+
+  // Flashcards state
+  const [showName, setShowName] = useState(false);
+  const [showFingering, setShowFingering] = useState(true);
+  const [fullRange, setFullRange] = useState(false);
+  const [weakOnly, setWeakOnly] = useState<boolean>(
+    () => prescription?.kind === "flashcards"
+  );
+
+  // Sync mode when a new prescription arrives
+  useEffect(() => {
+    if (!prescription) return;
+    if (prescription.kind === "flashcards") {
+      setTab("flashcards");
+      setWeakOnly(true);
+    } else {
+      setTab("scales");
+      setPattern(
+        prescription.kind === "long-tone" ? "prescription-long-tone" : "prescription"
+      );
+    }
+  }, [prescription]);
+
+  // Scales & Warmups state
+  const sequence = useMemo(() => {
+    if (
+      (pattern === "prescription" || pattern === "prescription-long-tone") &&
+      prescription &&
+      prescription.midis.length > 0
+    ) {
+      const valid = prescription.midis.filter((m) =>
+        Boolean(getFingering(m, instrument, instrumentKey, notationMode))
+      );
+      return valid.length > 0 ? valid : prescription.midis;
+    }
+    if (pattern === "weak-notes" && sortedWeakMidis.length > 0) {
+      return sortedWeakMidis;
+    }
+    return buildDrillSequence(
+      instrument,
+      instrumentKey,
+      notationMode,
+      keyFifths,
+      pattern === "weak-notes" ||
+        pattern === "prescription" ||
+        pattern === "prescription-long-tone"
+        ? "major"
+        : pattern,
+      direction
+    );
+  }, [
+    direction,
+    instrument,
+    instrumentKey,
+    keyFifths,
+    notationMode,
+    pattern,
+    prescription,
+    sortedWeakMidis,
+  ]);
   const [stepIdx, setStepIdx] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [holdPct, setHoldPct] = useState(0);
   const [centsSamples, setCentsSamples] = useState<number[]>([]);
   const holdStartRef = useRef<number | null>(null);
 
-  // Flashcards state
-  const [showName, setShowName] = useState(false);
-  const [showFingering, setShowFingering] = useState(true);
-  const [fullRange, setFullRange] = useState(false);
   const [cardMidi, setCardMidi] = useState<number>(() =>
     pickRandomFlashcardMidi(instrument, instrumentKey, notationMode, keyFifths, false)
   );
   const [solved, setSolved] = useState(0);
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
-  const [weakCounts, setWeakCounts] = useState<Record<number, number>>({});
   const cardShownAtRef = useRef<number>(Date.now());
   const cardHoldStartRef = useRef<number | null>(null);
 
@@ -312,18 +399,47 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
     [instrument, instrumentKey, notationMode]
   );
 
-  const markWeakNote = useCallback((midi: number) => {
-    setWeakCounts((prev) => ({ ...prev, [midi]: (prev[midi] ?? 0) + 1 }));
-  }, []);
+  const updateWeakMap = useCallback(
+    (midi: number, wasClean: boolean) => {
+      setWeakMap((prev) => {
+        const next = recordTrainerHit(prev, midi, wasClean);
+        saveWeakNotes(instrument, instrumentKey, next);
+        return next;
+      });
+    },
+    [instrument, instrumentKey]
+  );
+
+  const pickNextCard = useCallback(
+    (excludeMidi?: number) => {
+      if (weakOnly && sortedWeakMidis.length > 0) {
+        const pool =
+          sortedWeakMidis.length > 1 && excludeMidi !== undefined
+            ? sortedWeakMidis.filter((m) => m !== excludeMidi)
+            : sortedWeakMidis;
+        const pickFrom = pool.length > 0 ? pool : sortedWeakMidis;
+        return pickFrom[Math.floor(Math.random() * pickFrom.length)];
+      }
+      return pickRandomFlashcardMidi(
+        instrument,
+        instrumentKey,
+        notationMode,
+        keyFifths,
+        fullRange,
+        excludeMidi
+      );
+    },
+    [fullRange, instrument, instrumentKey, keyFifths, notationMode, sortedWeakMidis, weakOnly]
+  );
 
   const advanceFlashcard = useCallback(
     (wasSkipped: boolean) => {
       if (wasSkipped) {
-        markWeakNote(cardMidi);
+        updateWeakMap(cardMidi, false);
         setStreak(0);
       } else {
         const elapsed = Date.now() - cardShownAtRef.current;
-        if (elapsed > 4000) markWeakNote(cardMidi);
+        updateWeakMap(cardMidi, elapsed <= 4000);
         setSolved((s) => s + 1);
         setStreak((st) => {
           const next = st + 1;
@@ -331,14 +447,12 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
           return next;
         });
       }
-      setCardMidi((curr) =>
-        pickRandomFlashcardMidi(instrument, instrumentKey, notationMode, keyFifths, fullRange, curr)
-      );
+      setCardMidi((curr) => pickNextCard(curr));
       cardShownAtRef.current = Date.now();
       cardHoldStartRef.current = null;
       setHoldPct(0);
     },
-    [cardMidi, fullRange, instrument, instrumentKey, keyFifths, markWeakNote, notationMode]
+    [cardMidi, pickNextCard, updateWeakMap]
   );
 
   const activeScaleTarget = sequence[stepIdx] ?? sequence[0];
@@ -358,7 +472,8 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
         return;
       }
       if (diffCents !== null && Math.abs(diffCents) <= 35) {
-        const requiredMs = pattern === "long-tone" ? 1400 : 260;
+        const isLongTone = pattern === "long-tone" || pattern === "prescription-long-tone";
+        const requiredMs = isLongTone ? 1400 : 260;
         const now = performance.now();
         if (holdStartRef.current === null) holdStartRef.current = now;
         const elapsed = now - holdStartRef.current;
@@ -367,6 +482,13 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
           holdStartRef.current = null;
           setHoldPct(0);
           setCentsSamples((prev) => [...prev, Math.abs(diffCents)]);
+          if (
+            pattern === "weak-notes" ||
+            pattern === "prescription" ||
+            pattern === "prescription-long-tone"
+          ) {
+            updateWeakMap(activeScaleTarget, true);
+          }
           if (stepIdx + 1 >= sequence.length) {
             setCompleted(true);
           } else {
@@ -394,7 +516,17 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
       cardHoldStartRef.current = null;
       setHoldPct(0);
     }
-  }, [activeScaleTarget, advanceFlashcard, completed, diffCents, pattern, sequence.length, stepIdx, tab]);
+  }, [
+    activeScaleTarget,
+    advanceFlashcard,
+    completed,
+    diffCents,
+    pattern,
+    sequence.length,
+    stepIdx,
+    tab,
+    updateWeakMap,
+  ]);
 
   const targetSpelled = spellMidiNote(targetMidi, keyFifths);
   const meterPct = diffCents !== null ? Math.max(0, Math.min(100, 50 + diffCents)) : 50;
@@ -403,10 +535,16 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
     centsSamples.length > 0
       ? Math.round(centsSamples.reduce((a, b) => a + b, 0) / centsSamples.length)
       : 0;
-  const weakNotesSorted = Object.entries(weakCounts)
-    .map(([m, c]) => ({ midi: Number(m), count: c }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 5);
+  const weakNotesSorted = sortedWeakMidis
+    .map((m) => weakMap[m])
+    .filter((r): r is WeakNoteRecord => Boolean(r))
+    .slice(0, 6);
+  const isLongTonePattern = pattern === "long-tone" || pattern === "prescription-long-tone";
+  const showsDirection =
+    pattern !== "long-tone" &&
+    pattern !== "weak-notes" &&
+    pattern !== "prescription" &&
+    pattern !== "prescription-long-tone";
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -445,6 +583,31 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
         </div>
 
         <div className="modal-body trainer-body">
+          {prescription && (
+            <div className="trainer-prescription-banner">
+              <div className="trainer-prescription-copy">
+                <Target size={15} />
+                <div>
+                  <strong>{prescription.title}</strong>
+                  <span>{prescription.subtitle}</span>
+                </div>
+              </div>
+              {onClearPrescription && (
+                <button
+                  type="button"
+                  className="btn-chip"
+                  onClick={() => {
+                    onClearPrescription();
+                    setPattern("major");
+                    setWeakOnly(false);
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
+
           {micError && (
             <div className="tuner-error">
               <MicOff size={18} />
@@ -462,13 +625,24 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                   onChange={(e) => setPattern(e.target.value as PatternId)}
                   aria-label="Warmup pattern"
                 >
+                  {prescription && (
+                    <option value="prescription">From Review: {prescription.title}</option>
+                  )}
+                  {prescription && (
+                    <option value="prescription-long-tone">From Review: Long-Tone Hold</option>
+                  )}
+                  {sortedWeakMidis.length > 0 && (
+                    <option value="weak-notes">
+                      My Weak Notes ({sortedWeakMidis.length})
+                    </option>
+                  )}
                   <option value="major">Major Scale</option>
                   <option value="minor">Natural Minor</option>
                   <option value="pentatonic">Pentatonic</option>
                   <option value="arpeggio">Arpeggio</option>
                   <option value="long-tone">Long-Tone Breath Hold</option>
                 </select>
-                {pattern !== "long-tone" && (
+                {showsDirection && (
                   <select
                     className="inspector-select"
                     value={direction}
@@ -506,9 +680,27 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                     Played <strong>{sequence.length}</strong> notes · Average deviation:{" "}
                     <strong>±{avgCentsOff} cents</strong>
                   </p>
-                  <button type="button" className="btn-primary" onClick={handleRestartScale}>
-                    <RotateCcw size={14} /> Run Again
-                  </button>
+                  <div className="trainer-complete-actions">
+                    {prescription && onReturnAndRecord && (
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => onReturnAndRecord(prescription)}
+                      >
+                        <Mic size={14} />{" "}
+                        {prescription.focusBar
+                          ? `Re-Record Bar ${prescription.focusBar} Now`
+                          : "Re-Record Now"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={prescription && onReturnAndRecord ? "btn-secondary" : "btn-primary"}
+                      onClick={handleRestartScale}
+                    >
+                      <RotateCcw size={14} /> Run Again
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="trainer-card">
@@ -517,7 +709,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                       <div className="trainer-target-note">{targetSpelled.label}</div>
                       <div className="trainer-target-sub">
                         Jianpu: <strong>{formatJianpuInline(targetMidi, keyFifths)}</strong> ·{" "}
-                        {pattern === "long-tone" ? "Hold steady for 1.4s" : "Hold in tune"}
+                        {isLongTonePattern ? "Hold steady for 1.4s" : "Hold in tune"}
                       </div>
                     </div>
                     <button
@@ -580,6 +772,15 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                   />
                   <span>Full Range</span>
                 </label>
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={weakOnly && sortedWeakMidis.length > 0}
+                    disabled={sortedWeakMidis.length === 0}
+                    onChange={(e) => setWeakOnly(e.target.checked)}
+                  />
+                  <span>Weak Notes Only ({sortedWeakMidis.length})</span>
+                </label>
               </div>
 
               <div className="trainer-card">
@@ -633,11 +834,21 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                       type="button"
                       className="btn-chip"
                       onClick={() => handleHearNote(w.midi)}
-                      title="Click to hear note"
+                      title={`Click to hear note (streak ${w.streakCleared}/3 to clear)`}
                     >
-                      {spellMidiNote(w.midi, keyFifths).label} ×{w.count}
+                      {spellMidiNote(w.midi, keyFifths).label} ×{w.misses}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    className="btn-chip is-accent"
+                    onClick={() => {
+                      setTab("scales");
+                      setPattern("weak-notes");
+                    }}
+                  >
+                    <Target size={12} /> Drill Weak Notes
+                  </button>
                 </div>
               )}
             </>

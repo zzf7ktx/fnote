@@ -30,6 +30,14 @@ const {
 } = require(path.join(outDir, "music", "jianpu.js"));
 const { getFingering, getPlayableRange } = require(path.join(outDir, "music", "fingerings.js"));
 const { looksLikeAbcNotation, parseAbcToScore } = require(path.join(outDir, "music", "abcImporter.js"));
+const {
+  buildMeasureFingeringPrescription,
+  buildTipPrescription,
+  buildWeakNotePrescription,
+  getSortedWeakMidis,
+  mergeReportIntoWeakNotes,
+  recordTrainerHit,
+} = require(path.join(outDir, "music", "practiceDrills.js"));
 const { parseMidiFile } = require(path.join(outDir, "music", "midiImporter.js"));
 
 const bar = (id, midi, extra = {}) => ({
@@ -387,5 +395,193 @@ describe("midiImporter.ts", () => {
     assert.equal(parsed.tracks.length, 1);
     assert.equal(parsed.tracks[0].notes.length, 1);
     assert.equal(parsed.tracks[0].notes[0].midi, 72);
+  });
+});
+
+describe("practiceDrills.ts", () => {
+  const sampleReport = (overrides = {}) => ({
+    mode: "lead",
+    scoreTitle: "Carrying You",
+    scoreSnapshot: baseScore([]),
+    startMeasureIndex: 0,
+    instrumentLabel: "12-Hole Ocarina",
+    tempoBpm: 92,
+    practiceSpeed: 1,
+    durationSec: 12,
+    barsCovered: 2,
+    totalBars: 20,
+    overallScore: 68,
+    grade: "C",
+    pitchScore: 65,
+    timingScore: 78,
+    steadinessScore: 66,
+    completionRate: 80,
+    avgCentsBias: 22,
+    avgTimingOffsetMs: 10,
+    estimatedLatencyMs: 0,
+    perfectCount: 2,
+    goodCount: 1,
+    issueCount: 3,
+    missedCount: 1,
+    totalEvaluatedNotes: 7,
+    measures: [
+      {
+        measureId: "m10",
+        barNumber: 10,
+        score: 58,
+        status: "needs-work",
+        notes: [
+          {
+            noteId: "n1",
+            measureId: "m10",
+            barNumber: 10,
+            label: "F#5",
+            expectedMidi: 78,
+            detectedMidi: 77,
+            detectedLabel: "F5",
+            pitchErrorCents: -100,
+            stabilityCents: 30,
+            onsetOffsetMs: 20,
+            status: "wrong-note",
+            score: 30,
+          },
+          {
+            noteId: "n2",
+            measureId: "m10",
+            barNumber: 10,
+            label: "F#5",
+            expectedMidi: 78,
+            detectedMidi: 78,
+            detectedLabel: "F#5",
+            pitchErrorCents: 2,
+            stabilityCents: 8,
+            onsetOffsetMs: 0,
+            status: "perfect",
+            score: 100,
+          },
+          {
+            noteId: "n3",
+            measureId: "m10",
+            barNumber: 10,
+            label: "B4",
+            expectedMidi: 71,
+            detectedMidi: null,
+            detectedLabel: null,
+            pitchErrorCents: null,
+            stabilityCents: null,
+            onsetOffsetMs: null,
+            status: "missed",
+            score: 0,
+          },
+        ],
+      },
+      {
+        measureId: "m11",
+        barNumber: 11,
+        score: 79,
+        status: "ok",
+        notes: [
+          {
+            noteId: "n4",
+            measureId: "m11",
+            barNumber: 11,
+            label: "C#5",
+            expectedMidi: 73,
+            detectedMidi: 73,
+            detectedLabel: "C#5",
+            pitchErrorCents: 26,
+            stabilityCents: 24,
+            onsetOffsetMs: 12,
+            status: "sharp",
+            score: 70,
+          },
+        ],
+      },
+    ],
+    tips: [],
+    take: null,
+    createdAt: "12:00",
+    ...overrides,
+  });
+
+  it("merges report weak notes, skips guitar/low-pickup takes, and graduates after 3 clean hits", () => {
+    const rep = sampleReport();
+    const afterTake = mergeReportIntoWeakNotes({}, rep);
+    assert.ok(afterTake[78]); // wrong-note (+2) then perfect (streak=1)
+    assert.equal(afterTake[78].streakCleared, 1);
+    assert.equal(afterTake[71].misses, 2); // missed (+2)
+    assert.equal(afterTake[73].misses, 1); // sharp (+1)
+    assert.deepEqual(getSortedWeakMidis(afterTake), [78, 71, 73]);
+
+    // Guitar mode and low pickup (<25%) must be ignored
+    assert.deepEqual(mergeReportIntoWeakNotes({}, sampleReport({ mode: "guitar" })), {});
+    assert.deepEqual(mergeReportIntoWeakNotes({}, sampleReport({ completionRate: 18 })), {});
+
+    // 2 more clean hits graduate midi 78
+    let state = recordTrainerHit(afterTake, 78, true);
+    assert.equal(state[78].streakCleared, 2);
+    state = recordTrainerHit(state, 78, true);
+    assert.equal(state[78], undefined);
+
+    // Miss resets streak and adds to weak notes
+    state = recordTrainerHit(state, 73, true);
+    assert.equal(state[73].streakCleared, 1);
+    state = recordTrainerHit(state, 73, false);
+    assert.equal(state[73].streakCleared, 0);
+    assert.equal(state[73].misses, 2);
+  });
+
+  it("builds weak-note, measure fingering, and per-tip drill prescriptions", () => {
+    const rep = sampleReport();
+    const weak = buildWeakNotePrescription(rep);
+    assert.ok(weak);
+    assert.equal(weak.kind, "long-tone"); // steadinessScore 66 & avgCentsBias 22
+    assert.deepEqual(weak.midis, [71, 78, 73]);
+    assert.equal(weak.focusBar, 10);
+
+    const steadyRep = sampleReport({ steadinessScore: 88, avgCentsBias: 4 });
+    assert.equal(buildWeakNotePrescription(steadyRep).kind, "fingering");
+
+    const barRx = buildMeasureFingeringPrescription(rep, "m10");
+    assert.ok(barRx);
+    assert.equal(barRx.kind, "fingering");
+    assert.deepEqual(barRx.midis, [78, 71]); // consecutive 78 collapsed
+
+    const focusTipRx = buildTipPrescription(rep, {
+      kind: "focus",
+      title: "Priority drill",
+      detail: "Bar 10",
+      focusBar: 10,
+      focusMeasureId: "m10",
+    });
+    assert.equal(focusTipRx.kind, "fingering");
+    assert.equal(focusTipRx.focusBar, 10);
+
+    const pitchTipRx = buildTipPrescription(rep, {
+      kind: "pitch",
+      title: "Sharp",
+      detail: "Relax breath",
+    });
+    assert.equal(pitchTipRx.kind, "long-tone");
+    assert.ok(pitchTipRx.midis.includes(78));
+    assert.ok(pitchTipRx.midis.includes(73));
+
+    const breathTipRx = buildTipPrescription(rep, {
+      kind: "breath",
+      title: "Steadiness",
+      detail: "Hold long tones",
+    });
+    assert.equal(breathTipRx.kind, "long-tone");
+    assert.ok(breathTipRx.midis.includes(78));
+
+    assert.equal(
+      buildTipPrescription(rep, { kind: "strength", title: "Great", detail: "Nice" }),
+      null
+    );
+    assert.equal(
+      buildTipPrescription(rep, { kind: "rhythm", title: "Behind", detail: "Slow down" }),
+      null
+    );
+    assert.equal(buildWeakNotePrescription(sampleReport({ mode: "guitar" })), null);
   });
 });

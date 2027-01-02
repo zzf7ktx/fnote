@@ -6,6 +6,7 @@ const cacheDir = path.resolve("node_modules/.cache/fnote-tests");
 const entryFiles = [
   "src/music/theory.ts",
   "src/music/repeats.ts",
+  "src/music/practiceDrills.ts",
   "src/music/transpose.ts",
   "src/music/jianpu.ts",
   "src/music/fingerings.ts",
