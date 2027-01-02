@@ -34,6 +34,44 @@ interface SharedSheetMeta {
 }
 
 const ADMIN_TOKEN_KEY = "fnote_admin_token_v1";
+const MAX_BATCH_FILES = 6;
+const MAX_BATCH_BYTES = 2.2 * 1024 * 1024; // stay well below Vercel's 4.5 MB limit
+const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+interface UploadItemState {
+  file: File;
+  fileName: string;
+  status: "pending" | "uploading" | "done" | "error";
+  error?: string;
+}
+
+interface UploadPayloadItem {
+  file: File;
+  fileName: string;
+  content: string;
+  payloadBytes: number;
+}
+
+async function parseJsonSafe<T>(res: Response): Promise<{ ok: boolean; data: T | null; error?: string }> {
+  const text = await res.text();
+  if (!text) {
+    return { ok: false, data: null, error: `HTTP ${res.status} ${res.statusText}`.trim() };
+  }
+  try {
+    return { ok: true, data: JSON.parse(text) as T };
+  } catch {
+    const snippet = text.replace(/\s+/g, " ").trim().slice(0, 140);
+    return {
+      ok: false,
+      data: null,
+      error: `HTTP ${res.status}: ${snippet || res.statusText || "Invalid response"}`,
+    };
+  }
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
 
 function formatBytes(bytes?: number): string {
   if (!bytes || bytes <= 0) return "—";
@@ -61,6 +99,9 @@ export const AdminPage: React.FC = () => {
   const [loadingList, setLoadingList] = useState(false);
   const [query, setQuery] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [syncingCatalog, setSyncingCatalog] = useState(false);
+  const [uploadQueue, setUploadQueue] = useState<UploadItemState[]>([]);
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -68,27 +109,58 @@ export const AdminPage: React.FC = () => {
   const [banner, setBanner] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadingRef = useRef(false);
 
   const showBanner = useCallback((kind: "ok" | "err", text: string) => {
     setBanner({ kind, text });
     window.setTimeout(() => {
       setBanner((prev) => (prev?.text === text ? null : prev));
-    }, 4500);
+    }, kind === "err" ? 8000 : 4500);
   }, []);
 
   const fetchCatalog = useCallback(async () => {
     setLoadingList(true);
     try {
-      const res = await fetch("/api/shared-library/list");
-      if (!res.ok) throw new Error(`Failed to load catalog (${res.status})`);
-      const data = (await res.json()) as { items: SharedSheetMeta[] };
-      setItems(data.items || []);
+      const res = await fetch("/api/shared-library/list", { cache: "no-store" });
+      const parsed = await parseJsonSafe<{ items?: SharedSheetMeta[]; error?: string }>(res);
+      if (!res.ok) {
+        throw new Error(parsed.data?.error || parsed.error || `Failed to load catalog (${res.status})`);
+      }
+      setItems(parsed.data?.items || []);
     } catch (err) {
       showBanner("err", err instanceof Error ? err.message : "Failed to load shared library");
     } finally {
       setLoadingList(false);
     }
   }, [showBanner]);
+
+  const handleRebuildCatalog = useCallback(async () => {
+    if (!token || syncingCatalog || uploadingRef.current) return;
+    setSyncingCatalog(true);
+    try {
+      const res = await fetch("/api/admin/rebuild-catalog", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      const parsed = await parseJsonSafe<{ items?: SharedSheetMeta[]; error?: string }>(res);
+      if (res.status === 401) {
+        handleLogout();
+        setLoginError("Session expired. Please sign in again.");
+        return;
+      }
+      if (!res.ok) {
+        showBanner("err", parsed.data?.error || parsed.error || "Failed to sync catalog");
+        return;
+      }
+      setItems(parsed.data?.items || []);
+      showBanner("ok", `Catalog synced (${parsed.data?.items?.length ?? 0} sheets).`);
+    } catch (err) {
+      showBanner("err", err instanceof Error ? err.message : "Failed to sync catalog");
+    } finally {
+      setSyncingCatalog(false);
+    }
+  }, [showBanner, syncingCatalog, token]);
 
   // Verify existing session token on mount
   useEffect(() => {
@@ -180,51 +252,207 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleUploadFiles = async (fileList: FileList | File[]) => {
-    if (!token) return;
-    const files = Array.from(fileList);
-    if (files.length === 0) return;
+    if (!token || uploadingRef.current) return;
+    const rawFiles = Array.from(fileList);
+    if (rawFiles.length === 0) return;
 
+    // Deduplicate by filename (last selected copy wins)
+    const deduped = new Map<string, File>();
+    for (const file of rawFiles) {
+      deduped.set(file.name, file);
+    }
+    const files = Array.from(deduped.values());
+
+    uploadingRef.current = true;
     setUploading(true);
+    setUploadQueue(files.map((file) => ({ file, fileName: file.name, status: "pending" })));
+    setUploadProgress({ done: 0, total: files.length });
+
+    const setFileStatus = (fileName: string, status: UploadItemState["status"], error?: string) => {
+      setUploadQueue((prev) =>
+        prev.map((entry) =>
+          entry.fileName === fileName ? { ...entry, status, error } : entry
+        )
+      );
+    };
+
+    const readItems: UploadPayloadItem[] = [];
     let okCount = 0;
-    const errors: string[] = [];
+    let errCount = 0;
+    let firstError = "";
+
+    const markDone = (fileName: string) => {
+      okCount++;
+      setFileStatus(fileName, "done");
+      setUploadProgress({ done: okCount + errCount, total: files.length });
+    };
+    const markError = (fileName: string, error: string) => {
+      errCount++;
+      if (!firstError) firstError = `${fileName}: ${error}`;
+      setFileStatus(fileName, "error", error);
+      setUploadProgress({ done: okCount + errCount, total: files.length });
+    };
 
     for (const file of files) {
       try {
         const content = await file.text();
-        const res = await fetch("/api/admin/upload", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ fileName: file.name, content }),
-        });
-        const data = (await res.json()) as { item?: SharedSheetMeta; error?: string };
-        if (res.status === 401) {
-          handleLogout();
-          setLoginError("Session expired. Please sign in again.");
-          setUploading(false);
-          return;
-        }
-        if (!res.ok) {
-          errors.push(`${file.name}: ${data.error || "Upload failed"}`);
-        } else {
-          okCount++;
-        }
+        const payloadBytes = new Blob([JSON.stringify({ fileName: file.name, content })]).size;
+        readItems.push({ file, fileName: file.name, content, payloadBytes });
       } catch (err) {
-        errors.push(`${file.name}: ${err instanceof Error ? err.message : "Read failed"}`);
+        markError(file.name, err instanceof Error ? err.message : "Could not read file");
       }
     }
 
+    // Group into payload-safe chunks (<= 6 files and <= 2.2 MB JSON body)
+    const chunks: UploadPayloadItem[][] = [];
+    let curChunk: UploadPayloadItem[] = [];
+    let curBytes = 0;
+    for (const entry of readItems) {
+      if (
+        curChunk.length > 0 &&
+        (curChunk.length >= MAX_BATCH_FILES || curBytes + entry.payloadBytes > MAX_BATCH_BYTES)
+      ) {
+        chunks.push(curChunk);
+        curChunk = [];
+        curBytes = 0;
+      }
+      curChunk.push(entry);
+      curBytes += entry.payloadBytes;
+    }
+    if (curChunk.length > 0) chunks.push(curChunk);
+
+    type BatchResponse = {
+      items?: SharedSheetMeta[];
+      errors?: Array<{ fileName: string; error: string }>;
+      catalog?: SharedSheetMeta[];
+      error?: string;
+    };
+
+    const postChunkWithRetry = async (
+      chunk: UploadPayloadItem[]
+    ): Promise<
+      | { kind: "auth-expired" }
+      | { kind: "ok"; data: BatchResponse }
+      | { kind: "fail"; status: number; error: string }
+    > => {
+      const payload = JSON.stringify({
+        files: chunk.map(({ fileName, content }) => ({ fileName, content })),
+      });
+      let lastStatus = 0;
+      let lastError = "Upload failed";
+      const delays = [400, 1000];
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch("/api/admin/upload", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            cache: "no-store",
+            body: payload,
+          });
+          if (res.status === 401) {
+            return { kind: "auth-expired" };
+          }
+          const parsed = await parseJsonSafe<BatchResponse>(res);
+          if (res.ok && parsed.ok && parsed.data) {
+            return { kind: "ok", data: parsed.data };
+          }
+          lastStatus = res.status;
+          lastError = parsed.data?.error || parsed.error || `Upload failed (${res.status})`;
+          if (!RETRYABLE_STATUSES.has(res.status) || attempt === delays.length) {
+            return { kind: "fail", status: lastStatus, error: lastError };
+          }
+        } catch (err) {
+          lastStatus = 0;
+          lastError = err instanceof Error ? err.message : "Network error";
+          if (attempt === delays.length) {
+            return { kind: "fail", status: lastStatus, error: lastError };
+          }
+        }
+        await sleep(delays[attempt]);
+      }
+      return { kind: "fail", status: lastStatus, error: lastError };
+    };
+
+    const processChunk = async (chunk: UploadPayloadItem[]): Promise<boolean> => {
+      for (const entry of chunk) setFileStatus(entry.fileName, "uploading");
+      const result = await postChunkWithRetry(chunk);
+      if (result.kind === "auth-expired") {
+        handleLogout();
+        setLoginError("Session expired. Please sign in again.");
+        return false;
+      }
+      if (result.kind === "ok") {
+        const errByName = new Map<string, string>();
+        for (const e of result.data.errors || []) {
+          errByName.set(e.fileName, e.error);
+        }
+        const okSet = new Set((result.data.items || []).map((it) => it.fileName));
+        for (const entry of chunk) {
+          const errMsg = errByName.get(entry.fileName);
+          if (errMsg) {
+            markError(entry.fileName, errMsg);
+          } else if (okSet.has(entry.fileName) || errByName.size === 0) {
+            markDone(entry.fileName);
+          } else {
+            markError(entry.fileName, "Upload did not confirm this file");
+          }
+        }
+        if (Array.isArray(result.data.catalog)) {
+          setItems(result.data.catalog);
+        }
+        return true;
+      }
+
+      // If a multi-file chunk failed (413 or transient 5xx), isolate by retrying individually
+      if (chunk.length > 1 && (result.status === 413 || result.status >= 500 || result.status === 0)) {
+        for (const single of chunk) {
+          const ok = await processChunk([single]);
+          if (!ok) return false;
+        }
+        return true;
+      }
+
+      for (const entry of chunk) {
+        markError(entry.fileName, result.error);
+      }
+      return true;
+    };
+
+    let completedAll = true;
+    for (const chunk of chunks) {
+      const ok = await processChunk(chunk);
+      if (!ok) {
+        completedAll = false;
+        break;
+      }
+    }
+
+    uploadingRef.current = false;
     setUploading(false);
+
+    if (!completedAll) return;
+
     await fetchCatalog();
 
-    if (errors.length === 0) {
+    if (errCount === 0) {
       showBanner("ok", `Published ${okCount} sheet${okCount === 1 ? "" : "s"} to Shared Library!`);
     } else if (okCount > 0) {
-      showBanner("err", `Uploaded ${okCount}, failed ${errors.length}: ${errors[0]}`);
+      showBanner("err", `Uploaded ${okCount}, failed ${errCount}: ${firstError}`);
     } else {
-      showBanner("err", errors[0]);
+      showBanner("err", firstError || "Upload failed");
+    }
+  };
+
+  const handleRetryFailed = () => {
+    const failedFiles = uploadQueue
+      .filter((entry) => entry.status === "error")
+      .map((entry) => entry.file);
+    if (failedFiles.length > 0) {
+      void handleUploadFiles(failedFiles);
     }
   };
 
@@ -426,16 +654,16 @@ export const AdminPage: React.FC = () => {
 
         {/* Upload Dropzone */}
         <section
-          className={`admin-dropzone ${isDragging ? "is-dragging" : ""}`}
+          className={`admin-dropzone ${isDragging ? "is-dragging" : ""} ${uploading ? "is-uploading" : ""}`}
           onDragOver={(e) => {
             e.preventDefault();
-            setIsDragging(true);
+            if (!uploadingRef.current) setIsDragging(true);
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={(e) => {
             e.preventDefault();
             setIsDragging(false);
-            if (e.dataTransfer.files?.length) {
+            if (!uploadingRef.current && e.dataTransfer.files?.length) {
               void handleUploadFiles(e.dataTransfer.files);
             }
           }}
@@ -447,10 +675,10 @@ export const AdminPage: React.FC = () => {
             multiple
             style={{ display: "none" }}
             onChange={(e) => {
-              if (e.target.files?.length) {
+              if (!uploadingRef.current && e.target.files?.length) {
                 void handleUploadFiles(e.target.files);
-                e.target.value = "";
               }
+              e.target.value = "";
             }}
           />
           <div className="admin-drop-icon">
@@ -458,11 +686,13 @@ export const AdminPage: React.FC = () => {
           </div>
           <div className="admin-drop-copy">
             <strong>
-              {uploading ? "Uploading & Validating Sheet(s)…" : "Drop FNote or MusicXML Sheets Here"}
+              {uploading && uploadProgress
+                ? `Uploading ${uploadProgress.done} / ${uploadProgress.total} Sheet${uploadProgress.total === 1 ? "" : "s"}…`
+                : "Drop FNote or MusicXML Sheets Here"}
             </strong>
             <span>
               Accepts <code>.fnote.json</code>, <code>.json</code>, and <code>.musicxml</code>{" "}
-              (uploading an existing filename updates that sheet in place).
+              (batched safely with automatic retries).
             </span>
           </div>
           <button
@@ -471,9 +701,69 @@ export const AdminPage: React.FC = () => {
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
           >
-            <FileUp size={15} /> Choose Sheet File(s)
+            <FileUp size={15} /> {uploading ? "Uploading…" : "Choose Sheet File(s)"}
           </button>
         </section>
+
+        {uploadQueue.length > 0 && (() => {
+          const failedCount = uploadQueue.filter((q) => q.status === "error").length;
+          const pct = uploadProgress && uploadProgress.total > 0
+            ? Math.round((uploadProgress.done / uploadProgress.total) * 100)
+            : 0;
+          return (
+            <section className="admin-upload-queue">
+              <div className="admin-upload-queue-header">
+                <span>
+                  {uploading
+                    ? `Uploading batch (${uploadProgress?.done ?? 0}/${uploadProgress?.total ?? uploadQueue.length})…`
+                    : failedCount > 0
+                    ? `Upload finished with ${failedCount} failure${failedCount === 1 ? "" : "s"}`
+                    : `Uploaded ${uploadQueue.length} sheet${uploadQueue.length === 1 ? "" : "s"}`}
+                </span>
+                <div className="admin-upload-queue-actions">
+                  {!uploading && failedCount > 0 && (
+                    <button type="button" className="btn-chip" onClick={handleRetryFailed}>
+                      <RefreshCw size={12} /> Retry Failed ({failedCount})
+                    </button>
+                  )}
+                  {!uploading && (
+                    <button
+                      type="button"
+                      className="btn-chip"
+                      onClick={() => {
+                        setUploadQueue([]);
+                        setUploadProgress(null);
+                      }}
+                    >
+                      Dismiss
+                    </button>
+                  )}
+                </div>
+              </div>
+              {uploading && (
+                <div className="admin-upload-progress-track">
+                  <div className="admin-upload-progress-fill" style={{ width: `${pct}%` }} />
+                </div>
+              )}
+              <ul className="admin-upload-queue-list">
+                {uploadQueue.map((entry) => (
+                  <li key={entry.fileName} className={`is-${entry.status}`}>
+                    <span className="admin-upload-file">{entry.fileName}</span>
+                    <span className="admin-upload-state">
+                      {entry.status === "done"
+                        ? "Published"
+                        : entry.status === "uploading"
+                        ? "Uploading…"
+                        : entry.status === "pending"
+                        ? "Queued"
+                        : entry.error || "Failed"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })()}
 
         {/* Published Catalog */}
         <section className="admin-catalog-card">
@@ -493,6 +783,15 @@ export const AdminPage: React.FC = () => {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
+              <button
+                type="button"
+                className="btn-chip"
+                disabled={syncingCatalog || uploading}
+                onClick={() => void handleRebuildCatalog()}
+                title="Rebuild catalog index from stored sheet files"
+              >
+                <RefreshCw size={12} className={syncingCatalog ? "spin" : ""} /> Sync Catalog
+              </button>
               <button
                 type="button"
                 className="btn-chip"

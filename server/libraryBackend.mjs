@@ -136,6 +136,7 @@ function readBody(req, maxBytes = MAX_UPLOAD_BYTES + 256 * 1024) {
 function sendJson(res, status, payload) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
   res.end(JSON.stringify(payload));
 }
 
@@ -174,7 +175,8 @@ export function createLibraryMiddleware(options = {}) {
 
   const isVercelEnv = Boolean(process.env.VERCEL);
   const hasBlobToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-  const storageMode = hasBlobToken
+  const injectedBlobSdk = options.blobSdk || null;
+  const storageMode = injectedBlobSdk || hasBlobToken
     ? "vercel-blob"
     : isVercelEnv
     ? "readonly-vercel"
@@ -203,41 +205,139 @@ export function createLibraryMiddleware(options = {}) {
 
   let blobModulePromise = null;
   async function getBlobSdk() {
+    if (injectedBlobSdk) return injectedBlobSdk;
     if (!blobModulePromise) {
       blobModulePromise = import("@vercel/blob");
     }
     return blobModulePromise;
   }
 
-  async function readBlobText(url) {
-    const resp = await fetch(url, { cache: "no-store" });
+  // Serialize catalog-mutating operations on a warm serverless/dev instance
+  let catalogQueue = Promise.resolve();
+  function enqueueCatalogOp(fn) {
+    const next = catalogQueue.then(fn, fn);
+    catalogQueue = next.catch(() => {});
+    return next;
+  }
+
+  function isCatalogPath(pathname) {
+    return (
+      pathname === BLOB_CATALOG_PATH ||
+      (pathname.startsWith(`${BLOB_PREFIX}_catalog-`) && pathname.endsWith(".json"))
+    );
+  }
+
+  async function listAllBlobs(prefix) {
+    const { list } = await getBlobSdk();
+    const all = [];
+    let cursor;
+    do {
+      const page = await list({
+        prefix,
+        limit: 1000,
+        ...(cursor ? { cursor } : {}),
+      });
+      if (Array.isArray(page?.blobs)) {
+        all.push(...page.blobs);
+      }
+      cursor = page?.hasMore ? page.cursor : undefined;
+    } while (cursor);
+    return all;
+  }
+
+  async function readBlobText(url, cacheBust) {
+    const targetUrl = cacheBust
+      ? `${url}${url.includes("?") ? "&" : "?"}v=${encodeURIComponent(String(cacheBust))}`
+      : url;
+    const resp = await fetch(targetUrl, { cache: "no-store" });
     if (!resp.ok) throw new Error(`Blob fetch failed (${resp.status})`);
     return resp.text();
   }
 
-  async function readBlobCatalog() {
-    const { list, put } = await getBlobSdk();
-    const listed = await list({ prefix: BLOB_PREFIX, limit: 500 });
-    const catalogBlob = listed.blobs.find((b) => b.pathname === BLOB_CATALOG_PATH);
+  async function saveBlobCatalog(items, oldCatalogBlobs = []) {
+    const { put, del } = await getBlobSdk();
+    const sorted = [...items].sort((a, b) => Number(b.modifiedMs) - Number(a.modifiedMs));
+    const versionedPath = `${BLOB_PREFIX}_catalog-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.json`;
+    await put(versionedPath, JSON.stringify(sorted), {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      cacheControlMaxAge: 0,
+      contentType: "application/json; charset=utf-8",
+    });
 
-    if (catalogBlob) {
+    // Best-effort cleanup of superseded catalog snapshots
+    const staleUrls = (oldCatalogBlobs || [])
+      .map((b) => (typeof b === "string" ? b : b?.url))
+      .filter(Boolean);
+    if (staleUrls.length > 0 && typeof del === "function") {
       try {
-        const raw = await readBlobText(catalogBlob.url);
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+        await del(staleUrls);
       } catch {
-        // rebuild catalog below if malformed
+        // non-fatal; newest snapshot is already live
       }
     }
+    return sorted;
+  }
 
-    // Build catalog from existing sheet blobs, or seed from bundled shared-library/ if completely empty
-    const sheetBlobs = listed.blobs.filter(
-      (b) => b.pathname.startsWith(BLOB_PREFIX) && b.pathname !== BLOB_CATALOG_PATH
-    );
+  async function mapWithConcurrency(arr, limit, worker) {
+    const results = new Array(arr.length);
+    let idx = 0;
+    const count = Math.max(1, Math.min(limit, arr.length));
+    const runners = Array.from({ length: count }, async () => {
+      while (idx < arr.length) {
+        const cur = idx++;
+        results[cur] = await worker(arr[cur], cur);
+      }
+    });
+    await Promise.all(runners);
+    return results;
+  }
 
-    const items = [];
+  async function readBlobCatalog({ forceRebuild = false, returnBlobs = false } = {}) {
+    const { put } = await getBlobSdk();
+    const listed = await listAllBlobs(BLOB_PREFIX);
+    const catalogBlobs = listed
+      .filter((b) => isCatalogPath(b.pathname))
+      .sort((a, b) => new Date(b.uploadedAt || 0).getTime() - new Date(a.uploadedAt || 0).getTime());
+
+    const sheetBlobs = [];
+    for (const blob of listed) {
+      if (!blob.pathname.startsWith(BLOB_PREFIX) || isCatalogPath(blob.pathname)) continue;
+      const rawName = blob.pathname.slice(BLOB_PREFIX.length);
+      const safeName = sanitizeSheetFileName(rawName);
+      if (!safeName) continue;
+      sheetBlobs.push({ blob, fileName: safeName });
+    }
+
+    const catalogMap = new Map();
+    let dirty = false;
+
+    if (!forceRebuild && catalogBlobs.length > 0) {
+      const newest = catalogBlobs[0];
+      try {
+        const raw = await readBlobText(newest.url, newest.uploadedAt || newest.pathname);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          for (const entry of parsed) {
+            if (entry && typeof entry.id === "string") {
+              catalogMap.set(entry.id, entry);
+            }
+          }
+        } else {
+          dirty = true;
+        }
+      } catch {
+        dirty = true;
+      }
+    } else {
+      dirty = true;
+    }
+
+    // Seed from bundled shared-library/ only if the store has zero sheet blobs
     if (sheetBlobs.length === 0 && fs.existsSync(sharedLibraryDir)) {
       const bundled = listFolderScores(sharedLibraryDir, sharedLibraryDir);
+      const seeded = [];
       for (const bItem of bundled.items) {
         try {
           const text = fs.readFileSync(bItem.filePath, "utf-8");
@@ -247,54 +347,73 @@ export function createLibraryMiddleware(options = {}) {
             access: "public",
             addRandomSuffix: false,
             allowOverwrite: true,
+            cacheControlMaxAge: 60,
             contentType: safeName.toLowerCase().endsWith(".json")
               ? "application/json; charset=utf-8"
               : "application/xml; charset=utf-8",
           });
           const { filePath: _omit, ...pub } = bItem;
-          items.push(pub);
+          seeded.push(pub);
         } catch {
           // ignore seed errors
         }
       }
-    } else {
-      for (const blob of sheetBlobs) {
-        const fileName = blob.pathname.slice(BLOB_PREFIX.length);
-        try {
-          const text = await readBlobText(blob.url);
-          const meta = parseSheetMetadata(
-            fileName,
-            text,
-            new Date(blob.uploadedAt).getTime(),
-            blob.size
-          );
-          items.push(meta);
-        } catch {
-          // skip unreadable blob
-        }
+      if (seeded.length > 0) {
+        const saved = await saveBlobCatalog(seeded, catalogBlobs);
+        return returnBlobs ? { items: saved, catalogBlobs: [] } : saved;
       }
     }
 
-    items.sort((a, b) => Number(b.modifiedMs) - Number(a.modifiedMs));
-    await put(BLOB_CATALOG_PATH, JSON.stringify(items), {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json; charset=utf-8",
-    });
-    return items;
-  }
+    // Reconcile catalog entries against strongly consistent sheetBlobs
+    const presentIds = new Set(sheetBlobs.map((s) => s.fileName));
+    for (const id of Array.from(catalogMap.keys())) {
+      if (!presentIds.has(id)) {
+        catalogMap.delete(id);
+        dirty = true;
+      }
+    }
 
-  async function saveBlobCatalog(items) {
-    const { put } = await getBlobSdk();
-    const sorted = [...items].sort((a, b) => Number(b.modifiedMs) - Number(a.modifiedMs));
-    await put(BLOB_CATALOG_PATH, JSON.stringify(sorted), {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json; charset=utf-8",
+    const toFetch = sheetBlobs.filter(({ blob, fileName }) => {
+      if (forceRebuild) return true;
+      const existing = catalogMap.get(fileName);
+      if (!existing) return true;
+      const uploadedMs = new Date(blob.uploadedAt || 0).getTime();
+      if (uploadedMs > Number(existing.modifiedMs || 0) + 2000) return true;
+      if (typeof blob.size === "number" && typeof existing.sizeBytes === "number" && blob.size !== existing.sizeBytes) {
+        return true;
+      }
+      return false;
     });
-    return sorted;
+
+    if (toFetch.length > 0) {
+      dirty = true;
+      await mapWithConcurrency(toFetch, 4, async ({ blob, fileName }) => {
+        try {
+          const text = await readBlobText(blob.url, blob.uploadedAt || blob.size);
+          const meta = parseSheetMetadata(
+            fileName,
+            text,
+            new Date(blob.uploadedAt || Date.now()).getTime(),
+            typeof blob.size === "number" ? blob.size : Buffer.byteLength(text, "utf-8")
+          );
+          catalogMap.set(fileName, meta);
+        } catch {
+          // keep previous entry if any, otherwise skip unreadable blob
+        }
+      });
+    }
+
+    let items = Array.from(catalogMap.values()).sort(
+      (a, b) => Number(b.modifiedMs) - Number(a.modifiedMs)
+    );
+
+    const hasLegacyOnly = catalogBlobs.length === 1 && catalogBlobs[0].pathname === BLOB_CATALOG_PATH;
+    if (dirty || forceRebuild || hasLegacyOnly || catalogBlobs.length > 1) {
+      items = await saveBlobCatalog(items, catalogBlobs);
+      return returnBlobs ? { items, catalogBlobs: [] } : items;
+    }
+
+    return returnBlobs ? { items, catalogBlobs } : items;
   }
 
   function signToken(expMs) {
@@ -383,7 +502,7 @@ export function createLibraryMiddleware(options = {}) {
             if (!match) {
               return sendJson(res, 404, { error: "Sheet not found in shared library" });
             }
-            const content = await readBlobText(match.url);
+            const content = await readBlobText(match.url, match.uploadedAt || match.size);
             return sendJson(res, 200, {
               id: safeName,
               fileName: safeName,
@@ -437,6 +556,25 @@ export function createLibraryMiddleware(options = {}) {
           });
         }
 
+        if (req.method === "POST" && url.pathname === "/api/admin/rebuild-catalog") {
+          if (!verifyAuthHeader(req)) {
+            return sendJson(res, 401, { error: "Admin authentication required" });
+          }
+          if (storageMode === "readonly-vercel") {
+            return sendJson(res, 503, {
+              error:
+                "Vercel serverless disk is read-only. Connect a Vercel Blob Store (Storage → Blob) in your Vercel project to sync uploads.",
+            });
+          }
+          if (storageMode === "vercel-blob") {
+            const items = await enqueueCatalogOp(() => readBlobCatalog({ forceRebuild: true }));
+            return sendJson(res, 200, { items, total: items.length, rebuilt: true });
+          }
+          const listed = listFolderScores(sharedLibraryDir, sharedLibraryDir);
+          const publicItems = listed.items.map(({ filePath: _omit, ...rest }) => rest);
+          return sendJson(res, 200, { items: publicItems, total: publicItems.length, rebuilt: true });
+        }
+
         if (req.method === "POST" && url.pathname === "/api/admin/upload") {
           if (!verifyAuthHeader(req)) {
             return sendJson(res, 401, { error: "Admin authentication required" });
@@ -450,56 +588,144 @@ export function createLibraryMiddleware(options = {}) {
 
           const raw = await readBody(req);
           const body = JSON.parse(raw || "{}");
-          const safeName = sanitizeSheetFileName(body.fileName);
-          if (!safeName) {
-            return sendJson(res, 400, {
-              error: "Invalid file name. Only .fnote.json, .json, .musicxml, and .xml files are allowed.",
-            });
-          }
-          const content = typeof body.content === "string" ? body.content : "";
-          if (!content.trim()) {
-            return sendJson(res, 400, { error: "Uploaded file is empty" });
+          const isBatch = Array.isArray(body.files);
+          const entries = isBatch ? body.files : [{ fileName: body.fileName, content: body.content }];
+
+          if (entries.length === 0) {
+            return sendJson(res, 400, { error: "No files provided for upload" });
           }
 
-          const byteLen = Buffer.byteLength(content, "utf-8");
-          if (byteLen > MAX_UPLOAD_BYTES) {
-            return sendJson(res, 413, { error: "Sheet file exceeds 5 MB limit" });
+          const valid = [];
+          const errors = [];
+
+          for (const entry of entries) {
+            const rawName = String(entry?.fileName || "untitled");
+            const safeName = sanitizeSheetFileName(rawName);
+            if (!safeName) {
+              errors.push({
+                fileName: rawName,
+                error: "Invalid file name. Only .fnote.json, .json, .musicxml, and .xml files are allowed.",
+              });
+              continue;
+            }
+            const content = typeof entry?.content === "string" ? entry.content : "";
+            if (!content.trim()) {
+              errors.push({ fileName: safeName, error: "Uploaded file is empty" });
+              continue;
+            }
+            const byteLen = Buffer.byteLength(content, "utf-8");
+            if (byteLen > MAX_UPLOAD_BYTES) {
+              errors.push({
+                fileName: safeName,
+                status: 413,
+                error: "Sheet file exceeds 5 MB limit",
+              });
+              continue;
+            }
+            try {
+              const meta = parseSheetMetadata(safeName, content, Date.now(), byteLen);
+              valid.push({ safeName, content, meta });
+            } catch (err) {
+              errors.push({
+                fileName: safeName,
+                error: err instanceof Error ? err.message : "Invalid sheet file",
+              });
+            }
           }
-          let meta;
-          try {
-            meta = parseSheetMetadata(safeName, content, Date.now(), byteLen);
-          } catch (err) {
-            return sendJson(res, 400, {
-              error: err instanceof Error ? err.message : "Invalid sheet file",
+
+          // Preserve exact single-file error codes/payloads for backward compatibility
+          if (!isBatch && valid.length === 0) {
+            const firstErr = errors[0];
+            return sendJson(res, firstErr?.status || 400, {
+              error: firstErr?.error || "Invalid sheet file",
             });
           }
 
           if (storageMode === "vercel-blob") {
             const { put } = await getBlobSdk();
-            await put(`${BLOB_PREFIX}${safeName}`, content, {
-              access: "public",
-              addRandomSuffix: false,
-              allowOverwrite: true,
-              contentType: safeName.toLowerCase().endsWith(".json")
-                ? "application/json; charset=utf-8"
-                : "application/xml; charset=utf-8",
+            const uploadedMetas = [];
+
+            await mapWithConcurrency(valid, 3, async (item) => {
+              try {
+                await put(`${BLOB_PREFIX}${item.safeName}`, item.content, {
+                  access: "public",
+                  addRandomSuffix: false,
+                  allowOverwrite: true,
+                  cacheControlMaxAge: 60,
+                  contentType: item.safeName.toLowerCase().endsWith(".json")
+                    ? "application/json; charset=utf-8"
+                    : "application/xml; charset=utf-8",
+                });
+                uploadedMetas.push(item.meta);
+              } catch (err) {
+                errors.push({
+                  fileName: item.safeName,
+                  error: err instanceof Error ? err.message : "Blob upload failed",
+                });
+              }
             });
-            const current = await readBlobCatalog();
-            const updated = [...current.filter((it) => it.id !== safeName), meta];
-            await saveBlobCatalog(updated);
-            return sendJson(res, 200, { item: meta });
+
+            if (!isBatch && uploadedMetas.length === 0) {
+              return sendJson(res, 502, {
+                error: errors[0]?.error || "Blob upload failed",
+              });
+            }
+
+            const catalog = await enqueueCatalogOp(async () => {
+              const { items: current, catalogBlobs } = await readBlobCatalog({ returnBlobs: true });
+              const mergedMap = new Map(current.map((it) => [it.id, it]));
+              for (const meta of uploadedMetas) {
+                mergedMap.set(meta.id, meta);
+              }
+              return saveBlobCatalog(Array.from(mergedMap.values()), catalogBlobs);
+            });
+
+            const cleanErrors = errors.map(({ fileName, error }) => ({ fileName, error }));
+            if (isBatch) {
+              return sendJson(res, 200, {
+                items: uploadedMetas,
+                errors: cleanErrors,
+                catalog,
+              });
+            }
+            return sendJson(res, 200, { item: uploadedMetas[0], catalog });
           }
 
           fs.mkdirSync(sharedLibraryDir, { recursive: true });
-          const target = resolveSafeSharedFile(safeName);
-          if (!target) {
-            return sendJson(res, 400, { error: "Invalid file path" });
+          const uploadedMetas = [];
+          for (const item of valid) {
+            const target = resolveSafeSharedFile(item.safeName);
+            if (!target) {
+              errors.push({ fileName: item.safeName, error: "Invalid file path" });
+              continue;
+            }
+            try {
+              fs.writeFileSync(target.fullPath, item.content, "utf-8");
+              const stat = fs.statSync(target.fullPath);
+              uploadedMetas.push({
+                ...item.meta,
+                modifiedMs: Math.round(stat.mtimeMs),
+                sizeBytes: stat.size,
+              });
+            } catch (err) {
+              errors.push({
+                fileName: item.safeName,
+                error: err instanceof Error ? err.message : "Write failed",
+              });
+            }
           }
-          fs.writeFileSync(target.fullPath, content, "utf-8");
-          const stat = fs.statSync(target.fullPath);
-          return sendJson(res, 200, {
-            item: { ...meta, modifiedMs: Math.round(stat.mtimeMs), sizeBytes: stat.size },
-          });
+
+          if (!isBatch && uploadedMetas.length === 0) {
+            return sendJson(res, 400, { error: errors[0]?.error || "Write failed" });
+          }
+
+          const listed = listFolderScores(sharedLibraryDir, sharedLibraryDir);
+          const catalog = listed.items.map(({ filePath: _omit, ...rest }) => rest);
+          const cleanErrors = errors.map(({ fileName, error }) => ({ fileName, error }));
+          if (isBatch) {
+            return sendJson(res, 200, { items: uploadedMetas, errors: cleanErrors, catalog });
+          }
+          return sendJson(res, 200, { item: uploadedMetas[0], catalog });
         }
 
         if (req.method === "DELETE" && url.pathname === "/api/admin/sheet") {
@@ -528,8 +754,13 @@ export function createLibraryMiddleware(options = {}) {
               return sendJson(res, 404, { error: "Sheet not found" });
             }
             await del(match.url);
-            const current = await readBlobCatalog();
-            await saveBlobCatalog(current.filter((it) => it.id !== safeName));
+            await enqueueCatalogOp(async () => {
+              const { items: current, catalogBlobs } = await readBlobCatalog({ returnBlobs: true });
+              await saveBlobCatalog(
+                current.filter((it) => it.id !== safeName),
+                catalogBlobs
+              );
+            });
             return sendJson(res, 200, { deleted: safeName });
           }
 

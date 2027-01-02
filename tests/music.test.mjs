@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
+import { createLibraryMiddleware } from "../server/libraryBackend.mjs";
 
 const require = createRequire(import.meta.url);
 const outDir = process.env.FNOTE_TEST_OUT || path.resolve("node_modules/.cache/fnote-tests");
@@ -1457,5 +1459,232 @@ describe("practiceDrills.ts", () => {
       null
     );
     assert.equal(buildWeakNotePrescription(sampleReport({ mode: "guitar" })), null);
+  });
+});
+
+describe("libraryBackend.mjs", () => {
+  const makeScoreJson = (id, title) =>
+    JSON.stringify({
+      version: 1,
+      id,
+      title,
+      subtitle: "",
+      composer: "",
+      arranger: "FNote Studio",
+      instrument: "ocarina-12",
+      instrumentKey: "AC",
+      tempo: 100,
+      timeSignature: { beats: 4, beatValue: 4 },
+      keyFifths: 0,
+      measures: [
+        {
+          id: `${id}-m1`,
+          notes: [{ id: `${id}-n1`, midi: 72, isRest: false, duration: "whole" }],
+        },
+      ],
+    });
+
+  async function callMiddleware(mw, method, url, { body, token } = {}) {
+    const headers = {};
+    if (token) headers.authorization = `Bearer ${token}`;
+    if (body !== undefined) headers["content-type"] = "application/json";
+    const req = { method, url, headers, body };
+    let statusCode = 200;
+    const resHeaders = {};
+    let rawOut = "";
+    const res = {
+      set statusCode(v) { statusCode = v; },
+      get statusCode() { return statusCode; },
+      setHeader(k, v) { resHeaders[String(k).toLowerCase()] = v; },
+      end(chunk = "") { rawOut += String(chunk); },
+    };
+    await mw(req, res, () => {
+      statusCode = 404;
+      rawOut = JSON.stringify({ error: "next" });
+    });
+    return {
+      status: statusCode,
+      headers: resHeaders,
+      json: rawOut ? JSON.parse(rawOut) : null,
+    };
+  }
+
+  it("handles local-disk batch uploads with partial validation errors and no-store headers", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fnote-lib-local-"));
+    try {
+      const mw = createLibraryMiddleware({
+        rootDir: tmpDir,
+        sharedLibraryDir: path.join(tmpDir, "shared"),
+        enableLocalLibraryApi: false,
+      });
+
+      const login = await callMiddleware(mw, "POST", "/api/admin/login", {
+        body: { password: "fnote-admin" },
+      });
+      assert.equal(login.status, 200);
+      assert.equal(login.headers["cache-control"], "no-store");
+      const token = login.json.token;
+
+      const batch = [
+        { fileName: "song-1.fnote.json", content: makeScoreJson("s1", "Song 1") },
+        { fileName: "song-2.fnote.json", content: makeScoreJson("s2", "Song 2") },
+        { fileName: "song-3.fnote.json", content: makeScoreJson("s3", "Song 3") },
+        { fileName: "song-4.fnote.json", content: makeScoreJson("s4", "Song 4") },
+        { fileName: "song-5.fnote.json", content: makeScoreJson("s5", "Song 5") },
+        { fileName: "bad.fnote.json", content: "{not json" },
+      ];
+      const up = await callMiddleware(mw, "POST", "/api/admin/upload", {
+        token,
+        body: { files: batch },
+      });
+      assert.equal(up.status, 200);
+      assert.equal(up.headers["cache-control"], "no-store");
+      assert.equal(up.json.items.length, 5);
+      assert.equal(up.json.errors.length, 1);
+      assert.equal(up.json.errors[0].fileName, "bad.fnote.json");
+
+      const list = await callMiddleware(mw, "GET", "/api/shared-library/list");
+      assert.equal(list.status, 200);
+      assert.equal(list.headers["cache-control"], "no-store");
+      const names = list.json.items.map((x) => x.fileName);
+      for (let i = 1; i <= 5; i++) {
+        assert.ok(names.includes(`song-${i}.fnote.json`), `missing song-${i}.fnote.json`);
+      }
+
+      // Backward-compatible single-file upload
+      const single = await callMiddleware(mw, "POST", "/api/admin/upload", {
+        token,
+        body: { fileName: "single.fnote.json", content: makeScoreJson("single", "Single") },
+      });
+      assert.equal(single.status, 200);
+      assert.equal(single.json.item.fileName, "single.fnote.json");
+      assert.ok(single.json.catalog.some((x) => x.fileName === "single.fnote.json"));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves all sheets on Vercel Blob under stale CDN caching, concurrency & rebuild-catalog", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fnote-lib-blob-"));
+    const realFetch = globalThis.fetch;
+    try {
+      const blobs = new Map(); // pathname -> { pathname, url, size, uploadedAt, content }
+      const cdnCache = new Map(); // url (without query) -> first-ever written content (simulates stale CDN!)
+      let tick = Date.now();
+
+      const mockBlobSdk = {
+        async put(pathname, content) {
+          tick += 10;
+          const url = `https://blob.test/${pathname}`;
+          const buf = Buffer.from(String(content), "utf-8");
+          blobs.set(pathname, {
+            pathname,
+            url,
+            size: buf.length,
+            uploadedAt: new Date(tick).toISOString(),
+            content: String(content),
+          });
+          // Simulate stale edge CDN caching on overwritten URLs!
+          if (!cdnCache.has(url)) {
+            cdnCache.set(url, String(content));
+          }
+          return { pathname, url };
+        },
+        async list({ prefix = "" } = {}) {
+          const matched = Array.from(blobs.values())
+            .filter((b) => b.pathname.startsWith(prefix))
+            .map(({ content: _omit, ...meta }) => meta);
+          return { blobs: matched, hasMore: false };
+        },
+        async del(urls) {
+          const arr = Array.isArray(urls) ? urls : [urls];
+          for (const u of arr) {
+            for (const [k, v] of blobs.entries()) {
+              if (v.url === u) blobs.delete(k);
+            }
+          }
+        },
+      };
+
+      globalThis.fetch = async (urlStr) => {
+        const cleanUrl = String(urlStr).split("?")[0];
+        if (cleanUrl.startsWith("https://blob.test/")) {
+          const text = cdnCache.get(cleanUrl);
+          if (text === undefined) return new Response("Not Found", { status: 404 });
+          return new Response(text, { status: 200 });
+        }
+        return realFetch(urlStr);
+      };
+
+      const mw = createLibraryMiddleware({
+        rootDir: tmpDir,
+        sharedLibraryDir: path.join(tmpDir, "empty-shared"),
+        enableLocalLibraryApi: false,
+        blobSdk: mockBlobSdk,
+      });
+
+      const login = await callMiddleware(mw, "POST", "/api/admin/login", {
+        body: { password: "fnote-admin" },
+      });
+      const token = login.json.token;
+
+      // Upload 2 sequentially, 2 concurrently, and 3 in one batch = 7 sheets total
+      await callMiddleware(mw, "POST", "/api/admin/upload", {
+        token,
+        body: { fileName: "seq-1.fnote.json", content: makeScoreJson("seq1", "Seq 1") },
+      });
+      await callMiddleware(mw, "POST", "/api/admin/upload", {
+        token,
+        body: { fileName: "seq-2.fnote.json", content: makeScoreJson("seq2", "Seq 2") },
+      });
+      await Promise.all([
+        callMiddleware(mw, "POST", "/api/admin/upload", {
+          token,
+          body: { fileName: "par-1.fnote.json", content: makeScoreJson("par1", "Par 1") },
+        }),
+        callMiddleware(mw, "POST", "/api/admin/upload", {
+          token,
+          body: { fileName: "par-2.fnote.json", content: makeScoreJson("par2", "Par 2") },
+        }),
+      ]);
+      const batchRes = await callMiddleware(mw, "POST", "/api/admin/upload", {
+        token,
+        body: {
+          files: [
+            { fileName: "bat-1.fnote.json", content: makeScoreJson("bat1", "Bat 1") },
+            { fileName: "bat-2.fnote.json", content: makeScoreJson("bat2", "Bat 2") },
+            { fileName: "bat-3.fnote.json", content: makeScoreJson("bat3", "Bat 3") },
+          ],
+        },
+      });
+      assert.equal(batchRes.status, 200);
+      assert.equal(batchRes.json.items.length, 3);
+      assert.equal(batchRes.json.errors.length, 0);
+
+      const list1 = await callMiddleware(mw, "GET", "/api/shared-library/list");
+      const names1 = new Set(list1.json.items.map((x) => x.fileName));
+      for (const expected of [
+        "seq-1.fnote.json",
+        "seq-2.fnote.json",
+        "par-1.fnote.json",
+        "par-2.fnote.json",
+        "bat-1.fnote.json",
+        "bat-2.fnote.json",
+        "bat-3.fnote.json",
+      ]) {
+        assert.ok(names1.has(expected), `missing ${expected} in catalog`);
+      }
+
+      // Add an orphaned sheet blob directly (outside catalog) and verify rebuild-catalog recovers it
+      await mockBlobSdk.put("fnote-sheets/orphan.fnote.json", makeScoreJson("orphan", "Orphan"));
+      const rebuilt = await callMiddleware(mw, "POST", "/api/admin/rebuild-catalog", { token });
+      assert.equal(rebuilt.status, 200);
+      assert.equal(rebuilt.json.rebuilt, true);
+      assert.ok(rebuilt.json.items.some((x) => x.fileName === "orphan.fnote.json"));
+      assert.equal(rebuilt.json.items.length, 8);
+    } finally {
+      globalThis.fetch = realFetch;
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });
