@@ -649,10 +649,10 @@ describe("theory.ts", () => {
       spec.checkFn(score);
     }
 
-    // All score IDs across scores/ must remain globally unique (29 total)
+    // All score IDs across scores/ must remain globally unique (31 total)
     const ids = new Map();
     const scoreFiles = fs.readdirSync(path.resolve("scores")).filter((f) => f.endsWith(".fnote.json"));
-    assert.equal(scoreFiles.length, 29);
+    assert.equal(scoreFiles.length, 31);
     for (const f of scoreFiles) {
       const id = JSON.parse(fs.readFileSync(path.resolve("scores", f), "utf8")).id;
       assert.ok(!ids.has(id), `Duplicate score id "${id}" in ${ids.get(id)} and ${f}`);
@@ -847,6 +847,117 @@ describe("theory.ts", () => {
       if (minTies[file]) {
         assert.ok(ties >= minTies[file], `${file}: expected >= ${minTies[file]} ties, got ${ties}`);
       }
+    }
+  });
+
+  it("validates Remembering Yu'er (12-BC) & Snow Flower (Triple AC)", () => {
+    const specs = [
+      {
+        file: "ru-yi-yu-er-qu-12bc.fnote.json",
+        instrument: "ocarina-12",
+        key: "BC",
+        mode: "transposing",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: 1,
+        bars: 30,
+        checkFn: (score) => {
+          assert.equal(score.measures[0].multiRest, 4);
+          assert.equal(score.measures[17].multiRest, 4);
+          assert.ok(score.measures.some((m) => m.notes.some((ev) => ev.graceNotes?.length)));
+          assert.ok(score.measures.some((m) => m.notes.some((ev) => ev.fermata)));
+        },
+      },
+      {
+        file: "snow-flower-triple-ac.fnote.json",
+        instrument: "ocarina-triple",
+        key: "AC",
+        mode: "transposing",
+        timeSignature: { beats: 4, beatValue: 4 },
+        keyFifths: -1,
+        bars: 61,
+        checkFn: (score) => {
+          assert.equal(expandPlaybackOrder(score.measures, 0).length, 96);
+          assert.deepEqual(score.measures[17].timeSignature, { beats: 2, beatValue: 4 });
+          assert.ok(score.measures.some((m) => m.marker === "segno"));
+          assert.ok(score.measures.some((m) => m.jump === "to-coda"));
+          assert.ok(score.measures.some((m) => m.jump === "ds-coda"));
+          assert.ok(score.measures.some((m) => m.marker === "coda"));
+          const ch2Midis = new Set();
+          let hasTuplet3 = false;
+          for (const m of score.measures) {
+            for (const ev of m.notes) {
+              if (ev.tuplet === 3) hasTuplet3 = true;
+              if (!ev.isRest && ev.midi !== null) {
+                const f = getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode);
+                if (f?.chamber === 2) ch2Midis.add(ev.midi);
+              }
+            }
+          }
+          assert.ok(hasTuplet3, "Snow Flower should include triplet embellishments");
+          assert.ok(ch2Midis.has(89) && ch2Midis.has(91) && ch2Midis.has(93));
+        },
+      },
+    ];
+
+    for (const spec of specs) {
+      const score = JSON.parse(fs.readFileSync(path.resolve("scores", spec.file), "utf8"));
+      assert.equal(score.instrument, spec.instrument, `${spec.file}: instrument`);
+      assert.equal(score.instrumentKey, spec.key, `${spec.file}: instrumentKey`);
+      assert.equal(score.notationMode, spec.mode, `${spec.file}: notationMode`);
+      assert.deepEqual(score.timeSignature, spec.timeSignature, `${spec.file}: timeSignature`);
+      assert.equal(score.keyFifths, spec.keyFifths, `${spec.file}: keyFifths`);
+      assert.equal(score.measures.length, spec.bars, `${spec.file}: bar count`);
+      assert.ok(score.arranger.includes("FNote Studio"), `${spec.file}: arranger credits FNote Studio`);
+
+      const mIds = new Set();
+      const nIds = new Set();
+      let activeBeats = spec.timeSignature.beats;
+      for (let idx = 0; idx < score.measures.length; idx++) {
+        const m = score.measures[idx];
+        assert.ok(!mIds.has(m.id), `${spec.file}: duplicate measure id ${m.id}`);
+        mIds.add(m.id);
+        if (m.timeSignature) activeBeats = m.timeSignature.beats;
+
+        const leadBeats = m.notes.reduce((sum, ev) => sum + getEventBeats(ev), 0);
+        assert.ok(
+          Math.abs(leadBeats - activeBeats) < 1e-6,
+          `${spec.file} B${idx + 1}: expected ${activeBeats} beats, got ${leadBeats}`
+        );
+
+        for (let ni = 0; ni < m.notes.length; ni++) {
+          const ev = m.notes[ni];
+          assert.ok(!nIds.has(ev.id), `${spec.file}: duplicate note id ${ev.id}`);
+          nIds.add(ev.id);
+          if (!m.isBackingOnly && !ev.isCue && !ev.isRest && ev.midi !== null) {
+            assert.ok(
+              getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode),
+              `${spec.file} B${idx + 1}: MIDI ${ev.midi} not playable`
+            );
+            for (const gm of ev.graceNotes ?? []) {
+              assert.ok(
+                getFingering(gm, score.instrument, score.instrumentKey, score.notationMode),
+                `${spec.file} B${idx + 1}: grace MIDI ${gm} not playable`
+              );
+            }
+          }
+          const next = ni + 1 < m.notes.length ? m.notes[ni + 1] : score.measures[idx + 1]?.notes?.[0];
+          if (ev.tied) {
+            assert.ok(
+              next && !ev.isRest && !next.isRest && ev.midi === next.midi,
+              `${spec.file} B${idx + 1}[${ni}]: dangling tie`
+            );
+          }
+          if (ni + 1 < m.notes.length) {
+            const nextInBar = m.notes[ni + 1];
+            assert.ok(
+              !(ev.slurStart && nextInBar.slurEnd && !ev.isRest && !nextInBar.isRest && ev.midi === nextInBar.midi),
+              `${spec.file} B${idx + 1}[${ni}]: same-pitch slur found`
+            );
+          }
+        }
+      }
+
+      spec.checkFn(score);
     }
   });
 });

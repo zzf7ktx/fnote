@@ -1,0 +1,1075 @@
+{
+  "version": 1,
+  "id": "ru-yi-yu-er-qu-12bc",
+  "title": "如忆玉儿曲 (Remembering Yu'er)",
+  "subtitle": "1=G 4/4 · 12孔BC低音陶笛 (G调指法 · 风雅陶笛 · 《轩辕剑之天之痕》)",
+  "composer": "吴欣睿 (Wu Xinrui / DOMO)",
+  "arranger": "风雅陶笛 / FNote Studio",
+  "instrument": "ocarina-12",
+  "instrumentKey": "BC",
+  "notationMode": "transposing",
+  "tempo": 72,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": 1,
+  "measures": [
+    {
+      "id": "ryye-m-1",
+      "notes": [
+        {
+          "id": "ryye-n-1",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "multiRest": 4,
+      "sectionLabel": "前奏 Intro",
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-2",
+      "notes": [
+        {
+          "id": "ryye-n-2",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "ryye-n-3",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-4",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-5",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-6",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-7",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-3",
+      "notes": [
+        {
+          "id": "ryye-n-8",
+          "midi": 78,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-9",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-10",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "ryye-m-4",
+      "notes": [
+        {
+          "id": "ryye-n-11",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-12",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-13",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-14",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-15",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-16",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-17",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-18",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C D"
+    },
+    {
+      "id": "ryye-m-5",
+      "notes": [
+        {
+          "id": "ryye-n-19",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-20",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-21",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-6",
+      "notes": [
+        {
+          "id": "ryye-n-22",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-23",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-24",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-25",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-26",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-27",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "ryye-m-7",
+      "notes": [
+        {
+          "id": "ryye-n-28",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "ryye-n-29",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "ryye-n-30",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-31",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "D G"
+    },
+    {
+      "id": "ryye-m-8",
+      "notes": [
+        {
+          "id": "ryye-n-32",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-33",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-34",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-35",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-36",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            76
+          ]
+        },
+        {
+          "id": "ryye-n-37",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "ryye-m-9",
+      "notes": [
+        {
+          "id": "ryye-n-38",
+          "midi": 76,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-10",
+      "notes": [
+        {
+          "id": "ryye-n-39",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            86
+          ]
+        },
+        {
+          "id": "ryye-n-40",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-41",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-42",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-43",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            86
+          ],
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-44",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "副歌 Chorus",
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-11",
+      "notes": [
+        {
+          "id": "ryye-n-45",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-46",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-47",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-48",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-49",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "D"
+    },
+    {
+      "id": "ryye-m-12",
+      "notes": [
+        {
+          "id": "ryye-n-50",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-51",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-52",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-53",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-54",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-55",
+          "midi": 86,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "ryye-n-56",
+          "midi": 88,
+          "isRest": false,
+          "duration": "sixteenth"
+        }
+      ],
+      "chord": "C Bm"
+    },
+    {
+      "id": "ryye-m-13",
+      "notes": [
+        {
+          "id": "ryye-n-57",
+          "midi": 86,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "ryye-n-58",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-14",
+      "notes": [
+        {
+          "id": "ryye-n-59",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-60",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-61",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-62",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-63",
+          "midi": 88,
+          "isRest": false,
+          "duration": "quarter",
+          "graceNotes": [
+            86
+          ],
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-64",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-15",
+      "notes": [
+        {
+          "id": "ryye-n-65",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-66",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-67",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-68",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-69",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "G"
+    },
+    {
+      "id": "ryye-m-16",
+      "notes": [
+        {
+          "id": "ryye-n-70",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-71",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-72",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-73",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-74",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "ryye-n-75",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Am D"
+    },
+    {
+      "id": "ryye-m-17",
+      "notes": [
+        {
+          "id": "ryye-n-76",
+          "midi": 78,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "ryye-n-77",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "graceNotes": [
+            81
+          ]
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "ryye-m-18",
+      "notes": [
+        {
+          "id": "ryye-n-78",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "multiRest": 4,
+      "sectionLabel": "间奏 Interlude",
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-19",
+      "notes": [
+        {
+          "id": "ryye-n-79",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-80",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-81",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-82",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-83",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-84",
+          "midi": 76,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-20",
+      "notes": [
+        {
+          "id": "ryye-n-85",
+          "midi": 78,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-86",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-87",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "ryye-m-21",
+      "notes": [
+        {
+          "id": "ryye-n-88",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-89",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-90",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-91",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-92",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-93",
+          "midi": 78,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-94",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-95",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "C D"
+    },
+    {
+      "id": "ryye-m-22",
+      "notes": [
+        {
+          "id": "ryye-n-96",
+          "midi": 83,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-97",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-98",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-23",
+      "notes": [
+        {
+          "id": "ryye-n-99",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-100",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-101",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-102",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth",
+          "graceNotes": [
+            81
+          ]
+        },
+        {
+          "id": "ryye-n-103",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-104",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "ryye-m-24",
+      "notes": [
+        {
+          "id": "ryye-n-105",
+          "midi": 83,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "ryye-n-106",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "ryye-n-107",
+          "midi": 79,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-108",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "D G"
+    },
+    {
+      "id": "ryye-m-25",
+      "notes": [
+        {
+          "id": "ryye-n-109",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-110",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-111",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-112",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-113",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "ryye-n-114",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "ryye-m-26",
+      "notes": [
+        {
+          "id": "ryye-n-115",
+          "midi": 76,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-116",
+          "midi": null,
+          "isRest": true,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-117",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Em"
+    },
+    {
+      "id": "ryye-m-27",
+      "notes": [
+        {
+          "id": "ryye-n-118",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-119",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-120",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-121",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-122",
+          "midi": 81,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "ryye-n-123",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Am"
+    },
+    {
+      "id": "ryye-m-28",
+      "notes": [
+        {
+          "id": "ryye-n-124",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-125",
+          "midi": 88,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-126",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-127",
+          "midi": 86,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-128",
+          "midi": 79,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "D G"
+    },
+    {
+      "id": "ryye-m-29",
+      "notes": [
+        {
+          "id": "ryye-n-129",
+          "midi": 83,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-130",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-131",
+          "midi": 81,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-132",
+          "midi": 79,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "ryye-n-133",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "ryye-n-134",
+          "midi": 78,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Bm"
+    },
+    {
+      "id": "ryye-m-30",
+      "notes": [
+        {
+          "id": "ryye-n-135",
+          "midi": 76,
+          "isRest": false,
+          "duration": "whole",
+          "graceNotes": [
+            78
+          ],
+          "fermata": true
+        }
+      ],
+      "barline": "final",
+      "sectionLabel": "尾奏 Outro",
+      "chord": "Em"
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": false,
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "guzheng",
+    "style": "arpeggio",
+    "volume": 0.6,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}
