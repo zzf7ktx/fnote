@@ -117,6 +117,7 @@ type ScheduledEvent =
       kind: "click";
       timeSec: number;
       accent: boolean;
+      isCountIn?: boolean;
     }
   | {
       kind: "cursor";
@@ -128,6 +129,11 @@ type ScheduledEvent =
 class WindSynthEngine {
   private ctx: AudioContext | null = null;
   private masterBus: GainNode | null = null;
+  private liveMetronomeEnabled: boolean = false;
+
+  public setLiveMetronome(enabled: boolean): void {
+    this.liveMetronomeEnabled = enabled;
+  }
   private guitarReverbByCtx: WeakMap<BaseAudioContext, GainNode> = new WeakMap();
   private pluckBufferCache: WeakMap<
     BaseAudioContext,
@@ -1704,6 +1710,7 @@ class WindSynthEngine {
     if (!this.isPausedFlag || !this.lastPlayScore) return false;
     const targetScore = overrideScore ?? this.lastPlayScore;
     const opts = { ...(this.lastPlayOptions ?? {}), ...(overrideOptions ?? {}) };
+    this.liveMetronomeEnabled = Boolean(opts.metronome);
     const resumeFrom = this.pausedAtSec;
     this.playScoreInternal(targetScore, opts, resumeFrom);
     return true;
@@ -1793,6 +1800,7 @@ class WindSynthEngine {
           kind: "click",
           timeSec: 0.04 + ci * initSecPerBeat,
           accent: ci === 0,
+          isCountIn: true,
         });
       }
     }
@@ -1837,15 +1845,13 @@ class WindSynthEngine {
         if (m.notes[0]) {
           events.push({ kind: "cursor", timeSec: measureStartSec, noteId: m.notes[0].id, track: "lead" });
         }
-        if (metronome) {
-          const totalClicks = Math.max(1, Math.round(totalRestBeats / beatUnitBeats));
-          for (let ci = 0; ci < totalClicks; ci++) {
-            events.push({
-              kind: "click",
-              timeSec: measureStartSec + ci * beatUnitBeats * secPerBeat,
-              accent: ci % activeTimeSig.beats === 0,
-            });
-          }
+        const totalClicks = Math.max(1, Math.round(totalRestBeats / beatUnitBeats));
+        for (let ci = 0; ci < totalClicks; ci++) {
+          events.push({
+            kind: "click",
+            timeSec: measureStartSec + ci * beatUnitBeats * secPerBeat,
+            accent: ci % activeTimeSig.beats === 0,
+          });
         }
         cursorSec = measureStartSec + restDurSec;
         continue;
@@ -1945,16 +1951,14 @@ class WindSynthEngine {
       const effSecPerBeat = measureDurSec / Math.max(0.25, measureBeats);
       cursorSec = measureEndSec;
 
-      // Metronome clicks synced to this measure's exact meter & tempo
-      if (metronome) {
-        const clicksInBar = Math.max(1, Math.round(measureBeats / beatUnitBeats));
-        for (let ci = 0; ci < clicksInBar; ci++) {
-          events.push({
-            kind: "click",
-            timeSec: measureStartSec + ci * beatUnitBeats * effSecPerBeat,
-            accent: ci === 0,
-          });
-        }
+      // Metronome clicks synced to this measure's exact meter & tempo (gated live at dispatch)
+      const clicksInBar = Math.max(1, Math.round(measureBeats / beatUnitBeats));
+      for (let ci = 0; ci < clicksInBar; ci++) {
+        events.push({
+          kind: "click",
+          timeSec: measureStartSec + ci * beatUnitBeats * effSecPerBeat,
+          accent: ci === 0,
+        });
       }
 
       // Queue chord backing events
@@ -2420,6 +2424,7 @@ class WindSynthEngine {
       onNoteChange,
       onComplete,
     } = options;
+    this.liveMetronomeEnabled = Boolean(metronome);
 
     const backing: BackingConfig = {
       ...DEFAULT_BACKING_CONFIG,
@@ -2530,7 +2535,9 @@ class WindSynthEngine {
               ev.volume
             );
           } else if (ev.kind === "click") {
-            this.triggerClickAt(ctx, bus, absTime, ev.accent);
+            if (ev.isCountIn || this.liveMetronomeEnabled) {
+              this.triggerClickAt(ctx, bus, absTime, ev.accent);
+            }
           } else if (ev.kind === "cursor") {
             const delayMs = Math.max(0, Math.round((absTime - ctx.currentTime) * 1000));
             const tid = window.setTimeout(() => {

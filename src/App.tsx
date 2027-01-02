@@ -235,6 +235,7 @@ export default function App() {
   const [abCountIn, setAbCountIn] = useState(true);
   const [abSpeedRamp, setAbSpeedRamp] = useState(false);
   const abLoopRunRef = useRef(0);
+  const lastPlayTapRef = useRef<{ measureId: string; ts: number } | null>(null);
   const [showSpotlightHud, setShowSpotlightHud] = useState(true);
   const [guitarPlayMode, setGuitarPlayMode] = useState(false);
   const [stageDualView, setStageDualView] = useState(false);
@@ -2336,6 +2337,45 @@ export default function App() {
         handleTogglePlay(false);
         return;
       }
+      // Hands-free Bluetooth pedal & global practice shortcuts
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.code === "Home") {
+          e.preventDefault();
+          handleRestartPlayback();
+          return;
+        }
+        if (e.code === "KeyM") {
+          e.preventDefault();
+          setMetronomeOn((v) => !v);
+          return;
+        }
+        if (appMode === "play" && (e.code === "PageDown" || e.code === "PageUp")) {
+          e.preventDefault();
+          const stage = document.querySelector(".sheet-stage") as HTMLElement | null;
+          if (stage) {
+            const delta = Math.round(stage.clientHeight * 0.72) * (e.code === "PageDown" ? 1 : -1);
+            stage.scrollBy({ top: delta, behavior: "smooth" });
+          }
+          return;
+        }
+        if (appMode === "play" && (e.code === "BracketLeft" || e.code === "BracketRight")) {
+          e.preventDefault();
+          const steps = [0.5, 0.75, 0.9, 1.0, 1.15];
+          const currIdx = steps.reduce(
+            (bestIdx, s, i) =>
+              Math.abs(s - practiceSpeed) < Math.abs(steps[bestIdx] - practiceSpeed) ? i : bestIdx,
+            3
+          );
+          const nextIdx =
+            e.code === "BracketRight"
+              ? Math.min(steps.length - 1, currIdx + 1)
+              : Math.max(0, currIdx - 1);
+          const nextSpeed = steps[nextIdx];
+          setPracticeSpeed(nextSpeed);
+          showToast(`Practice speed: ${Math.round(nextSpeed * 100)}%`);
+          return;
+        }
+      }
       // Disable editing shortcuts in Let's Play mode
       if (appMode === "play") return;
       if (e.key === "1") return setEntryDuration("whole");
@@ -2389,17 +2429,73 @@ export default function App() {
     handleDeleteNote,
     handlePreviewMidi,
     handleRedo,
+    handleRestartPlayback,
     handleTogglePlay,
     handleUndo,
     handleUpdateNote,
     insertEvent,
     navigateNote,
+    practiceSpeed,
     selectedMeasure,
     selectedNote,
     showAudioRecognizeModal,
     showChartModal,
     showQuickModal,
+    showToast,
   ]);
+
+  // Live metronome toggle during active playback (zero restart)
+  useEffect(() => {
+    synth.setLiveMetronome(metronomeOn && !rhythmSyncedMetro);
+  }, [metronomeOn, rhythmSyncedMetro]);
+
+  // Screen Wake Lock during active Play / Wait / Practice Coach sessions
+  useEffect(() => {
+    const wantLock =
+      !showCover &&
+      appMode === "play" &&
+      (isPlaying || waitModeActive || isCoachRecording);
+    if (!wantLock) return;
+
+    type WakeLockSentinelLike = { release: () => Promise<void> };
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
+    };
+    if (!nav.wakeLock) return;
+
+    let cancelled = false;
+    let sentinel: WakeLockSentinelLike | null = null;
+
+    const acquire = async () => {
+      try {
+        if (cancelled || document.visibilityState !== "visible") return;
+        const lock = await nav.wakeLock!.request("screen");
+        if (cancelled) {
+          void lock.release().catch(() => {});
+          return;
+        }
+        sentinel = lock;
+      } catch {
+        // Ignore on unsupported or blocked contexts
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void acquire();
+    };
+
+    void acquire();
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (sentinel) {
+        void sentinel.release().catch(() => {});
+        sentinel = null;
+      }
+    };
+  }, [appMode, isCoachRecording, isPlaying, showCover, waitModeActive]);
 
   const handleOpenFile = async () => {
     try {
@@ -4387,6 +4483,13 @@ export default function App() {
               svgRef={sheetSvgRef}
               onSelectNote={(measureId, noteId, track) => {
                 setSelection({ measureId, noteId, track });
+                if (isPlayMode && isPlaying && !isCoachRecording && !waitModeActive) {
+                  const idx = score.measures.findIndex((x) => x.id === measureId);
+                  if (idx >= 0) {
+                    startPlaybackFrom(idx);
+                    return;
+                  }
+                }
                 if (!isPlayMode) setInspectorTab("note");
                 const m = score.measures.find((x) => x.id === measureId);
                 const list = track === "backing" ? m?.backingNotes ?? [] : m?.notes ?? [];
@@ -4404,6 +4507,23 @@ export default function App() {
               }}
               onSelectMeasure={(measureId, track) => {
                 setSelection({ measureId, noteId: null, track });
+                if (isPlayMode && !isCoachRecording && !waitModeActive) {
+                  const idx = score.measures.findIndex((x) => x.id === measureId);
+                  if (idx >= 0) {
+                    if (isPlaying) {
+                      startPlaybackFrom(idx);
+                    } else {
+                      const now = Date.now();
+                      const last = lastPlayTapRef.current;
+                      if (last && last.measureId === measureId && now - last.ts <= 550) {
+                        lastPlayTapRef.current = null;
+                        startPlaybackFrom(idx);
+                      } else {
+                        lastPlayTapRef.current = { measureId, ts: now };
+                      }
+                    }
+                  }
+                }
               }}
               onStaffClickInsert={handleStaffClickInsert}
             />
