@@ -1,10 +1,11 @@
-import React, { useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import {
   ArrowDown,
   ArrowUp,
   AudioWaveform,
   Copy,
   Download,
+  FoldVertical,
   Guitar,
   Headphones,
   Mic,
@@ -14,6 +15,7 @@ import {
   Sparkles,
   Square,
   Trash2,
+  UnfoldVertical,
   Upload,
   Volume2,
   VolumeX,
@@ -43,6 +45,7 @@ import { getFingering } from "../music/fingerings";
 import { DEFAULT_BACKING_CONFIG } from "../music/chords";
 import { findBestEasyCapo } from "../music/guitarChords";
 import { getMaxBarsPerRow, KEY_SIGNATURES, spellMidiNote } from "../music/theory";
+import { previewRepeatTransform } from "../music/repeats";
 import { countOutOfRangeNotes, findBestAutoFitShift } from "../music/transpose";
 import { ExternalAudioMixMode, ExternalAudioTrackState } from "../audio/synth";
 import { FingeringDiagram } from "./FingeringDiagram";
@@ -90,6 +93,8 @@ interface InspectorPanelProps {
   onCompareMeasureAB?: (measureId: string) => void;
   onTranspose: (semitones: number, updateKey: boolean) => void;
   onAutoFit: () => void;
+  onCollapseRepeats?: () => void;
+  onExpandRepeats?: () => void;
 }
 
 const DURATIONS: { id: NoteDuration; label: string }[] = [
@@ -217,9 +222,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onCompareMeasureAB,
   onTranspose,
   onAutoFit,
+  onCollapseRepeats,
+  onExpandRepeats,
 }) => {
   const lyricInputRef = useRef<HTMLInputElement | null>(null);
   const audioFileRef = useRef<HTMLInputElement | null>(null);
+  const repeatPreview = useMemo(() => previewRepeatTransform(score), [score]);
 
   const backing: BackingConfig = {
     ...DEFAULT_BACKING_CONFIG,
@@ -1954,6 +1962,38 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   ? "Already optimal for instrument"
                   : `Auto-Fit (${autoFitPreview.shift > 0 ? "+" : ""}${autoFitPreview.shift} st → ${autoFitPreview.inRangeCount}/${autoFitPreview.totalNotes} playable)`}
               </button>
+            </section>
+
+            {/* Repeat Structure (Auto Collapse / Expand) */}
+            <section className="inspector-section">
+              <h3>Repeat Structure</h3>
+              <p className="field-hint" style={{ marginBottom: 8 }}>
+                {repeatPreview.hasRepeats
+                  ? `Contains repeats (${repeatPreview.currentBars} written → ${repeatPreview.expandedBars} played bars).`
+                  : repeatPreview.collapsibleSavedBars > 0
+                  ? `Detected ${repeatPreview.collapsibleBlocks} repeated section(s) — saves ${repeatPreview.collapsibleSavedBars} bars (${repeatPreview.currentBars} → ${repeatPreview.currentBars - repeatPreview.collapsibleSavedBars}).`
+                  : `Linear score (${repeatPreview.currentBars} bars) — no exact consecutive repeats detected.`}
+              </p>
+              <div className="field-row-2">
+                <button
+                  type="button"
+                  className="btn-chip"
+                  onClick={onCollapseRepeats}
+                  disabled={!onCollapseRepeats || repeatPreview.collapsibleSavedBars === 0}
+                  title="Automatically fold repeated sections into |: ... :| repeat barlines & 1./2. endings"
+                >
+                  <FoldVertical size={13} /> Collapse
+                </button>
+                <button
+                  type="button"
+                  className="btn-chip"
+                  onClick={onExpandRepeats}
+                  disabled={!onExpandRepeats || !repeatPreview.hasRepeats}
+                  title="Unroll all repeat barlines, 1./2. endings, D.C./D.S. into linear bars"
+                >
+                  <UnfoldVertical size={13} /> Expand
+                </button>
+              </div>
             </section>
 
             {/* Sheet Display Options */}

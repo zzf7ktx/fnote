@@ -822,7 +822,13 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
       const mCtx = measureCtxById.get(measure.id);
       const mKey = mCtx?.keyFifths ?? score.keyFifths;
       const mClef = mCtx?.clef ?? defaultClef;
-      if (measure.ending || measure.marker || measure.jump || measure.tempo) {
+      if (
+        measure.ending ||
+        measure.marker ||
+        measure.jump ||
+        measure.tempo ||
+        (measure.repeatEnd && (measure.repeatCount ?? 2) > 2)
+      ) {
         hasTopAnnotations = true;
       }
       for (const n of measure.notes) {
@@ -1799,27 +1805,61 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                         </g>
                       )}
 
-                      {/* Volta Ending Bracket (1. / 2.) */}
-                      {score.showStaff && (measure.ending === 1 || measure.ending === 2) && (
-                        <g>
-                          <path
-                            d={`M ${mx + 2} ${staffTopY - 12} L ${mx + 2} ${staffTopY - 24} L ${mx + measureW - 2} ${staffTopY - 24}${measure.repeatEnd || measure.ending === 1 ? ` L ${mx + measureW - 2} ${staffTopY - 12}` : ""}`}
-                            fill="none"
-                            stroke="#1c1714"
-                            strokeWidth={1.25}
-                          />
-                          <text
-                            x={mx + 7}
-                            y={staffTopY - 14}
-                            fontSize={11}
-                            fontWeight={700}
-                            fontFamily="Georgia, serif"
-                            fill="#1c1714"
-                          >
-                            {measure.ending}.
-                          </text>
-                        </g>
-                      )}
+                      {/* Volta Ending Bracket (1. / 2., multi-bar aware) */}
+                      {score.showStaff &&
+                        (measure.ending === 1 || measure.ending === 2) &&
+                        (() => {
+                          const prevInRow = mIdx > 0 ? row.items[mIdx - 1]?.measure : undefined;
+                          const nextInRow =
+                            mIdx + 1 < row.items.length ? row.items[mIdx + 1]?.measure : undefined;
+                          const prevGlobal =
+                            barNumber > 1 ? visibleItems[barNumber - 2]?.measure : undefined;
+                          const nextGlobal =
+                            barNumber < visibleItems.length ? visibleItems[barNumber]?.measure : undefined;
+                          const continuesFromPrevInRow = prevInRow?.ending === measure.ending;
+                          const continuesFromPrevGlobal = prevGlobal?.ending === measure.ending;
+                          const endsHere =
+                            Boolean(measure.repeatEnd) ||
+                            (measure.ending === 1 &&
+                              nextInRow?.ending !== 1 &&
+                              nextGlobal?.ending !== 1);
+                          const x0 = continuesFromPrevInRow ? mx : mx + 2;
+                          const x1 = nextInRow?.ending === measure.ending ? mx + measureW : mx + measureW - 2;
+                          const topY = staffTopY - 24;
+                          const hookY = staffTopY - 12;
+                          const dParts: string[] = [];
+                          if (!continuesFromPrevGlobal && !continuesFromPrevInRow) {
+                            dParts.push(`M ${x0} ${hookY} L ${x0} ${topY}`);
+                          } else {
+                            dParts.push(`M ${x0} ${topY}`);
+                          }
+                          dParts.push(`L ${x1} ${topY}`);
+                          if (endsHere) {
+                            dParts.push(`L ${x1} ${hookY}`);
+                          }
+                          return (
+                            <g>
+                              <path
+                                d={dParts.join(" ")}
+                                fill="none"
+                                stroke="#1c1714"
+                                strokeWidth={1.25}
+                              />
+                              {!continuesFromPrevInRow && (
+                                <text
+                                  x={mx + 7}
+                                  y={staffTopY - 14}
+                                  fontSize={11}
+                                  fontWeight={700}
+                                  fontFamily="Georgia, serif"
+                                  fill="#1c1714"
+                                >
+                                  {measure.ending}.
+                                </text>
+                              )}
+                            </g>
+                          );
+                        })()}
 
                       {/* Segno / Coda Markers & Mid-Score Tempo */}
                       {score.showStaff && measure.marker === "segno" && (
@@ -2854,6 +2894,19 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                       {score.showStaff ? (
                         measure.repeatEnd ? (
                           <g>
+                            {(measure.repeatCount ?? 2) > 2 && (
+                              <text
+                                x={mx + measureW - 10}
+                                y={staffTopY - 8}
+                                fontSize={10}
+                                fontWeight={700}
+                                fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+                                textAnchor="end"
+                                fill="#1c1714"
+                              >
+                                ×{measure.repeatCount}
+                              </text>
+                            )}
                             <circle cx={mx + measureW - 10.5} cy={staffTopY + 15} r={1.8} fill="#1c1714" />
                             <circle cx={mx + measureW - 10.5} cy={staffTopY + 25} r={1.8} fill="#1c1714" />
                             <line

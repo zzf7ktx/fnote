@@ -11,6 +11,7 @@ import {
   FileImage,
   FileJson,
   FileText,
+  FoldVertical,
   FolderOpen,
   Gauge,
   Guitar,
@@ -41,6 +42,7 @@ import {
   Sun,
   Timer,
   Undo2,
+  UnfoldVertical,
   Volume2,
   VolumeX,
   X,
@@ -69,6 +71,11 @@ import {
   getMeasureCapacityBeats,
   spellMidiNote,
 } from "./music/theory";
+import {
+  collapseRepeats,
+  expandRepeats,
+  previewRepeatTransform,
+} from "./music/repeats";
 import {
   countOutOfRangeNotes,
   findBestAutoFitShift,
@@ -1807,6 +1814,62 @@ export default function App() {
     if (appMode !== "play" && waitModeActive) stopWaitMode();
   }, [appMode, stopWaitMode, waitModeActive]);
 
+  const repeatPreview = useMemo(() => previewRepeatTransform(score), [score]);
+
+  const handleCollapseRepeats = useCallback(() => {
+    const res = collapseRepeats(score);
+    if (res.savedBars === 0) {
+      showToast("No exact repeated passages found to collapse.");
+      return;
+    }
+    synth.stop();
+    setIsPlaying(false);
+    setIsPaused(false);
+    setPlayingNoteId(null);
+    setPlayingBackingNoteId(null);
+    commitScore(() => res.score);
+    setSelection((prev) => {
+      const stillExists = res.score.measures.some((m) => m.id === prev.measureId);
+      if (stillExists) return prev;
+      return {
+        ...prev,
+        measureId: res.score.measures[0]?.id ?? null,
+        noteId: null,
+      };
+    });
+    showToast(
+      `Collapsed ${res.collapsedBlocks} repeat${res.collapsedBlocks > 1 ? "s" : ""}${
+        res.voltaBlocks > 0 ? ` (${res.voltaBlocks} with 1./2. endings)` : ""
+      }: ${res.beforeBars} → ${res.afterBars} bars (Undo to revert)`
+    );
+  }, [commitScore, score, showToast]);
+
+  const handleExpandRepeats = useCallback(() => {
+    const res = expandRepeats(score);
+    if (!res.expanded) {
+      showToast("Score has no repeat markers to expand.");
+      return;
+    }
+    synth.stop();
+    setIsPlaying(false);
+    setIsPaused(false);
+    setPlayingNoteId(null);
+    setPlayingBackingNoteId(null);
+    commitScore(() => res.score);
+    setSelection((prev) => {
+      const stillExists = res.score.measures.some((m) => m.id === prev.measureId);
+      if (stillExists) return prev;
+      return {
+        ...prev,
+        measureId: res.score.measures[0]?.id ?? null,
+        noteId: null,
+      };
+    });
+    showToast(
+      `Expanded repeats: ${res.beforeBars} → ${res.afterBars} linear bars (Undo to revert)`
+    );
+  }, [commitScore, score, showToast]);
+
   const handleAutoFit = useCallback(() => {
     const res = findBestAutoFitShift(score);
     if (res.shift === 0) {
@@ -3448,6 +3511,30 @@ export default function App() {
             >
               <Repeat size={14} /> A–B Loop
             </button>
+            {(repeatPreview.hasRepeats || repeatPreview.collapsibleSavedBars > 0) && (
+              <button
+                type="button"
+                className={`ribbon-btn ${repeatPreview.hasRepeats ? "is-active" : ""}`}
+                onClick={
+                  repeatPreview.hasRepeats ? handleExpandRepeats : handleCollapseRepeats
+                }
+                title={
+                  repeatPreview.hasRepeats
+                    ? `Expand repeats into ${repeatPreview.expandedBars} linear bars`
+                    : `Auto-collapse repeated passages (saves ${repeatPreview.collapsibleSavedBars} bars)`
+                }
+              >
+                {repeatPreview.hasRepeats ? (
+                  <>
+                    <UnfoldVertical size={14} /> Expand Repeats
+                  </>
+                ) : (
+                  <>
+                    <FoldVertical size={14} /> Collapse (-{repeatPreview.collapsibleSavedBars})
+                  </>
+                )}
+              </button>
+            )}
             {abLoopEnabled && (
               <div className="ab-loop-inline">
                 <label className="ab-bar-field">
@@ -3815,6 +3902,33 @@ export default function App() {
                 </button>
               </div>
             </>
+          )}
+
+          {repeatPreview.hasRepeats ? (
+            <button
+              type="button"
+              className="ribbon-btn is-active"
+              onClick={handleExpandRepeats}
+              title={`Unroll repeats, 1./2. endings & jumps (${repeatPreview.currentBars} → ${repeatPreview.expandedBars} bars)`}
+            >
+              <UnfoldVertical size={14} /> Expand Repeats
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`ribbon-btn ${repeatPreview.collapsibleSavedBars > 0 ? "is-active" : ""}`}
+              onClick={handleCollapseRepeats}
+              title={
+                repeatPreview.collapsibleSavedBars > 0
+                  ? `Fold ${repeatPreview.collapsibleBlocks} repeated section(s) (${repeatPreview.currentBars} → ${repeatPreview.currentBars - repeatPreview.collapsibleSavedBars} bars)`
+                  : "Scan score for exact consecutive repeated sections to fold into |: ... :|"
+              }
+            >
+              <FoldVertical size={14} />{" "}
+              {repeatPreview.collapsibleSavedBars > 0
+                ? `Collapse Repeats (-${repeatPreview.collapsibleSavedBars})`
+                : "Collapse Repeats"}
+            </button>
           )}
 
           {outOfRangeCount > 0 && (
@@ -4621,6 +4735,8 @@ export default function App() {
               onCompareMeasureAB={handleCompareMeasureAB}
               onTranspose={handleTranspose}
               onAutoFit={handleAutoFit}
+              onCollapseRepeats={handleCollapseRepeats}
+              onExpandRepeats={handleExpandRepeats}
             />
           </div>
         )}
