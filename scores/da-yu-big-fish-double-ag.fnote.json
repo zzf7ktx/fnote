@@ -1,0 +1,1911 @@
+{
+  "version": 1,
+  "id": "da-yu-big-fish-double-ag",
+  "title": "大鱼 Da Yu (Big Fish) — Double AG",
+  "subtitle": "1=#C (Db) · 双管AG陶笛，F调指法 (风雅陶笛 · Full Repeats + 人声吟唱 Duet)",
+  "composer": "钱雷 (Qian Lei)",
+  "arranger": "风雅陶笛",
+  "instrument": "ocarina-double",
+  "instrumentKey": "AG",
+  "notationMode": "concert",
+  "tempo": 72,
+  "timeSignature": {
+    "beats": 4,
+    "beatValue": 4
+  },
+  "keyFifths": -5,
+  "measures": [
+    {
+      "id": "dyag-m-1",
+      "notes": [
+        {
+          "id": "dyag-n-1",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-2",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-3",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-4",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-5",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-6",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-7",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-8",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "sectionLabel": "前奏 Intro",
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-2",
+      "notes": [
+        {
+          "id": "dyag-n-9",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-10",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-11",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-12",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-13",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-14",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Ab"
+    },
+    {
+      "id": "dyag-m-3",
+      "notes": [
+        {
+          "id": "dyag-n-15",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-16",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-17",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-18",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-19",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-20",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-21",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-22",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-4",
+      "notes": [
+        {
+          "id": "dyag-n-23",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-24",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-25",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Db"
+    },
+    {
+      "id": "dyag-m-5",
+      "notes": [
+        {
+          "id": "dyag-n-26",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-27",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-28",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-29",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-30",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-31",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-32",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-33",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-6",
+      "notes": [
+        {
+          "id": "dyag-n-34",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-35",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-36",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-37",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-38",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-39",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Ab"
+    },
+    {
+      "id": "dyag-m-7",
+      "notes": [
+        {
+          "id": "dyag-n-40",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-41",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-42",
+          "midi": 70,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-43",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-44",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-45",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-46",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Ebm Fm"
+    },
+    {
+      "id": "dyag-m-8",
+      "notes": [
+        {
+          "id": "dyag-n-47",
+          "midi": 70,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "isBackingOnly": true,
+      "chord": "Bbm"
+    },
+    {
+      "id": "dyag-m-9",
+      "notes": [
+        {
+          "id": "dyag-n-48",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-49",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-50",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-51",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-52",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-53",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-54",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-55",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "repeatStart": true,
+      "sectionLabel": "Verse",
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-10",
+      "notes": [
+        {
+          "id": "dyag-n-56",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-57",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-58",
+          "midi": 75,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Ab"
+    },
+    {
+      "id": "dyag-m-11",
+      "notes": [
+        {
+          "id": "dyag-n-59",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-60",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-61",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-62",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-63",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-64",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-65",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-12",
+      "notes": [
+        {
+          "id": "dyag-n-66",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-67",
+          "midi": 68,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "dyag-n-68",
+          "midi": 68,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        }
+      ],
+      "chord": "Db"
+    },
+    {
+      "id": "dyag-m-13",
+      "notes": [
+        {
+          "id": "dyag-n-69",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-70",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-71",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-72",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-73",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-74",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-75",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-76",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-14",
+      "notes": [
+        {
+          "id": "dyag-n-77",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-78",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-79",
+          "midi": 75,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Ab"
+    },
+    {
+      "id": "dyag-m-15",
+      "notes": [
+        {
+          "id": "dyag-n-80",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-81",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-82",
+          "midi": 70,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-83",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-84",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-85",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-86",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ebm Fm"
+    },
+    {
+      "id": "dyag-m-16",
+      "notes": [
+        {
+          "id": "dyag-n-87",
+          "midi": 70,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-88",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-89",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bbm"
+    },
+    {
+      "id": "dyag-m-17",
+      "notes": [
+        {
+          "id": "dyag-n-90",
+          "midi": 75,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-91",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-92",
+          "midi": 70,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-93",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-94",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "Pre-Chorus",
+      "chord": "Ebm"
+    },
+    {
+      "id": "dyag-m-18",
+      "notes": [
+        {
+          "id": "dyag-n-95",
+          "midi": 75,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-96",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-97",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-98",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-99",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ab"
+    },
+    {
+      "id": "dyag-m-19",
+      "notes": [
+        {
+          "id": "dyag-n-100",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-101",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-102",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-103",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-104",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-105",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Db"
+    },
+    {
+      "id": "dyag-m-20",
+      "notes": [
+        {
+          "id": "dyag-n-106",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-107",
+          "midi": 77,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "dyag-n-108",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "dyag-n-109",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-110",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Fm"
+    },
+    {
+      "id": "dyag-m-21",
+      "notes": [
+        {
+          "id": "dyag-n-111",
+          "midi": 75,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-112",
+          "midi": 73,
+          "isRest": false,
+          "duration": "sixteenth"
+        },
+        {
+          "id": "dyag-n-113",
+          "midi": 70,
+          "isRest": false,
+          "duration": "sixteenth",
+          "tied": true
+        },
+        {
+          "id": "dyag-n-114",
+          "midi": 70,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-115",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-116",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ebm"
+    },
+    {
+      "id": "dyag-m-22",
+      "notes": [
+        {
+          "id": "dyag-n-117",
+          "midi": 75,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-118",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-119",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Fm"
+    },
+    {
+      "id": "dyag-m-23",
+      "notes": [
+        {
+          "id": "dyag-n-120",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-121",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-122",
+          "midi": 70,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-123",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-124",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-125",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-126",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ebm Fm"
+    },
+    {
+      "id": "dyag-m-24",
+      "notes": [
+        {
+          "id": "dyag-n-127",
+          "midi": 70,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-128",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-129",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bbm"
+    },
+    {
+      "id": "dyag-m-25",
+      "notes": [
+        {
+          "id": "dyag-n-130",
+          "midi": 85,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-131",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-132",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-133",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-134",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "sectionLabel": "Chorus",
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-26",
+      "notes": [
+        {
+          "id": "dyag-n-135",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-136",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-137",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-138",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-139",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-140",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ab"
+    },
+    {
+      "id": "dyag-m-27",
+      "notes": [
+        {
+          "id": "dyag-n-141",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-142",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-143",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-144",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-145",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-146",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-147",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Db Fm"
+    },
+    {
+      "id": "dyag-m-28",
+      "notes": [
+        {
+          "id": "dyag-n-148",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-149",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-150",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Bbm"
+    },
+    {
+      "id": "dyag-m-29",
+      "notes": [
+        {
+          "id": "dyag-n-151",
+          "midi": 85,
+          "isRest": false,
+          "duration": "quarter",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-152",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-153",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-154",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-155",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-30",
+      "notes": [
+        {
+          "id": "dyag-n-156",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-157",
+          "midi": 73,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-158",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-159",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Ab"
+    },
+    {
+      "id": "dyag-m-31",
+      "notes": [
+        {
+          "id": "dyag-n-160",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-161",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-162",
+          "midi": 70,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-163",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-164",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-165",
+          "midi": 70,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-166",
+          "midi": 68,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ebm Fm"
+    },
+    {
+      "id": "dyag-m-32",
+      "notes": [
+        {
+          "id": "dyag-n-167",
+          "midi": 70,
+          "isRest": false,
+          "duration": "whole"
+        }
+      ],
+      "chord": "Bbm"
+    },
+    {
+      "id": "dyag-m-33",
+      "notes": [
+        {
+          "id": "dyag-n-168",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-169",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-170",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-171",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-172",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-173",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-174",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-175",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "ending": 1,
+      "isBackingOnly": true,
+      "sectionLabel": "Bridge",
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-34",
+      "notes": [
+        {
+          "id": "dyag-n-176",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-177",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-178",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-179",
+          "midi": 85,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-180",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-181",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "ending": 1,
+      "isBackingOnly": true,
+      "chord": "Ab"
+    },
+    {
+      "id": "dyag-m-35",
+      "notes": [
+        {
+          "id": "dyag-n-182",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-183",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-184",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-185",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-186",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-187",
+          "midi": 75,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-188",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-189",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "ending": 1,
+      "isBackingOnly": true,
+      "chord": "Gb"
+    },
+    {
+      "id": "dyag-m-36",
+      "notes": [
+        {
+          "id": "dyag-n-190",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-191",
+          "midi": 73,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-192",
+          "midi": 72,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "ending": 1,
+      "isBackingOnly": true,
+      "repeatEnd": true,
+      "chord": "Db"
+    },
+    {
+      "id": "dyag-m-37",
+      "notes": [
+        {
+          "id": "dyag-n-193",
+          "midi": null,
+          "isRest": true,
+          "duration": "whole"
+        }
+      ],
+      "ending": 2,
+      "isBackingOnly": true,
+      "multiRest": 7,
+      "sectionLabel": "间奏 (7 bars)"
+    },
+    {
+      "id": "dyag-m-38",
+      "notes": [
+        {
+          "id": "dyag-n-194",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-195",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-196",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "isPickup": true,
+      "sectionLabel": "人声吟唱 Outro",
+      "chord": "Gb",
+      "backingNotes": [
+        {
+          "id": "dyag-b-1",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-b-2",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dyag-m-39",
+      "notes": [
+        {
+          "id": "dyag-n-197",
+          "midi": 82,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-198",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Gb",
+      "backingNotes": [
+        {
+          "id": "dyag-b-3",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-b-4",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-5",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-6",
+          "midi": 82,
+          "isRest": false,
+          "duration": "half",
+          "tied": true
+        }
+      ]
+    },
+    {
+      "id": "dyag-m-40",
+      "notes": [
+        {
+          "id": "dyag-n-199",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-200",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-201",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-202",
+          "midi": 77,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-203",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ab",
+      "backingNotes": [
+        {
+          "id": "dyag-b-7",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-b-8",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-b-9",
+          "midi": 77,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-b-10",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dyag-m-41",
+      "notes": [
+        {
+          "id": "dyag-n-204",
+          "midi": 82,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-205",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Gb",
+      "backingNotes": [
+        {
+          "id": "dyag-b-11",
+          "midi": null,
+          "isRest": true,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-b-12",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-13",
+          "midi": 80,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-14",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-b-15",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dyag-m-42",
+      "notes": [
+        {
+          "id": "dyag-n-206",
+          "midi": 85,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dyag-n-207",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-208",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ],
+      "chord": "Ab",
+      "backingNotes": [
+        {
+          "id": "dyag-b-16",
+          "midi": 85,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true
+        },
+        {
+          "id": "dyag-b-17",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-18",
+          "midi": 84,
+          "isRest": false,
+          "duration": "eighth"
+        }
+      ]
+    },
+    {
+      "id": "dyag-m-43",
+      "notes": [
+        {
+          "id": "dyag-n-209",
+          "midi": 87,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-210",
+          "midi": 82,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-211",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-212",
+          "midi": 87,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-213",
+          "midi": 85,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Gb",
+      "backingNotes": [
+        {
+          "id": "dyag-b-19",
+          "midi": 85,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "dyag-b-20",
+          "midi": 87,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "dyag-m-44",
+      "notes": [
+        {
+          "id": "dyag-n-214",
+          "midi": 84,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-215",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-216",
+          "midi": 77,
+          "isRest": false,
+          "duration": "half"
+        }
+      ],
+      "chord": "Ab",
+      "backingNotes": [
+        {
+          "id": "dyag-b-21",
+          "midi": 84,
+          "isRest": false,
+          "duration": "half"
+        },
+        {
+          "id": "dyag-b-22",
+          "midi": 85,
+          "isRest": false,
+          "duration": "half"
+        }
+      ]
+    },
+    {
+      "id": "dyag-m-45",
+      "notes": [
+        {
+          "id": "dyag-n-217",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-218",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-219",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-n-220",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-221",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-n-222",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ],
+      "chord": "Gb Ab",
+      "backingNotes": [
+        {
+          "id": "dyag-b-23",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-24",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-25",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        },
+        {
+          "id": "dyag-b-26",
+          "midi": 87,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-27",
+          "midi": 89,
+          "isRest": false,
+          "duration": "eighth"
+        },
+        {
+          "id": "dyag-b-28",
+          "midi": 82,
+          "isRest": false,
+          "duration": "quarter"
+        }
+      ]
+    },
+    {
+      "id": "dyag-m-46",
+      "notes": [
+        {
+          "id": "dyag-n-223",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter",
+          "slurStart": true
+        },
+        {
+          "id": "dyag-n-224",
+          "midi": 82,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "slurEnd": true
+        }
+      ],
+      "barline": "final",
+      "chord": "Bbm",
+      "backingNotes": [
+        {
+          "id": "dyag-b-29",
+          "midi": 80,
+          "isRest": false,
+          "duration": "quarter",
+          "slurStart": true
+        },
+        {
+          "id": "dyag-b-30",
+          "midi": 82,
+          "isRest": false,
+          "duration": "half",
+          "dotted": true,
+          "slurEnd": true
+        }
+      ]
+    }
+  ],
+  "showNoteNames": true,
+  "showFingeringTabs": true,
+  "showLyrics": false,
+  "showStaff": true,
+  "showJianpu": true,
+  "noteLabelMode": "jianpu",
+  "showChords": true,
+  "showBackingTrack": true,
+  "backingTrackVoice": "ocarina-12",
+  "measuresPerRow": 4,
+  "backing": {
+    "instrument": "piano",
+    "style": "arpeggio",
+    "volume": 0.62,
+    "leadVolume": 0.9,
+    "muteLead": false,
+    "muteBacking": false
+  }
+}

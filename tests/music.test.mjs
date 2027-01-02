@@ -164,6 +164,82 @@ describe("theory.ts", () => {
     assert.equal(order.length, 69);
     assert.equal(expandRepeats(score).afterBars, 69);
   });
+
+  it("validates Big Fish Double AG and 12-Hole AC scores (beats, IDs, playability, repeats)", () => {
+    const specs = [
+      {
+        file: "da-yu-big-fish-double-ag.fnote.json",
+        bars: 46,
+        pickupBars: new Set([37]), // 0-based B38
+        expandedBars: 70,
+        checkMultiRestBar: { idx: 36, count: 7 }, // B37
+      },
+      {
+        file: "da-yu-big-fish-12ac.fnote.json",
+        bars: 47,
+        pickupBars: new Set([36]), // 0-based B37
+        expandedBars: 71,
+        checkMultiRestBar: null,
+      },
+    ];
+
+    for (const spec of specs) {
+      const score = JSON.parse(fs.readFileSync(path.resolve("scores", spec.file), "utf8"));
+      assert.equal(score.measures.length, spec.bars, `${spec.file}: bar count`);
+
+      if (spec.checkMultiRestBar) {
+        assert.equal(
+          score.measures[spec.checkMultiRestBar.idx].multiRest,
+          spec.checkMultiRestBar.count,
+          `${spec.file}: multiRest`
+        );
+      }
+
+      const mIds = new Set();
+      const nIds = new Set();
+      for (let idx = 0; idx < score.measures.length; idx++) {
+        const m = score.measures[idx];
+        assert.ok(!mIds.has(m.id), `${spec.file}: duplicate measure id ${m.id}`);
+        mIds.add(m.id);
+
+        const expectedBeats = spec.pickupBars.has(idx) ? 2 : 4;
+        const leadBeats = m.notes.reduce(
+          (sum, ev) => sum + getDurationBeats(ev.duration, Boolean(ev.dotted)),
+          0
+        );
+        assert.equal(leadBeats, expectedBeats, `${spec.file} B${idx + 1} lead beats`);
+
+        if (m.backingNotes && m.backingNotes.length > 0) {
+          const bkBeats = m.backingNotes.reduce(
+            (sum, ev) => sum + getDurationBeats(ev.duration, Boolean(ev.dotted)),
+            0
+          );
+          assert.equal(bkBeats, expectedBeats, `${spec.file} B${idx + 1} track2 beats`);
+          for (const ev of m.backingNotes) {
+            assert.ok(!nIds.has(ev.id), `${spec.file}: duplicate backing note id ${ev.id}`);
+            nIds.add(ev.id);
+          }
+        }
+
+        for (const ev of m.notes) {
+          assert.ok(!nIds.has(ev.id), `${spec.file}: duplicate note id ${ev.id}`);
+          nIds.add(ev.id);
+          if (!m.isBackingOnly && !ev.isCue && !ev.isRest && ev.midi !== null) {
+            assert.ok(
+              getFingering(ev.midi, score.instrument, score.instrumentKey, score.notationMode),
+              `${spec.file} B${idx + 1}: MIDI ${ev.midi} not playable on ${score.instrument} ${score.instrumentKey} (${score.notationMode})`
+            );
+          }
+        }
+      }
+
+      assert.equal(
+        expandPlaybackOrder(score.measures, 0).length,
+        spec.expandedBars,
+        `${spec.file}: expanded bar count`
+      );
+    }
+  });
 });
 
 describe("repeats.ts", () => {
