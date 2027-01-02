@@ -8,9 +8,11 @@ const require = createRequire(import.meta.url);
 const outDir = process.env.FNOTE_TEST_OUT || path.resolve("node_modules/.cache/fnote-tests");
 
 const {
+  estimateMeasureMinWidthPx,
   expandPlaybackOrder,
   getDurationBeats,
   getStaffPosition,
+  packMeasuresIntoRows,
   spellMidiNote,
 } = require(path.join(outDir, "music", "theory.js"));
 const {
@@ -239,6 +241,32 @@ describe("theory.ts", () => {
         `${spec.file}: expanded bar count`
       );
     }
+  });
+
+  it("packs dense lyric bars proportionally to avoid text overlap", () => {
+    const score = JSON.parse(
+      fs.readFileSync(path.resolve("scores", "da-yu-big-fish-12ac.fnote.json"), "utf8")
+    );
+    const bar9 = score.measures[8]; // dense 8-note lyric bar: hǎi làng wú shēng jiāng yè mù shēn
+    const bar10 = score.measures[9]; // sparse 3-note bar: shēn yān mò
+    const w9 = estimateMeasureMinWidthPx(bar9, score, false);
+    const w10 = estimateMeasureMinWidthPx(bar10, score, false);
+    assert.ok(w9 > w10 + 120, `Expected Bar 9 (${w9}px) to require far more width than Bar 10 (${w10}px)`);
+
+    const items = score.measures.map((measure, idx) => ({ measure, barNumber: idx + 1 }));
+    const desktopRows = packMeasuresIntoRows(items, score, 4, 760, 790);
+    const b9DesktopRow = desktopRows.find((r) => r.items.some((x) => x.barNumber === 9));
+    assert.ok(b9DesktopRow);
+    const b9Idx = b9DesktopRow.items.findIndex((x) => x.barNumber === 9);
+    assert.ok(
+      b9DesktopRow.widths[b9Idx] >= 280,
+      `Expected Bar 9 desktop width >= 280px, got ${b9DesktopRow.widths[b9Idx]}`
+    );
+
+    const mobileRows = packMeasuresIntoRows(items, score, 2, 330, 360);
+    const b9MobileRow = mobileRows.find((r) => r.items.some((x) => x.barNumber === 9));
+    assert.ok(b9MobileRow);
+    assert.equal(b9MobileRow.widths.length, 1, "Dense Bar 9 should wrap onto its own mobile row");
   });
 });
 

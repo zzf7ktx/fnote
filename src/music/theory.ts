@@ -464,22 +464,29 @@ export function getMeasureCapacityBeats(ts: TimeSignature): number {
   return ts.beats * (4 / ts.beatValue);
 }
 
-/**
- * Compute the maximum non-overlapping measures per row for the given score and available width.
- * Accounts for screen breakpoint, note density in the busiest bar, and fingering diagram width.
- */
-export function getMaxBarsPerRow(score: ScoreDocument, availableWidthPx: number): number {
-  const visible = score.measures.filter(
-    (m) => !(score.hideBackingOnSheet && m.isBackingOnly)
-  );
-  const totalVisible = Math.max(1, visible.length);
-  const maxNotesInBar = visible.reduce(
-    (max, m) => Math.max(max, m.notes.length, m.backingNotes?.length ?? 0),
-    1
-  );
+export function estimateTextWidthPx(text: string, fontSize: number): number {
+  let width = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code >= 0x2e80) {
+      width += fontSize * 0.96;
+    } else if (/[iljt1.,'`!|I]/.test(ch)) {
+      width += fontSize * 0.34;
+    } else if (/[mwMW]/.test(ch)) {
+      width += fontSize * 0.78;
+    } else {
+      width += fontSize * 0.56;
+    }
+  }
+  return width;
+}
 
-  // Match SheetCanvas's SVG usable width per layout breakpoint
-  const usableW = availableWidthPx < 600 ? 405 : availableWidthPx < 860 ? 585 : 780;
+export function estimateNoteSlotPx(
+  ev: NoteEvent,
+  score: ScoreDocument,
+  isBackingBar: boolean
+): number {
+  const isCue = isBackingBar || Boolean(ev.isCue);
   const isTallWind =
     score.instrument === "sao-truc-6" ||
     score.instrument === "sao-truc-10" ||
@@ -487,16 +494,142 @@ export function getMaxBarsPerRow(score: ScoreDocument, availableWidthPx: number)
     score.instrument === "recorder" ||
     score.instrument === "hulusi";
 
-  const pxPerNote = score.showFingeringTabs
-    ? isTallWind
-      ? 21.5
-      : 20
-    : (score.noteLabelMode ? score.noteLabelMode !== "off" : Boolean(score.showNoteNames || score.showJianpu))
-    ? 18
-    : 14;
+  const basePx =
+    score.showFingeringTabs && !isCue && !ev.isRest
+      ? isTallWind
+        ? 30
+        : 28
+      : 18;
 
-  const minMeasureW = Math.max(118, maxNotesInBar * pxPerNote + 28);
-  const fitMax = Math.max(1, Math.floor(usableW / minMeasureW));
+  const labelMode =
+    score.noteLabelMode ??
+    (score.showJianpu ? "jianpu" : score.showNoteNames === false ? "off" : "abc");
+  const labelPx =
+    labelMode === "solfege"
+      ? 30
+      : labelMode === "abc"
+      ? 25
+      : labelMode === "jianpu"
+      ? 21
+      : 0;
+
+  const lyricPx =
+    score.showLyrics && ev.lyric ? estimateTextWidthPx(ev.lyric.trim(), 13.5) + 8 : 0;
+  const gracePx = (ev.graceNotes?.length ?? 0) * 12;
+
+  return Math.max(basePx, labelPx, lyricPx) + gracePx;
+}
+
+export function estimateMeasureMinWidthPx(
+  measure: Measure,
+  score: ScoreDocument,
+  isFirstInRow: boolean = false
+): number {
+  if (measure.multiRest && measure.multiRest > 1) return 116;
+
+  const padL =
+    (measure.notes[0]?.graceNotes?.length ? 26 : 16) +
+    (measure.repeatStart ? 12 : 0) +
+    (!isFirstInRow && score.showStaff && measure.keyFifths !== undefined
+      ? Math.abs(measure.keyFifths) * 9 + 6
+      : 0) +
+    (score.showStaff && measure.timeSignature ? 20 : 0);
+  const padR = 14 + (measure.repeatEnd ? 12 : 0);
+
+  const leadNeed = measure.notes.reduce(
+    (sum, ev) => sum + estimateNoteSlotPx(ev, score, Boolean(measure.isBackingOnly)),
+    0
+  );
+  const track2Need =
+    score.showBackingTrack && !score.hideBackingOnSheet && measure.backingNotes?.length
+      ? measure.backingNotes.reduce(
+          (sum, ev) =>
+            sum + Math.max(20, estimateNoteSlotPx(ev, { ...score, showLyrics: false }, false)),
+          0
+        )
+      : 0;
+  const chordNeed =
+    score.showChords !== false && !score.hideBackingOnSheet && measure.chord?.trim()
+      ? estimateTextWidthPx(measure.chord.trim(), 12.5) + 28
+      : 0;
+
+  return Math.max(
+    measure.isPickup ? 84 : 104,
+    Math.ceil(padL + padR + Math.max(leadNeed, track2Need, chordNeed))
+  );
+}
+
+export function packMeasuresIntoRows<T extends { measure: Measure; barNumber: number }>(
+  items: T[],
+  score: ScoreDocument,
+  maxPerRow: number,
+  firstRowUsableW: number,
+  otherRowUsableW: number
+): { items: T[]; minWidths: number[]; widths: number[] }[] {
+  if (items.length === 0) return [];
+  const cap = Math.max(1, maxPerRow);
+  const rows: { items: T[]; minWidths: number[]; widths: number[] }[] = [];
+
+  let cursor = 0;
+  let rowIdx = 0;
+  while (cursor < items.length) {
+    const rowUsableW = Math.max(120, rowIdx === 0 ? firstRowUsableW : otherRowUsableW);
+    const rowItems: T[] = [];
+    const minWidths: number[] = [];
+    let sumMinW = 0;
+
+    while (cursor < items.length && rowItems.length < cap) {
+      const next = items[cursor];
+      const nextMinW = estimateMeasureMinWidthPx(next.measure, score, rowItems.length === 0);
+      if (rowItems.length > 0 && sumMinW + nextMinW > rowUsableW) {
+        break;
+      }
+      rowItems.push(next);
+      minWidths.push(nextMinW);
+      sumMinW += nextMinW;
+      cursor++;
+    }
+
+    rows.push({ items: rowItems, minWidths, widths: [] });
+    rowIdx++;
+  }
+
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    const rowUsableW = Math.max(120, r === 0 ? firstRowUsableW : otherRowUsableW);
+    const sumMin = row.minWidths.reduce((a, b) => a + b, 0) || 1;
+    const isFinal = r === rows.length - 1;
+    const isSparseFinal =
+      isFinal && row.items.length < cap && sumMin < rowUsableW * 0.72;
+    const targetTotal = isSparseFinal
+      ? Math.min(rowUsableW, Math.max(sumMin * 1.35, (rowUsableW / cap) * row.items.length))
+      : rowUsableW;
+    row.widths = row.minWidths.map((mw) => (mw / sumMin) * targetTotal);
+  }
+
+  return rows;
+}
+
+/**
+ * Compute the maximum non-overlapping measures per row for the given score and available width.
+ * Uses the 75th-percentile measure minimum width so one dense lyric bar wraps dynamically
+ * without forcing every sparse bar in the score down to 1–2 bars per row.
+ */
+export function getMaxBarsPerRow(score: ScoreDocument, availableWidthPx: number): number {
+  const visible = score.measures.filter(
+    (m) => !(score.hideBackingOnSheet && m.isBackingOnly)
+  );
+  const totalVisible = Math.max(1, visible.length);
+
+  // Match SheetCanvas's SVG usable width per layout breakpoint
+  const usableW = availableWidthPx < 600 ? 405 : availableWidthPx < 860 ? 585 : 780;
+  const minWidths = visible
+    .map((m) => estimateMeasureMinWidthPx(m, score, false))
+    .sort((a, b) => a - b);
+  const p75Idx = minWidths.length > 0 ? Math.min(minWidths.length - 1, Math.floor((minWidths.length - 1) * 0.75)) : 0;
+  const refMeasureW = Math.max(118, minWidths[p75Idx] ?? 118);
+
+  const fitMax = Math.max(1, Math.floor(usableW / refMeasureW));
   const screenMax =
     availableWidthPx < 600 ? 2 : availableWidthPx < 860 ? 3 : availableWidthPx < 1180 ? 4 : 6;
 

@@ -2,12 +2,16 @@ import React, { useEffect, useRef, useState } from "react";
 import { ClefType, Measure, NoteEvent, ScoreDocument } from "../types/music";
 import {
   diatonicStepToStaffPos,
+  estimateMeasureMinWidthPx,
+  estimateNoteSlotPx,
+  estimateTextWidthPx,
   getDisplayedAccidental,
   getEventBeats,
   getKeySignatureInfo,
   getMaxBarsPerRow,
   getMeasureCapacityBeats,
   getStaffPosition,
+  packMeasuresIntoRows,
   spellMidiNote,
 } from "../music/theory";
 import { getGuitarStringFret, INSTRUMENT_KEYS, INSTRUMENTS } from "../music/fingerings";
@@ -740,13 +744,24 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
   const basePerRow = Math.max(1, Math.min(6, score.measuresPerRow || 4));
   const maxSafePerRow = getMaxBarsPerRow(score, stageWidth);
   const perRow = Math.max(1, Math.min(basePerRow, maxSafePerRow));
-  const rows: { items: { measure: Measure; barNumber: number }[] }[] = [];
-  for (let i = 0; i < visibleItems.length; i += perRow) {
-    rows.push({ items: visibleItems.slice(i, i + perRow) });
-  }
-  if (rows.length === 0) {
-    rows.push({ items: [] });
-  }
+  const baseClefW = score.showStaff ? 36 : 8;
+  const baseKeySigW = score.showStaff
+    ? keyInfo.accidentals.length * 11 + (keyInfo.accidentals.length ? 8 : 0)
+    : 0;
+  const firstRowUsableW = Math.max(
+    180,
+    CONTENT_W - (baseClefW + baseKeySigW + (score.showStaff ? 28 : 0) + 6)
+  );
+  const otherRowUsableW = Math.max(180, CONTENT_W - (baseClefW + baseKeySigW + 6));
+  const packedRows = packMeasuresIntoRows(
+    visibleItems,
+    score,
+    perRow,
+    firstRowUsableW,
+    otherRowUsableW
+  );
+  const rows =
+    packedRows.length > 0 ? packedRows : [{ items: [], minWidths: [], widths: [] }];
 
   const showChords = !hideBacking && score.showChords !== false;
   const capoFret = Math.max(0, Math.min(7, score.guitarCapo ?? 0));
@@ -1150,8 +1165,16 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
             const preambleW = clefW + keySigW + timeSigW + 6;
 
             const usableW = CONTENT_W - preambleW;
-            const measureW = usableW / perRow;
-            const rowDrawnW = preambleW + measureW * row.items.length;
+            const plannedTotalW = row.widths.reduce((a, b) => a + b, 0) || usableW;
+            const scaleW = plannedTotalW > usableW ? usableW / plannedTotalW : 1;
+            const rowMeasureWidths = row.widths.map((w) => w * scaleW);
+            const rowMeasureXs: number[] = [];
+            let curMx = MARGIN_X + preambleW;
+            for (const w of rowMeasureWidths) {
+              rowMeasureXs.push(curMx);
+              curMx += w;
+            }
+            const rowDrawnW = preambleW + rowMeasureWidths.reduce((a, b) => a + b, 0);
 
             const noteNameY = staffBottomY + postStaffPad + rl.extraPostStaff + 12;
             const jianpuY = staffBottomY + postStaffPad + rl.extraPostStaff + noteNameH + 15;
@@ -1324,7 +1347,9 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                 {row.items.map(({ measure, barNumber }, mIdx) => {
                   const isLastMeasure =
                     barNumber === visibleItems[visibleItems.length - 1]?.barNumber;
-                  const mx = MARGIN_X + preambleW + mIdx * measureW;
+                  const measureW =
+                    rowMeasureWidths[mIdx] ?? usableW / Math.max(1, row.items.length);
+                  const mx = rowMeasureXs[mIdx] ?? MARGIN_X + preambleW;
                   const isSelectedMeasure =
                     selection.measureId === measure.id && selection.track === "lead";
                   const zeroIdx = barNumber - 1;
@@ -1363,11 +1388,32 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                   const innerW = Math.max(36, measureW - innerPadL - innerPadR);
                   const noteCount = measure.notes.length;
 
-                  const weights = measure.notes.map((ev) =>
-                    Math.max(0.85, Math.sqrt(getEventBeats(ev))) +
-                    (ev.graceNotes?.length ? 0.28 * ev.graceNotes.length : 0)
+                  const noteSlotPxs = measure.notes.map((ev) =>
+                    estimateNoteSlotPx(ev, score, Boolean(measure.isBackingOnly))
                   );
+                  const weights = measure.notes.map((ev, ni) => {
+                    const durW =
+                      Math.max(0.85, Math.sqrt(getEventBeats(ev))) +
+                      (ev.graceNotes?.length ? 0.28 * ev.graceNotes.length : 0);
+                    const contentW = noteSlotPxs[ni] / 24;
+                    return Math.max(durW, contentW);
+                  });
                   const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+                  let minLyricRatio = 1;
+                  if (score.showLyrics) {
+                    measure.notes.forEach((ev, ni) => {
+                      if (!ev.lyric) return;
+                      const needW = estimateTextWidthPx(ev.lyric.trim(), 13.5) + 4;
+                      const allocW = (weights[ni] / totalWeight) * innerW;
+                      if (needW > allocW && allocW > 0) {
+                        minLyricRatio = Math.min(minLyricRatio, allocW / needW);
+                      }
+                    });
+                  }
+                  const lyricFontSize =
+                    minLyricRatio < 1
+                      ? Math.max(10, Math.round(13.5 * minLyricRatio * 10) / 10)
+                      : 13.5;
                   let running = 0;
                   const noteXs = measure.notes.map((_, ni) => {
                     const cx =
@@ -2877,7 +2923,7 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                                 x={nx}
                                 y={lyricY}
                                 textAnchor="middle"
-                                fontSize={13.5}
+                                fontSize={lyricFontSize}
                                 fontFamily="'Cormorant Garamond', Georgia, serif"
                                 fontWeight={600}
                                 fill={isSelected || isPlaying ? activeColor : "#2b221b"}
@@ -3068,7 +3114,9 @@ export const SheetCanvas: React.FC<SheetCanvasProps> = ({
                     {row.items.map(({ measure, barNumber }, mIdx) => {
                       const isLastMeasure =
                         barNumber === visibleItems[visibleItems.length - 1]?.barNumber;
-                      const mx = MARGIN_X + preambleW + mIdx * measureW;
+                      const measureW =
+                        rowMeasureWidths[mIdx] ?? usableW / Math.max(1, row.items.length);
+                      const mx = rowMeasureXs[mIdx] ?? MARGIN_X + preambleW;
                       const isSelectedT2Measure =
                         selection.measureId === measure.id && selection.track === "backing";
                       const t2Ctx = measureCtxById.get(measure.id);
